@@ -117,3 +117,4 @@
 - 2026-11-29 05:13Z ctx check: none (identical to 03:13Z; me 378k stuck 8/8; Менеджер 192k; rest <200k; 6 tasks bound; team.md ok)
 - 2026-11-29 07:14Z ctx check: none (Дизайнер #6 jumped 130k→188k, watch next check; me 390k stuck 8/8; Менеджер 192k; rest <200k; 6 tasks bound; team.md ok)
 - 2026-11-29 07:55Z urgent from Менеджер (owner: bots stopped, 'move GitHub→Drive?'): infra diagnosis read-only → no Drive move traces, Actions/worker/bindings/triggers healthy; unverified: autopost repo + Telegram webhook (Постик). Reported to Менеджер #8.
+- 2026-11-29 08:20Z owner urgent: premium emoji rule + GitHub-only storage → CLAUDE.md top section + docs/state/owner-rules.md (438327c); Постик asked to apply in autopost + audit bot UI; reported to Менеджер #8. Open: autopost/ps-finance-bot not verifiable by me.
