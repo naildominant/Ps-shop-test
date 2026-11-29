@@ -116,3 +116,4 @@
 - 2026-11-29 03:13Z ctx check: none (identical to 21:14Z; me 366k stuck 8/8; Менеджер 192k; rest <200k; 6 tasks bound; team.md ok). Note: 29.11 weekly limit reset day; 30.11 weekly limits check + ponytail verdict still pending (can't run from depth-8 chat?)
 - 2026-11-29 05:13Z ctx check: none (identical to 03:13Z; me 378k stuck 8/8; Менеджер 192k; rest <200k; 6 tasks bound; team.md ok)
 - 2026-11-29 07:14Z ctx check: none (Дизайнер #6 jumped 130k→188k, watch next check; me 390k stuck 8/8; Менеджер 192k; rest <200k; 6 tasks bound; team.md ok)
+- 2026-11-29 07:55Z urgent from Менеджер (owner: bots stopped, 'move GitHub→Drive?'): infra diagnosis read-only → no Drive move traces, Actions/worker/bindings/triggers healthy; unverified: autopost repo + Telegram webhook (Постик). Reported to Менеджер #8.
