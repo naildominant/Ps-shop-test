@@ -279,10 +279,14 @@ const ORD_ST = {
   no: { label: 'Отказался', icon: '❌' },
 };
 async function ordTg(env, method, body) {
-  const r = await fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/${method}`, {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
-  });
-  return r.json().catch(() => ({ ok: false }));
+  const call = async (b) => (await fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/${method}`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b),
+  })).json().catch(() => ({ ok: false }));
+  // премиум-эмодзи и в боте заявок (29.11); не принял Telegram — повтор обычными
+  await premLoadKv(env);
+  const pb = Date.now() > PREM_OFF_UNTIL ? premBody(method, body) : null;
+  if (pb) { const r = await call(pb); if (r.ok) return r; if (/DOCUMENT_INVALID/.test(r.description || '')) PREM_OFF_UNTIL = Date.now() + 3600000; }
+  return call(body);
 }
 async function nextOrderNo(env) {
   if (!env.STORE) return 0;
@@ -470,11 +474,47 @@ async function handleOrderBotSetup(req, env) {
   return json({ me: me.result?.username, before: before.result, set }, 200);
 }
 
+// ВСЕ эмоджи — премиум (владелец 29.11): сообщения бота получают custom_emoji автоматически; не принял Telegram — повтор без них.
+const PREM_MAP = {"👉": "5465198403573012261", "👉️": "5465198403573012261", "↪️": "5314606606678237326", "↪": "5314606606678237326", "🎮": "5467583879948803288", "🎮️": "5467583879948803288", "💵": "5409048419211682843", "💵️": "5409048419211682843", "🛒": "5440841102871517055", "🛒️": "5440841102871517055", "🔥": "5807654210715522568", "🔥️": "5807654210715522568", "🇷🇺": "5190924072678085128", "🇷🇺️": "5190924072678085128", "4️⃣": "5382054253403577563", "4⃣": "5382054253403577563", "4⃣️": "5382054253403577563", "🚀": "5188481279963715781", "🚀️": "5188481279963715781", "⬇️": "5406745015365943482", "⬇": "5406745015365943482", "➡️": "5352599427817151172", "➡": "5352599427817151172", "❗️": "5274099962655816924", "❗": "5274099962655816924", "🥊": "5231406626228948265", "🥊️": "5231406626228948265", "🇺🇸": "5780829794899858599", "🇺🇸️": "5780829794899858599", "▶️": "5226952925531621937", "▶": "5226952925531621937", "🖤": "5269768213259892762", "🖤️": "5269768213259892762", "🎯": "5310278924616356636", "🎯️": "5310278924616356636", "🚗": "5249449345752780736", "🚗️": "5249449345752780736", "🐉": "5327820296902682497", "🐉️": "5327820296902682497", "🗡️": "5330458265815900391", "🗡": "5330458265815900391", "🎉": "5461151367559141950", "🎉️": "5461151367559141950", "🪙": "5449418135381759397", "🪙️": "5449418135381759397", "‼️": "5440660757194744323", "‼": "5440660757194744323", "👀": "5210956306952758910", "👀️": "5210956306952758910", "🎃": "5199613659101289564", "🎃️": "5199613659101289564", "✔️": "5206607081334906820", "✔": "5206607081334906820", "🐭": "5316783347643464436", "🐭️": "5316783347643464436", "🦸‍♂️": "5359397703916730925", "🦸‍♂": "5359397703916730925", "🏹": "5456349731561154007", "🏹️": "5456349731561154007", "🐺": "5316933229117194293", "🐺️": "5316933229117194293", "✈️": "5436109324516607541", "✈": "5436109324516607541", "🤠": "5456461374941053404", "🤠️": "5456461374941053404", "🏀": "6034910005612778344", "🏀️": "6034910005612778344", "✅": "5805185261650318119", "✅️": "5805185261650318119", "🕔": "5255971360965930740", "🕔️": "5255971360965930740", "🗓": "5251675899748700976", "🗓️": "5251675899748700976", "📆": "5249442259056744272", "📆️": "5249442259056744272", "🤝": "5463249828450424568", "🤝️": "5463249828450424568", "🥽": "5066864204326110691", "🥽️": "5066864204326110691", "🔖": "5222444124698853913", "🔖️": "5222444124698853913", "🎁": "5203996991054432397", "🎁️": "5203996991054432397", "👻": "5875378298715903386", "👻️": "5875378298715903386", "🏎": "5391172232749793372", "🏎️": "5391172232749793372", "📌": "5397782960512444700", "📌️": "5397782960512444700", "⏰": "5269337080147748373", "⏰️": "5269337080147748373", "💰": "6336904532177459836", "💰️": "6336904532177459836", "🐶": "5337047059180566409", "🐶️": "5337047059180566409", "🧛‍♂️": "5298937071333817643", "🧛‍♂": "5298937071333817643", "🐍": "5197646705813634076", "🐍️": "5197646705813634076", "🌿": "5368338090660209672", "🌿️": "5368338090660209672", "🌀": "5429187589582111255", "🌀️": "5429187589582111255", "🕸": "5280657832255957346", "🕸️": "5280657832255957346", "⚡️": "5402109564537558152", "⚡": "5402109564537558152", "👇": "5305522282695768654", "👇️": "5305522282695768654", "🔵": "5100402448594371391", "🔵️": "5100402448594371391", "🙂": "5461117441612462242", "🙂️": "5461117441612462242", "💀": "5323733687060147962", "💀️": "5323733687060147962", "🚨": "5395695537687123235", "🚨️": "5395695537687123235", "😂": "5406913184810409829", "😂️": "5406913184810409829", "👑": "5217822164362739968", "👑️": "5217822164362739968", "✨": "5325547803936572038", "✨️": "5325547803936572038", "❌": "5465665476971471368", "❌️": "5465665476971471368", "🌙": "5208554136039073738", "🌙️": "5208554136039073738", "💬": "5409085085347502750", "💬️": "5409085085347502750", "👥": "6028453664744542677", "👥️": "6028453664744542677", "💲": "6336902367513943118", "💲️": "6336902367513943118", "⬅️": "5215261582170278752", "⬅": "5215261582170278752", "📥": "5443127283898405358", "📥️": "5443127283898405358", "⚽️": "5204380948245784141", "⚽": "5204380948245784141", "🔗": "5409028984484681757", "🔗️": "5409028984484681757", "📣": "5424818078833715060", "📣️": "5424818078833715060", "7️⃣": "5382132232829804982", "7⃣": "5382132232829804982", "7⃣️": "5382132232829804982", "🫶": "5460724202996773009", "🫶️": "5460724202996773009", "⚠️": "5420323339723881652", "⚠": "5420323339723881652", "🔈": "5388632425314140043", "🔈️": "5388632425314140043", "⭐️": "6334380749264789828", "⭐": "6334380749264789828", "🥉": "5453902265922376865", "🥉️": "5453902265922376865", "🥈": "5447203607294265305", "🥈️": "5447203607294265305", "🥇": "5440539497383087970", "🥇️": "5440539497383087970", "🏆": "5462927083132970373", "🏆️": "5462927083132970373", "1️⃣": "5382322671679708881", "1⃣": "5382322671679708881", "1⃣️": "5382322671679708881", "2️⃣": "5381990043642502553", "2⃣": "5381990043642502553", "2⃣️": "5381990043642502553", "3️⃣": "5381879959335738545", "3⃣": "5381879959335738545", "3⃣️": "5381879959335738545", "📊": "5231200819986047254", "📊️": "5231200819986047254", "💥": "5276032951342088188", "💥️": "5276032951342088188", "🤙": "5393123530881641149", "🤙️": "5393123530881641149", "🆕": "5458526506886124915", "🆕️": "5458526506886124915", "🌐": "5447410659077661506", "🌐️": "5447410659077661506", "😨": "5363809112071085623", "😨️": "5363809112071085623", "🎄": "5463156670609768068", "🎄️": "5463156670609768068", "🚔": "5390920135349383558", "🚔️": "5390920135349383558", "❤️": "6269177012498207693", "❤": "6269177012498207693", "🅰️": "5370783176887116921", "🅰": "5370783176887116921", "🧟‍♂️": "5190733157086796387", "🧟‍♂": "5190733157086796387", "🔫": "5454177848203951217", "🔫️": "5454177848203951217", "⚔️": "5215304501778462442", "⚔": "5215304501778462442", "🔤": "5301078516257796572", "🔤️": "5301078516257796572", "📩": "6030548393309244912", "📩️": "6030548393309244912", "🥵": "5370987419761909622", "🥵️": "5370987419761909622", "😀": "5370815131443797598", "😀️": "5370815131443797598", "🛑": "5373227107767821205", "🛑️": "5373227107767821205", "💸": "5373174941095050893", "💸️": "5373174941095050893", "⏩": "6334412690936568416", "⏩️": "6334412690936568416", "🌵": "5201881706776253301", "🌵️": "5201881706776253301", "🙌": "5429451536797284796", "🙌️": "5429451536797284796", "✉️": "5253742260054409879", "✉": "5253742260054409879", "🚕": "6170037287426984262", "🚕️": "6170037287426984262", "🚎": "6169987126503934766", "🚎️": "6169987126503934766", "✍️": "5470060791883374114", "✍": "5470060791883374114", "🌍": "5192961390414929960", "🌍️": "5192961390414929960", "🪐": "5357290687450591562", "🪐️": "5357290687450591562", "🍾": "5451814216031809603", "🍾️": "5451814216031809603", "🫢": "5222130557726506491", "🫢️": "5222130557726506491", "📱": "6028509391945206804", "📱️": "6028509391945206804", "🆗": "5863894806001881819", "🆗️": "5863894806001881819", "🏳️‍🌈": "6194898409267140270", "🏳‍🌈": "6194898409267140270", "🏳‍🌈️": "6194898409267140270", "🤩": "5294201204170053545", "🤩️": "5294201204170053545", "👹": "5332781512410556378", "👹️": "5332781512410556378", "🕷": "5323811872644812081", "🕷️": "5323811872644812081", "🐋": "5222292529533167322", "🐋️": "5222292529533167322", "🩸": "5334671517064117716", "🩸️": "5334671517064117716", "❄️": "5469773475751142833", "❄": "5469773475751142833", "🧟‍♀️": "5190533149049757592", "🧟‍♀": "5190533149049757592", "🙉": "5465507121527266133", "🙉️": "5465507121527266133", "🧶": "5197498864449371267", "🧶️": "5197498864449371267", "🍃": "5379749784405951947", "🍃️": "5379749784405951947", "🤫": "5431609822288033666", "🤫️": "5431609822288033666", "☢️": "5426959893124884146", "☢": "5426959893124884146", "⏺": "5372942785227792021", "⏺️": "5372942785227792021", "🐅": "5474425672657021493", "🐅️": "5474425672657021493", "👁": "5472306823555985042", "👁️": "5472306823555985042", "🍔": "5372998546788194447", "🍔️": "5372998546788194447", "🛞": "5312490871428490076", "🛞️": "5312490871428490076", "🐲": "5319156849650441091", "🐲️": "5319156849650441091"};
+let PREM_RX = premRx();
+function premRx() { return new RegExp(Object.keys(PREM_MAP).sort((a, b) => b.length - a.length).map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'gu'); }
+let PREM_KV_AT = 0, PREM_OFF_UNTIL = 0; // DOCUMENT_INVALID = боту Telegram не разрешает премиум → час не пробовать
+async function premLoadKv(env) { // премиум, присланные владельцем боту (KV emoji:<символ>), раз в 10 мин
+  if (!env?.STORE || Date.now() - PREM_KV_AT < 600000) return;
+  PREM_KV_AT = Date.now();
+  try {
+    const l = await env.STORE.list({ prefix: 'emoji:' });
+    for (const k of l.keys) { const v = await env.STORE.get(k.name); if (v) PREM_MAP[k.name.slice(6)] = v; }
+    PREM_RX = premRx();
+  } catch (e) {}
+}
+function premHtml(h) {
+  return String(h).split(/(<tg-emoji[^>]*>[\s\S]*?<\/tg-emoji>|<[^>]+>)/).map((p, i) => (i % 2 ? p : p.replace(PREM_RX, (c) => `<tg-emoji emoji-id="${PREM_MAP[c]}">${c}</tg-emoji>`))).join('');
+}
+function premEntities(text, ents) {
+  const out = [...(ents || [])];
+  const busy = (o, l) => out.some((e) => e.type === 'custom_emoji' && o < e.offset + e.length && e.offset < o + l);
+  for (const m of String(text).matchAll(PREM_RX)) if (!busy(m.index, m[0].length)) out.push({ type: 'custom_emoji', offset: m.index, length: m[0].length, custom_emoji_id: PREM_MAP[m[0]] });
+  return out.sort((a, b) => a.offset - b.offset);
+}
+function premBody(method, body) {
+  if (!body || !['sendMessage', 'editMessageText', 'copyMessage', 'editMessageCaption'].includes(method)) return null;
+  const key = body.text != null ? 'text' : (body.caption != null ? 'caption' : null);
+  if (!key) return null;
+  const b = { ...body };
+  if (b.parse_mode === 'HTML') b[key] = premHtml(b[key]);
+  else if (!b.parse_mode) { const ek = key === 'text' ? 'entities' : 'caption_entities'; b[ek] = premEntities(b[key], b[ek]); if (!b[ek].length) delete b[ek]; }
+  else return null;
+  return JSON.stringify(b) === JSON.stringify(body) ? null : b;
+}
 async function tg(env, method, body, token) {
-  const r = await fetch(`https://api.telegram.org/bot${token || await botToken(env)}/${method}`, {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
-  });
-  return r.json();
+  const call = async (b) => (await fetch(`https://api.telegram.org/bot${token || await botToken(env)}/${method}`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b),
+  })).json();
+  await premLoadKv(env);
+  const pb = Date.now() > PREM_OFF_UNTIL ? premBody(method, body) : null;
+  if (pb) { const r = await call(pb); if (r.ok) return r; if (/DOCUMENT_INVALID/.test(r.description || '')) PREM_OFF_UNTIL = Date.now() + 3600000; }
+  return call(body);
 }
 const kb = (rows) => ({ inline_keyboard: rows });
 const ctrlKb = (post) => kb([[{ text: '✅ Опубликовать', callback_data: `go::${post}`.slice(0, 64) }], [{ text: '🕒 Отправить позже', callback_data: `later::${post}`.slice(0, 64) }], [{ text: '❌ Нужна доработка', callback_data: `no::${post}`.slice(0, 64) }], [{ text: '🗑 Отменить пост', callback_data: `del::${post}`.slice(0, 64) }]]);
@@ -570,6 +610,14 @@ async function handleTgPost(req, env, ctx) {
     await setStatus(env, post, { status: 'deleted' });
     await tg(env, 'editMessageText', { chat_id: chat, message_id: mid, text: '🗑 Пост отменён. Ничего не публикую.' });
     return json({ method: 'answerCallbackQuery', callback_query_id: q.id, text: 'Отменено' }, 200);
+  }
+  if (action === 'gp') { // «🎯 Подбор по жанру»: кнопка игры → как «🔎 Найти игру» (переслать пост / сделать у поставщика / нет в наличии)
+    const list = JSON.parse(await env.STORE.get(`tgpost:gp:${idsPart}`) || 'null');
+    const it = list?.[Number(post)];
+    if (!it) return json({ method: 'answerCallbackQuery', callback_query_id: q.id, text: 'Подборка устарела — нажмите «🎯 Подбор по жанру» ещё раз', show_alert: true }, 200);
+    const r = it.id ? await tg(env, 'forwardMessage', { chat_id: chat, from_chat_id: env.TGPOST_CHANNEL || '@psshopgo', message_id: it.id }) : null;
+    if (!r?.ok) await findGames(env, chat, it.t, { sure: true });
+    return json({ method: 'answerCallbackQuery', callback_query_id: q.id }, 200);
   }
   if (action === 'dym' || action === 'dyn') { // «Вы имели в виду …?»
     const d = JSON.parse(await env.STORE.get(`tgpost:dym:${idsPart}`) || 'null');
@@ -699,8 +747,10 @@ async function publishAsOwner(env, q, chat, mid, post) {
 }
 
 // ── Ассистент в боте: меню и задачи агенту (закрытый репозиторий, workflow agent.yml) ──
-const BTN_NEW_GAME = '🆕 Игра от поставщика', BTN_NEW_POST = '✍️ Новый пост', BTN_PRICES = '💰 Цены', BTN_CANCEL = '⛔️ Отмена', BTN_CANCEL_OLD = '🛑 Отменить всё', BTN_CANCEL_OLD2 = '🛑 Отмена', BTN_FIND = '🔎 Найти игру', BTN_NEWS = '📰 Новость';
-const MENU = { keyboard: [[{ text: BTN_FIND }], [{ text: BTN_NEW_GAME }], [{ text: BTN_NEWS }], [{ text: BTN_CANCEL }]], resize_keyboard: true, is_persistent: true }; // «Новый пост» и «Цены» убраны (владелец 22.11)
+const BTN_NEW_GAME = '🆕', BTN_NEW_POST = '✍️ Новый пост', BTN_PRICES = '💰 Цены', BTN_CANCEL = '⛔️', BTN_CANCEL_OLD = '🛑 Отменить всё', BTN_CANCEL_OLD2 = '🛑 Отмена', BTN_FIND = '🔎', BTN_NEWS = '📰', BTN_GENRE = '🎯';
+// Кнопки — одни эмодзи в один ряд (владелец 24.11); старые длинные надписи (у кого осталась старая клавиатура) понимаем так же.
+const BTN_ALIAS = { '🆕 Игра от поставщика': BTN_NEW_GAME, '⛔️ Отмена': BTN_CANCEL, '⛔ Отмена': BTN_CANCEL, '⛔': BTN_CANCEL, '🔎 Найти игру': BTN_FIND, '📰 Новость': BTN_NEWS, '🎯 Подбор по жанру': BTN_GENRE };
+const MENU = { keyboard: [[{ text: BTN_FIND }, { text: BTN_GENRE }, { text: BTN_NEW_GAME }, { text: BTN_NEWS }, { text: BTN_CANCEL }]], resize_keyboard: true, is_persistent: true }; // «Новый пост» и «Цены» убраны (владелец 22.11)
 
 // ── «🔎 Найти игру»: владелец пишет названия → бот пересылает посты из канала (для клиента).
 // Нет в канале → проверка у поставщика: нет → «нет в наличии»; есть → агент готовит объявление (обычное превью).
@@ -965,12 +1015,63 @@ async function findGames(env, chat, text, opts = {}) {
     await waitMark(env, chat);
   }
 }
+// ── «🎯 Подбор по жанру» (владелец 23.11): жанр → топ-5 игр этого жанра + похожие. Сначала то, что есть в канале (с ценой),
+// потом известные игры, которых в канале нет (помечаем «есть у поставщика» / «нет в наличии»). Цены только из постов канала.
+function priceOf(t) {
+  const m = [...String(t || '').matchAll(/(PS ?[45])\D{0,12}?(\d{1,3}(?:[ .\u00a0]\d{3})+|\d{5,7})/g)].map((x) => [x[1].replace(' ', ''), x[2].replace(/\D/g, '').replace(/\B(?=(\d{3})+$)/g, ' ')]);
+  if (!m.length) return '';
+  const u = [...new Map(m).entries()];
+  return (new Set(u.map((x) => x[1])).size === 1 ? `${u[0][1]}` : u.map(([k, v]) => `${k} ${v}`).join(' / ')) + ' сум';
+}
+async function genreSelect(env, genre) {
+  const idx = uniqueCatalog(JSON.parse(await env.STORE.get('tgpost:chindex') || '[]'));
+  const sup = JSON.parse(await env.STORE.get('tgpost:supindex') || '[]');
+  const arr = await llmJson(env, `Ты консультант магазина игр PlayStation. Владелец просит подобрать игры по жанру (текст мог быть распознан из голоса).
+Запрос: «${genre.slice(0, 200)}»
+Наш каталог (номер: название):
+${idx.map((x, i) => `${i}: ${x.t}`).join('\n')}
+Задача: "top" — 5 лучших и самых популярных игр ИМЕННО этого жанра; "similar" — 3–5 игр соседних/похожих жанров (например для «шутер» — тактические шутеры, королевская битва). Сначала бери игры из нашего каталога (поле "n" = номер из списка); если подходящих в каталоге мало — добавь известные игры для PS4/PS5 без номера ("n": null, "title" — официальное английское название). Бери игру, только если её основной жанр ТОЧНО подходит (файтинг — не шутер, спорт — не гонки, экшен — не хоррор); лучше меньше, чем неподходящие. Похожие — близкий поджанр того же типа игр (гонки → ралли, внедорожники, аркадные гонки, но НЕ спорт; хоррор → выживание в ужасах, мрачные триллеры, но НЕ обычный экшен; шутер → тактические, королевская битва, шутеры от 3-го лица), а не любые. Игры вне каталога — только реальные отдельные игры (не серии и не «Lego Games»). Внутри списка — самые известные и лучшие первыми. Не выдумывай игры и не бери игры, которых нет на PlayStation. "g" — точный жанр игры по-русски, 1–3 слова, с маленькой буквы.
+Ответ — только JSON-массив: [{"list": "top"|"similar", "n": 12, "title": "...", "g": "..."}]`, 900);
+  const out = [], seen = new Set();
+  for (const x of Array.isArray(arr) ? arr : []) {
+    const c = Number.isInteger(x?.n) && idx[x.n] ? idx[x.n] : null;
+    let t = c ? c.t : String(x?.title || '').trim();
+    if (!t) continue;
+    let id = c ? c.id : 0, p = c?.p || '', s = c?.s || '';
+    if (!c) { const h = matchTitles(t, idx.map((y) => y.t), { strict: true }); if (h.length) ({ id, t, p = '', s = '' } = idx[h[0]]); } // нейросеть не дала номер, а игра в канале есть
+    const k = gnorm(t);
+    if (!k || seen.has(k)) continue;
+    seen.add(k);
+    out.push({ list: x.list === 'similar' ? 'similar' : 'top', t: t.slice(0, 100), g: String(x.g || '').slice(0, 30), id, p, s, sup: !id && sup.some((y) => sameGame(y, [t])) });
+  }
+  const top = out.filter((x) => x.list === 'top').sort((a, b) => !!b.id - !!a.id).slice(0, 5);
+  return [...top, ...out.filter((x) => x.list === 'similar').sort((a, b) => !!b.id - !!a.id).slice(0, 5)];
+}
+async function genrePick(env, chat, genre) {
+  if (!genre.trim()) return say(env, chat, '🎯 Напишите или скажите жанр.');
+  if (!env.AI) return say(env, chat, '⚠️ Подбор сейчас недоступен.');
+  await remember(env, { task: `подбор по жанру: ${genre}`, mode: 'genre' });
+  let list;
+  try { list = await genreSelect(env, genre); } catch (e) { return say(env, chat, '⚠️ Не получилось подобрать, попробуйте ещё раз.'); }
+  if (!list.length) return say(env, chat, 'Не понял жанр 🤔 Скажите по-другому, например «гонки» или «хоррор».');
+  const key = String(Date.now()).slice(-9) + Math.floor(Math.random() * 90 + 10);
+  await env.STORE.put(`tgpost:gp:${key}`, JSON.stringify(list.map(({ t, id }) => ({ t, id }))), { expirationTtl: 60 * 60 * 24 * 3 });
+  const line = (x, i) => `${i + 1}. ${x.t}${x.g ? ` (${x.g})` : ''} — ${x.id ? (x.s ? `🕒 в отложенных на ${fmtTashkent(Date.parse(x.s))}` : `✅ в канале${x.p ? ', ' + x.p : ''}`) : x.sup ? '🛠 нет в канале, есть у поставщика' : '❌ нет в наличии'}`;
+  const top = list.filter((x) => x.list === 'top'), sim = list.filter((x) => x.list === 'similar');
+  const text = [`🎯 ${genre}: топ-5`, ...top.map(line), ...(sim.length ? ['', '🔁 Похожие варианты', ...sim.map((x, i) => line(x, top.length + i))] : []),
+    '', 'Нажмите игру: ✅ — пришлю пост из канала, 🛠 — сделаю объявление.'].join('\n');
+  const btns = list.map((x, i) => [x, i]).filter(([x]) => (x.id && !x.s) || x.sup).map(([x, i]) => [{ text: `${x.id ? '📨' : '🛠'} ${i + 1}. ${x.t}`.slice(0, 60), callback_data: `gp:${key}:${i}` }]);
+  await tg(env, 'sendMessage', { chat_id: chat, text, link_preview_options: { is_disabled: true }, ...(btns.length ? { reply_markup: kb(btns) } : {}) });
+  await remember(env, { result: `подбор «${genre}»: ${list.map((x) => x.t).join(', ')}` });
+}
+// Проверка подбора без Telegram: GET /tgpost/findtest?key=…&genre=шутер
 // Проверка поиска без отправки в Telegram: GET /tgpost/findtest?key=<KV tgpost:testkey>&q=...
 async function handleFindTest(req, env) {
   const u = new URL(req.url);
   const key = await env.STORE.get('tgpost:testkey');
   if (!key || u.searchParams.get('key') !== key) return json({ ok: false }, 403);
   if (u.searchParams.get('intent')) return json({ find: await isFindRequest(env, u.searchParams.get('q') || '') }, 200);
+  if (u.searchParams.get('genre')) { try { return json({ list: await genreSelect(env, u.searchParams.get('genre')) }, 200); } catch (e) { return json({ error: String(e?.stack || e) }, 200); } }
   const items = await resolveGames(env, u.searchParams.get('q') || '');
   const out = [];
   for (const x of items) out.push({ asked: x.asked, official: x.official, ask: doubtful(x.asked, x.official) || undefined, posts: x.posts.map((p) => `${p.id}: ${p.t}${p.s ? ' [отложен ' + p.s + ']' : ''}`), supplier: x.supplier ?? null,
@@ -981,7 +1082,7 @@ async function handleFindTest(req, env) {
 async function handleAgentIndex(req, env) {
   if (!(await agentAuth(req, env))) return json({ ok: false }, 403);
   const b = await req.json().catch(() => ({}));
-  if (Array.isArray(b.channel) && b.channel.length) await env.STORE.put('tgpost:chindex', JSON.stringify(b.channel.map((x) => ({ id: Number(x.id), t: String(x.t || '').slice(0, 150), ...(x.s ? { s: String(x.s).slice(0, 40) } : {}) })).filter((x) => x.id && x.t)));
+  if (Array.isArray(b.channel) && b.channel.length) await env.STORE.put('tgpost:chindex', JSON.stringify(b.channel.map((x) => ({ id: Number(x.id), t: String(x.t || '').slice(0, 150), ...(x.s ? { s: String(x.s).slice(0, 40) } : {}), ...(x.p ? { p: String(x.p).slice(0, 60) } : {}) })).filter((x) => x.id && x.t)));
   if (Array.isArray(b.sched)) await env.STORE.put('tgpost:schedtimes', JSON.stringify(b.sched.map((x) => ({ ms: Date.parse(x.d), t: String(x.t || '').slice(0, 80) })).filter((x) => x.ms > Date.now())));
   if (Array.isArray(b.supplier) && b.supplier.length) await env.STORE.put('tgpost:supindex', JSON.stringify(b.supplier.map((t) => String(t).slice(0, 150))));
   return json({ ok: true }, 200);
@@ -999,7 +1100,8 @@ async function indexChannelPost(env, cp) {
   const title = listingTitle(cp.text || cp.caption || '');
   const idx = JSON.parse(await env.STORE.get('tgpost:chindex') || '[]').filter((x) => x.id !== cp.message_id);
   if (!title) { await env.STORE.put('tgpost:chindex', JSON.stringify(idx)); return; }
-  idx.unshift({ id: cp.message_id, t: title });
+  const p = priceOf(cp.text || cp.caption || '');
+  idx.unshift({ id: cp.message_id, t: title, ...(p ? { p } : {}) });
   await env.STORE.put('tgpost:chindex', JSON.stringify(idx));
 }
 const PRICE_TABLE = 'https://claude.ai/artifact/1HecKDQKSoeNU2APs897rk';
@@ -1075,16 +1177,18 @@ async function transcribe(env, fileId) {
 }
 
 async function ownerMessage(env, m) {
+  // Telegram шлёт одиночный 🎯 (кнопка «Подбор по жанру») как анимацию-дротик (dice), а не текст (26.11).
+  if (m.dice && !m.text) { tg(env, 'deleteMessage', { chat_id: m.chat.id, message_id: m.message_id }).catch(() => {}); m = { ...m, text: m.dice.emoji }; }
   const chat = m.chat.id;
   const voice = m.voice || m.audio || m.video_note;
   if (voice && env.AI) {
     let text = '';
     try { text = await transcribe(env, voice.file_id); } catch (e) { return say(env, chat, `⚠️ Не получилось разобрать голосовое: ${e.message}. Попробуйте ещё раз или напишите текстом.`); }
     if (!text) return say(env, chat, '🎤 Не расслышал 🤔 Скажите ещё раз или напишите текстом.');
-    if (!(await env.STORE.get('tgpost:find'))) await tg(env, 'sendMessage', { chat_id: chat, reply_to_message_id: m.message_id, text: `🎤 ${text}` });
+    if (!(await env.STORE.get('tgpost:find')) && !(await env.STORE.get('tgpost:genre'))) await tg(env, 'sendMessage', { chat_id: chat, reply_to_message_id: m.message_id, text: `🎤 ${text}` });
     return ownerMessage(env, { ...m, voice: undefined, audio: undefined, video_note: undefined, text, caption: undefined, entities: [] });
   }
-  const t = (m.text || m.caption || '').trim();
+  const t0 = (m.text || m.caption || '').trim(), t = BTN_ALIAS[t0] || t0;
   const ents = (m.entities || m.caption_entities || []).filter((e) => e.type === 'custom_emoji');
   const photo = m.photo?.length ? m.photo[m.photo.length - 1].file_id : (m.document?.mime_type?.startsWith('image/') ? m.document.file_id : '');
 
@@ -1095,7 +1199,17 @@ async function ownerMessage(env, m) {
     const err = await dispatchAgent(env, { mode: 'news', task: 'Кнопка «📰 Новость»: найди одну свежую интересную новость PlayStation и сделай пост с картинкой (AGENT.md, режим news).' });
     return err ? say(env, chat, `⚠️ Не получилось запустить: ${err}`) : waitMark(env, chat);
   }
+  if (t === BTN_GENRE) {
+    await env.STORE.delete('tgpost:find');
+    await env.STORE.put('tgpost:genre', '1', { expirationTtl: 60 * 30 });
+    return say(env, chat, '🎯 Напишите или скажите жанр. Например: «шутер», «гонки», «хоррор», «на двоих», «как GTA».');
+  }
+  if (t && ![BTN_NEW_GAME, BTN_NEW_POST, BTN_PRICES, BTN_CANCEL, BTN_FIND, BTN_NEWS].includes(t) && !t.startsWith('/') && !photo && !m.forward_origin && await env.STORE.get('tgpost:genre')) {
+    await env.STORE.delete('tgpost:genre');
+    return genrePick(env, chat, t);
+  }
   if (t === BTN_FIND) {
+    await env.STORE.delete('tgpost:genre');
     await env.STORE.put('tgpost:find', '1', { expirationTtl: 60 * 30 });
     return say(env, chat, '🔎 Напишите названия игр — через запятую или каждую с новой строки. Например: «Spider-Man, FC 26, GTA 5».');
   }
@@ -1216,7 +1330,7 @@ async function cancelAll(env, chat) {
       }
     }
   }
-  for (const k of ['tgpost:await', 'tgpost:awaittime', 'tgpost:find', 'tgpost:pendtask', 'tgpost:pending']) await env.STORE.delete(k);
+  for (const k of ['tgpost:await', 'tgpost:awaittime', 'tgpost:find', 'tgpost:genre', 'tgpost:pendtask', 'tgpost:pending']) await env.STORE.delete(k);
   const list = JSON.parse(await env.STORE.get('tgpost:waitmsgs') || '[]');
   await env.STORE.delete('tgpost:waitmsgs');
   for (const [c, id] of list) await tg(env, 'deleteMessage', { chat_id: c, message_id: id });
@@ -1300,11 +1414,12 @@ async function sendPriceReport(env, force, given) {
 async function handleAgentReview(req, env) {
   if (!(await agentAuth(req, env))) return json({ ok: false }, 403);
   const b = await req.json().catch(() => ({}));
-  const id = Number(String(b.msg || '').replace(/\D/g, '')), html = String(b.html || ''), note = String(b.note || '').slice(0, 600);
+  const id = Number(String(b.msg || '').replace(/\D/g, '')); let html = String(b.html || ''); const note = String(b.note || '').slice(0, 600);
   if (!id || !html) return json({ ok: false, error: 'bad input' }, 400);
   const chat = env.TGPOST_OWNER, ch = env.TGPOST_CHANNEL || '@psshopgo';
   const link = `https://t.me/${ch.replace('@', '')}/${id}`;
   const strip = (x) => x.replace(/<tg-emoji[^>]*>(.*?)<\/tg-emoji>/g, '$1');
+  html = (await premiumSafe(env, html)).html;
   await clearWait(env);
   const btns = kb([[{ text: '✅ Да', callback_data: `upd:${id}:` }], [{ text: '❌ Нет', callback_data: `keep:${id}:` }], [{ text: '✏️ Правки', callback_data: `fixp:${id}:` }]]);
   if (b.short) { // цены: одно короткое сообщение «игра: было → стало» без постов
@@ -1348,6 +1463,18 @@ async function handleAgentReview(req, env) {
   return json({ ok: true }, 200);
 }
 
+// Премиум-эмоджи (владелец 29.11: ВСЕ эмоджи — премиум): убрать только id, которые Telegram не знает, остальные оставить.
+async function premiumSafe(env, html) {
+  const ids = [...new Set([...html.matchAll(/<tg-emoji emoji-id="(\d+)">/g)].map((m) => m[1]))];
+  if (!ids.length) return { html, dropped: [] };
+  const r = await tg(env, 'getCustomEmojiStickers', { custom_emoji_ids: ids.slice(0, 200) });
+  if (!r.ok) return { html, dropped: [], err: r.description };
+  const ok = new Set((r.result || []).map((x) => String(x.custom_emoji_id)));
+  const dropped = ids.filter((i) => !ok.has(i));
+  for (const i of dropped) html = html.replace(new RegExp(`<tg-emoji emoji-id="${i}">(.*?)</tg-emoji>`, 'g'), '$1');
+  return { html, dropped };
+}
+const premCount = (r) => ((r?.result?.caption_entities || r?.result?.entities || []).filter((e) => e.type === 'custom_emoji').length);
 async function handleAgentPreview(req, env) {
   if (!(await agentAuth(req, env))) return json({ ok: false }, 403);
   const fd = await req.formData();
@@ -1371,10 +1498,15 @@ async function handleAgentPreview(req, env) {
     if (r.ok) ids.push(r.result.message_id);
     return { r, ids };
   };
-  let res = await send(html);
-  if (!res.r.ok) res = await send(html.replace(/<tg-emoji[^>]*>(.*?)<\/tg-emoji>/g, '$1')); // запасной вариант: обычные эмодзи
-  if (!res.r.ok) return json({ ok: false, error: res.r.description }, 502);
-  const plainNote = plain ? `\n\nОбычные (не премиум) эмоджи: ${plain}\nЧтобы заменить, пришлите: ${[...plain.matchAll(/\S+/gu)][0]?.[0] || ''} -> премиум-эмоджи` : '';
+  const want = (html.match(/<tg-emoji /g) || []).length;
+  const ps = await premiumSafe(env, html);
+  let res = await send(ps.html), firstErr = '';
+  if (!res.r.ok) { firstErr = res.r.description || ''; res = await send(ps.html.replace(/<tg-emoji[^>]*>(.*?)<\/tg-emoji>/g, '$1')); } // запасной вариант: обычные эмодзи
+  if (!res.r.ok) return json({ ok: false, error: res.r.description, firstErr }, 502);
+  const got = premCount(res.r);
+  const premInfo = { want, prem: got, dropped: ps.dropped, firstErr };
+  const premWarn = (want && got < want) ? `\n\n⚠️ Премиум-эмоджи: ${got} из ${want}${ps.dropped.length ? ` (Telegram не знает id: ${ps.dropped.join(', ')})` : ''}${firstErr ? ` — ошибка: ${firstErr}` : ''}` : '';
+  const plainNote = premWarn + (plain ? `\n\nОбычные (не премиум) эмоджи: ${plain}\nЧтобы заменить, пришлите: ${[...plain.matchAll(/\S+/gu)][0]?.[0] || ''} -> премиум-эмоджи` : '');
   if (update) {
     await remember(env, { result: `предложил обновить пост канала ${update}` });
     const link = `https://t.me/${(env.TGPOST_CHANNEL || '@psshopgo').replace('@', '')}/${update}`;
@@ -1383,7 +1515,7 @@ async function handleAgentPreview(req, env) {
       text: `👆 Так станет пост в канале (картинка останется прежней):\n${link}\n\nМеняем?${plainNote}`,
       reply_markup: kb([[{ text: '✅ Да, меняем', callback_data: `upd:${update}:` }], [{ text: '❌ Нет, оставь', callback_data: `keep:${update}:` }]]),
     });
-    return json({ ok: true }, 200);
+    return json({ ok: true, ...premInfo }, 200);
   }
   const c = await tg(env, 'sendMessage', {
     chat_id: chat, reply_to_message_id: res.ids[0], text: '👆 Пост готов. Опубликовать в канал?' + plainNote,
@@ -1393,7 +1525,7 @@ async function handleAgentPreview(req, env) {
   await env.STORE.put(`tgpost:ids:${post}`, JSON.stringify(res.ids), { expirationTtl: 60 * 60 * 24 * 7 });
   await remember(env, { result: `прислал превью поста ${post}` });
   await setStatus(env, post, { status: 'pending' });
-  return json({ ok: true }, 200);
+  return json({ ok: true, ...premInfo }, 200);
 }
 
 async function handleAgentSay(req, env) {
