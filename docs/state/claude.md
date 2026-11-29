@@ -113,3 +113,4 @@
 - 2026-11-28 17:14Z ctx check: none (identical to 15:14Z; me 331k stuck 8/8; Менеджер 187k BLOCKED; rest <200k; tasks bound; team.md ok)
 - 2026-11-28 19:14Z ctx check: none (Менеджер #7 192k, COMPLETED, active again — one-shot limit task fired and is gone; me 343k stuck 8/8; rest <200k; 6 tasks bound; team.md ok)
 - 2026-11-28 21:14Z ctx check: none (identical to 19:14Z; me 355k stuck 8/8; Менеджер 192k; rest <200k; 6 tasks bound; team.md ok)
+- 2026-11-29 03:13Z ctx check: none (identical to 21:14Z; me 366k stuck 8/8; Менеджер 192k; rest <200k; 6 tasks bound; team.md ok). Note: 29.11 weekly limit reset day; 30.11 weekly limits check + ponytail verdict still pending (can't run from depth-8 chat?)
