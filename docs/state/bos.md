@@ -104,3 +104,6 @@
 - Мастер #11 = session in team.md; I recreated ctx-check trig_01UCk9oL522ekU2DwJNRr6xv on it. Daily report trig_011d1XxYKY9nh57QSC5UdsYP bound to Менеджер #8 → recreate on #9.
 - Open for owner: ФИНАНСИСТ #6 needs «Делай» (task 51) in HIS chat; Сайтер: tap status button on test msg №21, delete test row in «Заявки» (my clear was denied); did owner approve post 1319; Постик #10→#11 switching (#11 lineage 8/8 → next evolution needs fresh top-level chat); Мастер same; my own evolution #8→#9 hits 8/8 too.
 - Old queue (ask only on request): уволен?, вопросы Постика, СММщик ноутбук+текст, Аналитик 1–4, PS+ пост до 30.11, Мастер weekly limits 30.11.
+
+## Менеджер #9 (29.11)
+- Took over from #8. Lineage 8/8: #9 cannot create triggers/sessions. Daily report trig_011d1XxYKY9nh57QSC5UdsYP is still bound to #8 → needs fresh root chat from owner (re-arm). Until then #8 must stay unarchived or the report is lost.
