@@ -5,7 +5,7 @@ On evolution: the OLD chat replaces its row here right after the transfer check 
 
 | Role | Chat | session_id | Repo |
 |---|---|---|---|
-| Менеджер | Менеджер #9 | session_014Ko8oytp8AdghECpCvHsxJ | Ps-shop-test (lineage 8/8: cannot create triggers; daily report trig_011d1XxYKY9nh57QSC5UdsYP still bound to #8 session_014Ko8ozwRQhs86H19SC4k5Y, must be re-armed from a fresh root chat) |
+| Менеджер | Менеджер #9 | session_014Ko8oytp8AdghECpCvHsxJ | Ps-shop-test (lineage 8/8; daily report trig_01R7EjjNBtYnTRh6vMgEb3Er, fresh session each fire) |
 | Сайтер | Сайтер #6 | session_014Ko8oy4HcFSSpwwCpvfhCG | Ps-shop-test |
 | Постик | Постик #11 | session_014Ko8oz4hvstzppiKXYuYCn | ps-shop-autopost (can't read this file → list_sessions) |
 | Мастер | Мастер #11 | session_014Ko8oywQtD2Q45Qt1rNZmj | Ps-shop-test |
