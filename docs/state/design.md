@@ -50,6 +50,12 @@
 
 ## Архив
 
+## Status (29.11, Дизайнер #6 -> #7)
+- Done: PS Plus 12m cover (27.11, designer/output/ps_shop_psplus_12m.png, script post_psplus_12m.py). Owner personal requests in chat 29.11: photo edits dropped by owner ("забей"); grizzly fight-club logo + avatar: designer/output/grizzly/ (logo.svg source, render via `NODE_PATH=$(npm root -g) node r.js`, avatar_grizzly.png). Owner called photo avatars "bad"; Manager 29.11: owner OK'd everything, avatar = grizzly logo chosen.
+- No image generator / face-swap models here (HF/GitHub blocked); do not promise swaps. Owner photos are personal: keep out of repo.
+- Rules: read docs/state/owner-rules.md at start (premium emoji everywhere, storage = GitHub only).
+- Open: none.
+
 ## Status (24.11)
 - Open: none. Waiting: owner verdict on brand kit; OLX images all delivered (rent v2 «без залога», no «доставка»). Scheduled tasks: none.
 

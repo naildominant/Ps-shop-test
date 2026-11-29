@@ -18,3 +18,6 @@
 ## 2026-11-24 — Дизайнер #5
 - Transfer check passed; owner rule Sonnet/medium noted in design.md.
 - Evolved same day on Мастер #5 «Evolve now» (move to Sonnet, effort medium). No work done in #5.
+
+## 2026-11-29 — Дизайнер #6
+- PS Plus 12m cover (27.11); grizzly logo + avatar for owner (29.11); owner photo experiments dropped.
