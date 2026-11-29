@@ -96,3 +96,11 @@
 - 29.11 Менеджер #8: проверка «боты не работают / перенос на Диск» — Сайтер/Мастер/Постик: магазин (сайт, воркер psshop, посты, Actions) исправен, переноса нет. Диск+блок GitHub только у ФИНАНСИСТА (ps-finance-bot.bundle, обращение 5073185, воркер psfinance). Ждём от владельца: какой бот и симптом.
 
 - 29.11 Менеджер #8: прочитал docs/state/owner-rules.md (правила 10,11,19 мои) — согласуется с bos.md. Владелец 29.11: «все вернулись на GitHub, Диск не подходит»; все боты — премиум-эмодзи везде. Ждут слова владельца В ИХ ЧАТАХ: ФИНАНСИСТ #6 «пушь», Сайтер #6 «отправь тестовый заказ + выкладывай премиум в бота заявок». Мастер #10 на потолке — нужен «Мастер #11».
+
+## Журнал 29.11 (Менеджер #8 → #9)
+- Urgent audit "all bots broke / move GitHub→Drive": shop (site, worker psshop, catalog Action, CRM Sheet 20 rows) healthy; Drive only held ps-finance-bot.bundle (GitHub block on ФИНАНСИСТ repo, ticket 5073185) — block gone, 23 commits pushed 29.11; Drive rule removed. Owner: "all back to GitHub, Drive not suitable" (CLAUDE.md rule added by Мастер).
+- Premium emoji: root cause = ONE bad id 🏎 5391172232749793372 → Telegram DOCUMENT_INVALID rejects whole message, old code silently fell back to plain. Fixed by Постик (blocked id, emojicheck/emojifind tools, 304-key map, worker deployed); post «ТОП-5» published t.me/psshopgo/1319 08:18Z (asked owner whether HE approved the publish — not answered yet). Order bot (ordTg) premium patched by Сайтер; repo worker.js synced to main (I merged only worker.js).
+- Owner 29.11: "на все даю добро; передай всем приступать". Owner standing rules: docs/state/owner-rules.md (Мастер #11 maintains).
+- Мастер #11 = session in team.md; I recreated ctx-check trig_01UCk9oL522ekU2DwJNRr6xv on it. Daily report trig_011d1XxYKY9nh57QSC5UdsYP bound to Менеджер #8 → recreate on #9.
+- Open for owner: ФИНАНСИСТ #6 needs «Делай» (task 51) in HIS chat; Сайтер: tap status button on test msg №21, delete test row in «Заявки» (my clear was denied); did owner approve post 1319; Постик #10→#11 switching (#11 lineage 8/8 → next evolution needs fresh top-level chat); Мастер same; my own evolution #8→#9 hits 8/8 too.
+- Old queue (ask only on request): уволен?, вопросы Постика, СММщик ноутбук+текст, Аналитик 1–4, PS+ пост до 30.11, Мастер weekly limits 30.11.
