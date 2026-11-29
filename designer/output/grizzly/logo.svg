@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000">
+<defs>
+<style>@font-face{font-family:Osw;src:url("../../assets/fonts/Oswald%5Bwght%5D.ttf");font-weight:200 700}
+.t{font-family:Osw,Impact,sans-serif;font-weight:700;fill:#fff;letter-spacing:12px}</style>
+<path id="top" d="M 135,500 A 365,365 0 0 1 865,500"/>
+<path id="bot" d="M 65,500 A 435,435 0 0 0 935,500"/>
+<radialGradient id="fur" cx="50%" cy="38%" r="65%"><stop offset="0" stop-color="#b9a898"/><stop offset="1" stop-color="#6e5f53"/></radialGradient>
+<linearGradient id="musz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6dccf"/><stop offset="1" stop-color="#b3a393"/></linearGradient>
+<clipPath id="c"><circle cx="500" cy="500" r="318"/></clipPath>
+</defs>
+<circle cx="500" cy="500" r="490" fill="#050505"/>
+<circle cx="500" cy="500" r="470" fill="none" stroke="#fff" stroke-width="10"/>
+<circle cx="500" cy="500" r="330" fill="#050505" stroke="#fff" stroke-width="8"/>
+<circle cx="500" cy="500" r="318" fill="#0c0c0c"/>
+<text class="t" font-size="118" text-anchor="middle"><textPath href="#top" startOffset="50%">GRIZZLY</textPath></text>
+<text class="t" font-size="104" text-anchor="middle"><textPath href="#bot" startOffset="50%">FIGHT CLUB</textPath></text>
+<g fill="#fff"><path id="st" d="M0,-26 L7,-8 L26,-8 L11,3 L17,22 L0,10 L-17,22 L-11,3 L-26,-8 L-7,-8z" transform="translate(88,500)"/><use href="#st" transform="translate(824,0)"/></g>
+<g clip-path="url(#c)">
+<!-- claw slashes -->
+<g fill="#d3202a"><path d="M188,650 L222,644 L266,880 L238,878z"/><path d="M238,640 L272,634 L324,880 L296,878z"/><path d="M288,635 L322,629 L382,880 L354,878z"/><path d="M812,650 L778,644 L734,880 L762,878z"/><path d="M762,640 L728,634 L676,880 L704,878z"/><path d="M712,635 L678,629 L618,880 L646,878z"/></g>
+<!-- shoulders -->
+<path d="M200,900 Q250,700 400,690 L600,690 Q750,700 800,900z" fill="#4a3f37"/>
+<g transform="translate(500,520) scale(1.12) translate(-500,-500)"><!-- ears -->
+<circle cx="300" cy="352" r="48" fill="url(#fur)" stroke="#111" stroke-width="8"/><circle cx="300" cy="352" r="22" fill="#3a2f28"/>
+<circle cx="700" cy="352" r="48" fill="url(#fur)" stroke="#111" stroke-width="8"/><circle cx="700" cy="352" r="22" fill="#3a2f28"/>
+<!-- head with spiky cheeks -->
+<path d="M500,285 C640,285 720,350 735,450 L772,478 L736,505 L764,545 L714,560 L728,610 L668,606 L640,670 L580,650 L500,690 L420,650 L360,670 L332,606 L272,610 L286,560 L236,545 L264,505 L228,478 L265,450 C280,350 360,285 500,285Z" fill="url(#fur)" stroke="#111" stroke-width="9" stroke-linejoin="round"/>
+<!-- forehead fur lines -->
+<g stroke="#4c4037" stroke-width="7" stroke-linecap="round" fill="none"><path d="M500,300 L500,360"/><path d="M455,305 Q470,340 480,368"/><path d="M545,305 Q530,340 520,368"/></g>
+<!-- brows -->
+<path d="M285,415 Q390,420 492,488 L478,512 Q390,462 295,458z" fill="#1a1410"/>
+<path d="M715,415 Q610,420 508,488 L522,512 Q610,462 705,458z" fill="#1a1410"/>
+<!-- eyes -->
+<path d="M338,498 Q392,484 442,508 Q392,522 338,498z" fill="#f2e7c9" stroke="#111" stroke-width="5"/>
+<path d="M662,498 Q608,484 558,508 Q608,522 662,498z" fill="#f2e7c9" stroke="#111" stroke-width="5"/>
+<circle cx="414" cy="504" r="13" fill="#111"/><circle cx="586" cy="504" r="13" fill="#111"/>
+<!-- muzzle -->
+<path d="M500,500 C600,500 650,560 640,620 C630,690 570,715 500,715 C430,715 370,690 360,620 C350,560 400,500 500,500z" fill="url(#musz)" stroke="#111" stroke-width="8"/>
+<!-- mouth open -->
+<path d="M410,615 Q500,590 590,615 Q580,700 500,710 Q420,700 410,615z" fill="#120606"/>
+<path d="M455,670 Q500,640 545,670 Q520,700 500,702 Q480,700 455,670z" fill="#c4323c"/>
+<!-- fangs -->
+<g fill="#fff" stroke="#111" stroke-width="3"><path d="M415,618 L440,618 L430,664z"/><path d="M585,618 L560,618 L570,664z"/><path d="M450,610 h20 l-10,28z"/><path d="M530,610 h20 l-10,28z"/><path d="M450,708 h22 l-11,-26z"/><path d="M528,708 h22 l-11,-26z"/></g>
+<!-- nose -->
+<path d="M440,545 Q500,520 560,545 Q548,590 500,598 Q452,590 440,545z" fill="#0d0d0d" stroke="#000" stroke-width="4"/>
+<ellipse cx="478" cy="548" rx="18" ry="6" fill="#444" opacity=".6"/>
+<!-- snarl wrinkles -->
+<g stroke="#111" stroke-width="6" stroke-linecap="round" fill="none"><path d="M470,515 L490,530"/><path d="M530,515 L510,530"/><path d="M405,560 Q430,570 440,600"/><path d="M595,560 Q570,570 560,600"/></g>
+</g></g>
+</svg>
