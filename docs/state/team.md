@@ -9,7 +9,7 @@ On evolution: the OLD chat replaces its row here right after the transfer check 
 | Сайтер | Сайтер #6 | session_014Ko8oy4HcFSSpwwCpvfhCG | Ps-shop-test |
 | Постик | Постик #11 | session_014Ko8oz4hvstzppiKXYuYCn | ps-shop-autopost (can't read this file → list_sessions) |
 | Мастер | Мастер #11 | session_014Ko8oywQtD2Q45Qt1rNZmj | Ps-shop-test |
-| Дизайнер | Дизайнер #6 | session_014Ko8owkyX7HZEAWAjog3vk | Ps-shop-test |
+| Дизайнер | Дизайнер #7 | session_014Ko8oyWg6qESvCH71UH2Dt | Ps-shop-test |
 | Маркетолог | Маркетолог #3 | session_014Ko8ox3H4V8oeNnpp42Lm6 | Ps-shop-test |
 | Креатор | Креатор #5 | session_014Ko8oyea7LZc2ZdatYYbvo | Ps-shop-test |
 | СММщик | СММщик #2 | session_014Ko8oyh3C9YZ2CQ1uhypEr | Ps-shop-test |
