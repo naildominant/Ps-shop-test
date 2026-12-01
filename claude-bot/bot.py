@@ -160,6 +160,36 @@ async def on_text(update: Update, ctx: ContextTypes.DEFAULT_TYPE) -> None:
         await typing_while(chat, ctx, eng.handle(chat, update.message.text))
 
 
+async def on_file(update: Update, ctx: ContextTypes.DEFAULT_TYPE) -> None:
+    """Фото и файлы: сохраняем в WORK_DIR/inbox/ и говорим Claude, где лежит файл."""
+    eng = await gate(update)
+    if not eng:
+        return
+    m = update.message
+    chat = update.effective_chat.id
+    if m.photo:
+        tg_file, name = m.photo[-1], f"photo_{m.message_id}.jpg"
+    else:
+        tg_file = m.document
+        name = f"{m.message_id}_{Path(tg_file.file_name or 'file').name}"
+    if (tg_file.file_size or 0) > 20_000_000:
+        await tg_io.send(chat, "⚠️ Файл больше 20 МБ: Telegram не даёт ботам скачивать такие.")
+        return
+    inbox = eng.work / "inbox"
+    inbox.mkdir(parents=True, exist_ok=True)
+    dest = inbox / name
+    await (await tg_file.get_file()).download_to_drive(dest)
+    text = f"(пользователь прислал файл: inbox/{name} — открой его инструментом Read)"
+    if m.caption:
+        text += f"\n{m.caption}"
+    await typing_while(chat, ctx, eng.handle(chat, text))
+
+
+async def on_other(update: Update, ctx: ContextTypes.DEFAULT_TYPE) -> None:
+    if await gate(update):
+        await tg_io.send(update.effective_chat.id, "Такой тип сообщения я пока не понимаю: пришлите текст, голос, фото или файл.")
+
+
 async def on_voice(update: Update, ctx: ContextTypes.DEFAULT_TYPE) -> None:
     eng = await gate(update)
     if not eng:
@@ -262,6 +292,8 @@ def main() -> None:
     app.add_handler(CallbackQueryHandler(on_access_button, pattern=r"^(allow|deny|remove):\d+$"))
     app.add_handler(MessageHandler(filters.VOICE | filters.AUDIO | filters.VIDEO_NOTE, on_voice))
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, on_text))
+    app.add_handler(MessageHandler(filters.PHOTO | filters.Document.ALL, on_file))
+    app.add_handler(MessageHandler(~filters.COMMAND & ~filters.StatusUpdate.ALL, on_other))
     app.run_polling(allowed_updates=Update.ALL_TYPES)
 
 
