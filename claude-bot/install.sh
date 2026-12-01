@@ -5,6 +5,8 @@
 set -euo pipefail
 
 TOKEN="${1:-${BOT_TOKEN:-}}"
+# Обновление: ключ берём из уже установленного бота, вводить его заново не нужно
+[ -n "$TOKEN" ] || TOKEN=$(grep -s '^TELEGRAM_BOT_TOKEN=' "$HOME/claude-bot/.env" | cut -d= -f2- || true)
 BRANCH="${BRANCH:-claude/claude-subscription-session-rotation-jtgglo}"
 REPO="naildominant/Ps-shop-test"
 APP="$HOME/claude-bot"
@@ -15,7 +17,7 @@ die() { printf '\n\033[1;31mОшибка: %s\033[0m\n' "$*"; exit 1; }
 trap 'printf "\n\033[1;31mОшибка на строке %s (команда: %s). Пришлите скриншот.\033[0m\n" "$LINENO" "$BASH_COMMAND"' ERR
 stop_bot() { pkill -f "$APP/run.sh" 2>/dev/null || true; pkill -f "$APP/.venv/bin/python bot.py" 2>/dev/null || true; }
 
-[ -n "$TOKEN" ] || die "не передан ключ бота: добавьте его в конец команды"
+[ -n "$TOKEN" ] || die "не передан ключ бота (первая установка): добавьте его в конец команды"
 [ "$(id -u)" != 0 ] || die "запустите от обычного пользователя, не root"
 mkdir -p "$LOCAL/bin"
 export PATH="$LOCAL/bin:$LOCAL/node/bin:$PATH"
