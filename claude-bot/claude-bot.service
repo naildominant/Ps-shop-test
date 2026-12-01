@@ -1,0 +1,17 @@
+# /etc/systemd/system/claude-bot.service — автозапуск бота (пользователь claudebot, не root)
+[Unit]
+Description=Claude Telegram bot (subscription only)
+After=network-online.target
+
+[Service]
+User=claudebot
+WorkingDirectory=/home/claudebot/claude-bot
+ExecStart=/home/claudebot/claude-bot/.venv/bin/python bot.py
+# На всякий случай: ключи API не передаём (бот и так их удаляет)
+UnsetEnvironment=ANTHROPIC_API_KEY ANTHROPIC_AUTH_TOKEN
+Environment=TZ=Asia/Tashkent
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
