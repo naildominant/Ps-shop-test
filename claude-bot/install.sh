@@ -31,9 +31,13 @@ if [ "${NODE_MAJOR:-0}" -lt 18 ]; then
   rm -rf "$LOCAL/node" && mkdir -p "$LOCAL/node"
   curl -fsSL "https://nodejs.org/dist/$NODE_VER/node-$NODE_VER-linux-$ARCH.tar.gz" | tar -xz -C "$LOCAL/node" --strip-components=1
 fi
-npm config set prefix "$LOCAL" >/dev/null
-npm install -g --no-fund --no-audit --loglevel=error @anthropic-ai/claude-code
-claude --version
+if claude --version >/dev/null 2>&1; then
+  echo "Claude Code уже установлен: $(claude --version)"
+else
+  npm config set prefix "$LOCAL" >/dev/null
+  npm install -g --no-fund --no-audit --loglevel=error @anthropic-ai/claude-code
+  claude --version
+fi
 
 say "2/6 Python"
 python3 -c 'import venv' 2>/dev/null || die "на сервере нет python3"
