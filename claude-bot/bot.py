@@ -11,17 +11,18 @@ from app import envguard
 # Самым первым делом: никаких API-ключей в окружении процесса.
 envguard.strip_api_keys()
 
-from telegram import Update  # noqa: E402
+from telegram import InlineKeyboardButton, InlineKeyboardMarkup, Update  # noqa: E402
 from telegram.constants import ChatAction, ParseMode  # noqa: E402
 from telegram.error import BadRequest  # noqa: E402
 from telegram.ext import (  # noqa: E402
-    Application, CommandHandler, ContextTypes, MessageHandler, filters,
+    Application, CallbackQueryHandler, CommandHandler, ContextTypes, MessageHandler, filters,
 )
 
 from app import voice  # noqa: E402
 from app.claude_runner import ClaudeRunner  # noqa: E402
 from app.config import Config  # noqa: E402
 from app.engine import Engine  # noqa: E402
+from app.guests import GuestList, guest_config, guest_runner  # noqa: E402
 from app.store import Store  # noqa: E402
 from app.tgformat import chunks, plain, premiumize, strip_tags  # noqa: E402
 
@@ -57,12 +58,86 @@ class TelegramIO:
 
 
 cfg = Config.from_env()
-engine: Engine | None = None
+guests = GuestList(cfg.work_dir)
+engines: dict[int, Engine] = {}
+tg_io: TelegramIO | None = None
+asked: set[int] = set()  # кто уже просил доступ (чтобы не спамить владельца)
 
 
-def allowed(update: Update) -> bool:
+def is_owner(uid: int) -> bool:
+    return uid in cfg.owner_ids
+
+
+def engine_for(uid: int) -> Engine | None:
+    """Владелец — основная папка; гость — своя папка и урезанные права; чужой — None."""
+    if uid in engines:
+        return engines[uid]
+    if is_owner(uid):
+        runner = ClaudeRunner(cfg.work_dir, cfg.model, cfg.permission_mode)
+        eng = Engine(cfg, runner, Store(cfg.db_path), tg_io)
+    elif uid in guests.load():
+        gcfg = guest_config(cfg, uid)
+        eng = Engine(gcfg, guest_runner(cfg, gcfg), Store(gcfg.db_path), tg_io)
+    else:
+        return None
+    engines[uid] = eng
+    return eng
+
+
+def user_name(u) -> str:
+    return (u.full_name or "") + (f" @{u.username}" if u.username else "")
+
+
+async def ask_access(update: Update) -> None:
     u = update.effective_user
-    return bool(u and u.id in cfg.owner_ids)
+    if u.id in asked:
+        return
+    asked.add(u.id)
+    await update.effective_message.reply_text("Запрос на доступ отправлен владельцу бота. Ответ придёт сюда.")
+    kb = InlineKeyboardMarkup([[InlineKeyboardButton("Разрешить", callback_data=f"allow:{u.id}"),
+                                InlineKeyboardButton("Отклонить", callback_data=f"deny:{u.id}")]])
+    for owner in cfg.owner_ids:
+        await tg_io.bot.send_message(
+            owner, f"👉 {plain(user_name(u))} (id {u.id}) просит доступ к боту.\n"
+                   "Он получит свою отдельную память и папку, без доступа к вашим файлам и к командам сервера. "
+                   "Лимиты — с вашей подписки.",
+            reply_markup=kb, parse_mode=ParseMode.HTML)
+
+
+async def on_access_button(update: Update, ctx: ContextTypes.DEFAULT_TYPE) -> None:
+    q = update.callback_query
+    if not is_owner(q.from_user.id):
+        await q.answer()
+        return
+    action, uid = q.data.split(":")
+    uid = int(uid)
+    if action == "allow":
+        try:
+            chat = await ctx.bot.get_chat(uid)
+            name = (chat.full_name or "") + (f" @{chat.username}" if chat.username else "")
+        except Exception:  # noqa: BLE001
+            name = str(uid)
+        guests.add(uid, name.strip() or str(uid))
+        await q.edit_message_text(f"✅ Доступ открыт: {name or uid}")
+        await tg_io.send(uid, "✅ Владелец открыл вам доступ. Пишите текстом или голосом.")
+    else:
+        guests.remove(uid)
+        engines.pop(uid, None)
+        await q.edit_message_text(f"❌ Отклонено/убрано: {uid}")
+        if action == "deny":
+            await tg_io.send(uid, "Владелец не открыл доступ.")
+    asked.discard(uid)
+    await q.answer()
+
+
+async def gate(update: Update) -> Engine | None:
+    u = update.effective_user
+    if not u:
+        return None
+    eng = engine_for(u.id)
+    if eng is None and update.effective_chat and update.effective_chat.type == "private":
+        await ask_access(update)
+    return eng
 
 
 async def typing_while(chat_id: int, ctx: ContextTypes.DEFAULT_TYPE, coro):
@@ -79,14 +154,15 @@ async def typing_while(chat_id: int, ctx: ContextTypes.DEFAULT_TYPE, coro):
 
 
 async def on_text(update: Update, ctx: ContextTypes.DEFAULT_TYPE) -> None:
-    if not allowed(update):
-        return
-    chat = update.effective_chat.id
-    await typing_while(chat, ctx, engine.handle(chat, update.message.text))
+    eng = await gate(update)
+    if eng:
+        chat = update.effective_chat.id
+        await typing_while(chat, ctx, eng.handle(chat, update.message.text))
 
 
 async def on_voice(update: Update, ctx: ContextTypes.DEFAULT_TYPE) -> None:
-    if not allowed(update):
+    eng = await gate(update)
+    if not eng:
         return
     chat = update.effective_chat.id
     media = update.message.voice or update.message.audio or update.message.video_note
@@ -97,72 +173,81 @@ async def on_voice(update: Update, ctx: ContextTypes.DEFAULT_TYPE) -> None:
             text = await voice.transcribe(cfg, p)
         except Exception as exc:  # noqa: BLE001
             log.exception("whisper")
-            await engine.io.send(chat, f"⚠️ Не смог расшифровать голосовое: {plain(str(exc))[:200]}")
+            await tg_io.send(chat, f"⚠️ Не смог расшифровать голосовое: {plain(str(exc))[:200]}")
             return
     if not text:
-        await engine.io.send(chat, "⚠️ В голосовом не расслышал слов.")
+        await tg_io.send(chat, "⚠️ В голосовом не расслышал слов.")
         return
-    await engine.io.send(chat, f"🎤 <i>{plain(text)}</i>")
-    await typing_while(chat, ctx, engine.handle(chat, f"(голосовое) {text}"))
+    await tg_io.send(chat, f"🎤 <i>{plain(text)}</i>")
+    await typing_while(chat, ctx, eng.handle(chat, f"(голосовое) {text}"))
 
 
-def cmd(fn):
+def cmd(fn, owner_only=False):
     async def wrapper(update: Update, ctx: ContextTypes.DEFAULT_TYPE) -> None:
-        if allowed(update):
-            await fn(update.effective_chat.id, ctx)
+        if owner_only and not is_owner(update.effective_user.id):
+            return
+        eng = await gate(update)
+        if eng:
+            await fn(eng, update.effective_chat.id, ctx)
     return wrapper
 
 
-@cmd
-async def c_start(chat, ctx):
-    await engine.io.send(chat, "Бот на подписке Claude. Пишите текстом или голосом.\n"
-                               "/context — размер контекста\n/rotate — новая сессия с переносом памяти\n"
-                               "/memory — долговременная память\n/sessions — архив сессий\n"
-                               "/retry — повторить сообщения после лимита")
+async def c_start(eng, chat, ctx):
+    await tg_io.send(chat, "Бот на подписке Claude. Пишите текстом или голосом.\n"
+                           "/context — размер контекста\n/rotate — новая сессия с переносом памяти\n"
+                           "/memory — долговременная память\n/sessions — архив сессий\n"
+                           "/retry — повторить сообщения после лимита")
 
 
-@cmd
-async def c_context(chat, ctx):
-    await engine.io.send(chat, engine.context_text(chat))
+async def c_context(eng, chat, ctx):
+    await tg_io.send(chat, eng.context_text(chat))
 
 
-@cmd
-async def c_rotate(chat, ctx):
-    await typing_while(chat, ctx, engine.rotate_now(chat))
+async def c_rotate(eng, chat, ctx):
+    await typing_while(chat, ctx, eng.rotate_now(chat))
 
 
-@cmd
-async def c_memory(chat, ctx):
-    await engine.io.send(chat, f"<pre>{plain(engine.memory_text())}</pre>")
+async def c_memory(eng, chat, ctx):
+    await tg_io.send(chat, f"<pre>{plain(eng.memory_text())}</pre>")
 
 
-@cmd
-async def c_sessions(chat, ctx):
-    await engine.io.send(chat, plain(engine.sessions_text(chat)))
+async def c_sessions(eng, chat, ctx):
+    await tg_io.send(chat, plain(eng.sessions_text(chat)))
 
 
-@cmd
-async def c_retry(chat, ctx):
-    if not engine.store.queued(chat):
-        await engine.io.send(chat, "Очередь пуста.")
+async def c_retry(eng, chat, ctx):
+    if not eng.store.queued(chat):
+        await tg_io.send(chat, "Очередь пуста.")
         return
-    n = await typing_while(chat, ctx, engine.retry(chat))
-    await engine.io.send(chat, f"✅ Обработано из очереди: {n}")
+    n = await typing_while(chat, ctx, eng.retry(chat))
+    await tg_io.send(chat, f"✅ Обработано из очереди: {n}")
+
+
+async def c_guests(eng, chat, ctx):
+    g = guests.load()
+    if not g:
+        await tg_io.send(chat, "Гостей нет. Друг пишет боту /start — вам придёт кнопка «Разрешить».")
+        return
+    kb = InlineKeyboardMarkup([[InlineKeyboardButton(f"Убрать {name[:30]}", callback_data=f"remove:{uid}")]
+                               for uid, name in g.items()])
+    await ctx.bot.send_message(chat, "Гости бота:\n" + "\n".join(f"• {n} (id {u})" for u, n in g.items()),
+                               reply_markup=kb)
 
 
 async def post_init(app: Application) -> None:
-    global engine
-    runner = ClaudeRunner(cfg.work_dir, cfg.model, cfg.permission_mode)
-    engine = Engine(cfg, runner, Store(cfg.db_path), TelegramIO(app))
+    global tg_io
+    tg_io = TelegramIO(app)
     ok, info = await envguard.check_subscription_login()
     log.info("Проверка подписки: ok=%s (%s)", ok, info)
     if not ok:
         for owner in cfg.owner_ids:
-            await engine.io.send(owner, "⚠️ Нужно выполнить <code>claude login</code> на сервере "
-                                        f"(вход через подписку Claude).\n<i>{plain(info)}</i>")
+            await tg_io.send(owner, "⚠️ Нужно выполнить <code>claude login</code> на сервере "
+                                    f"(вход через подписку Claude).\n<i>{plain(info)}</i>")
     # сообщения, ждавшие сброса лимита до перезапуска
-    for chat in {c for _, c, _ in engine.store.queued()}:
-        engine._schedule_retry(chat, engine.store.get(chat).limit_until)
+    for uid in [*cfg.owner_ids, *guests.load()]:
+        eng = engine_for(uid)
+        for chat in {c for _, c, _ in eng.store.queued()}:
+            eng._schedule_retry(chat, eng.store.get(chat).limit_until)
 
 
 def main() -> None:
@@ -172,7 +257,9 @@ def main() -> None:
            .concurrent_updates(True).build())
     for name, fn in [("start", c_start), ("help", c_start), ("context", c_context), ("rotate", c_rotate),
                      ("memory", c_memory), ("sessions", c_sessions), ("retry", c_retry)]:
-        app.add_handler(CommandHandler(name, fn))
+        app.add_handler(CommandHandler(name, cmd(fn)))
+    app.add_handler(CommandHandler("guests", cmd(c_guests, owner_only=True)))
+    app.add_handler(CallbackQueryHandler(on_access_button, pattern=r"^(allow|deny|remove):\d+$"))
     app.add_handler(MessageHandler(filters.VOICE | filters.AUDIO | filters.VIDEO_NOTE, on_voice))
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, on_text))
     app.run_polling(allowed_updates=Update.ALL_TYPES)

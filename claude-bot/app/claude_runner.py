@@ -58,9 +58,12 @@ def parse_reset(text: str) -> float | None:
 
 class ClaudeRunner:
     def __init__(self, work_dir: Path, model: str | None = None,
-                 permission_mode: str = "bypassPermissions"):
+                 permission_mode: str = "bypassPermissions",
+                 disallowed_tools: list[str] | None = None, settings: str | None = None):
         self.work_dir = work_dir
         self.model = model
+        self.disallowed_tools = disallowed_tools or []
+        self.settings = settings
         if permission_mode == "bypassPermissions" and hasattr(os, "geteuid") and os.geteuid() == 0:
             # Claude Code запрещает bypassPermissions под root. Лучше запускать бота
             # отдельным пользователем (см. README); под root — правка файлов без вопросов.
@@ -79,6 +82,8 @@ class ClaudeRunner:
             permission_mode=self.permission_mode,
             # project → CLAUDE.md из WORK_DIR грузится в каждую сессию
             setting_sources=["project"],
+            disallowed_tools=self.disallowed_tools,
+            settings=self.settings,
         )
 
     async def ask(self, prompt: str, session_id: str | None) -> Reply:
