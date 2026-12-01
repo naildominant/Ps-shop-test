@@ -86,6 +86,7 @@ class Engine:
         self.cfg, self.runner, self.store, self.io = cfg, runner, store, io
         self.locks: dict[int, asyncio.Lock] = defaultdict(asyncio.Lock)
         self.retry_tasks: dict[int, asyncio.Task] = {}
+        self._warned: dict[tuple, float] = {}
         ensure_workdir(cfg.work_dir)
 
     @property
@@ -122,7 +123,24 @@ class Engine:
                              r.context_tokens or st.context_tokens)
         await self.io.send(chat_id, r.text or "(пустой ответ)")
         await self._flush_outbox(chat_id)
+        await self._warn_usage(chat_id, r)
         return True
+
+    WARN_AT = (0.5, 0.8, 0.9)
+
+    async def _warn_usage(self, chat_id: int, r: Reply) -> None:
+        """Предупреждает, когда потрачено 50/80/90% лимита подписки (раз на окно лимита)."""
+        if r.utilization is None:
+            return
+        level = max((t for t in self.WARN_AT if r.utilization >= t), default=None)
+        key = (chat_id, r.window, int(r.resets_at or 0))
+        if level is None or self._warned.get(key, 0) >= level:
+            return
+        self._warned[key] = level
+        names = {"five_hour": "5-часового", "seven_day": "недельного"}
+        until = f" Сброс в {fmt_time(r.resets_at)}." if r.resets_at else ""
+        await self.io.send(chat_id, f"⚠️ Потрачено уже {round(r.utilization * 100)}% "
+                                    f"{names.get(r.window, '')} лимита подписки.{until}".replace("  ", " "))
 
     async def _flush_outbox(self, chat_id: int) -> None:
         out = self.work / "outbox"

@@ -26,6 +26,8 @@ class Reply:
     context_tokens: int = 0       # input + cache_read + cache_creation последнего запроса
     limited: bool = False         # упёрлись в лимит подписки
     resets_at: float | None = None
+    utilization: float | None = None  # доля лимита подписки (0..1), если CLI сообщил
+    window: str | None = None         # five_hour / seven_day ...
     error: str | None = None
 
     @property
@@ -54,6 +56,18 @@ def parse_reset(text: str) -> float | None:
         t = time.mktime((now.tm_year, now.tm_mon, now.tm_mday, h, mi, 0, 0, 0, -1))
         return t + 86400 if t <= time.time() else t
     return None
+
+
+def usage_windows(info) -> list[tuple[str, float, float | None]]:
+    """[(окно, доля 0..1, время сброса)] из события лимита: CLI кладёт долю по окнам
+    в raw['unifiedWindows'] (five_hour, seven_day); запасной путь — поле utilization."""
+    out = []
+    for win, d in ((getattr(info, "raw", None) or {}).get("unifiedWindows") or {}).items():
+        if isinstance(d, dict) and d.get("utilization") is not None:
+            out.append((win, float(d["utilization"]), d.get("resetsAt")))
+    if not out and info.utilization is not None:
+        out.append((info.rate_limit_type or "", float(info.utilization), info.resets_at))
+    return out
 
 
 class ClaudeRunner:
@@ -106,6 +120,9 @@ class ClaudeRunner:
                     texts.extend(b.text for b in msg.content if isinstance(b, TextBlock))
                 elif RateLimitEvent and isinstance(msg, RateLimitEvent):
                     info = msg.rate_limit_info
+                    for win, u, rs in usage_windows(info):
+                        if u >= (r.utilization or 0):
+                            r.utilization, r.window, r.resets_at = u, win, rs or r.resets_at
                     if info.status == "rejected":
                         r.limited = True
                         r.resets_at = info.resets_at or r.resets_at
