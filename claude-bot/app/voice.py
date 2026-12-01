@@ -17,8 +17,28 @@ def _load(cfg):
     return _model
 
 
+def decode_audio(path: Path, sr: int = 16000):
+    """Своя расшифровка аудио в 16 кГц моно float32.
+    Встроенная в faster-whisper ломается на новых PyAV (metadata_errors убран)."""
+    import av
+    import numpy as np
+
+    chunks = []
+    resampler = av.AudioResampler(format="s16", layout="mono", rate=sr)
+    with av.open(str(path), mode="r") as container:
+        stream = container.streams.audio[0]
+        for frame in container.decode(stream):
+            for f in resampler.resample(frame):
+                chunks.append(f.to_ndarray().reshape(-1))
+        for f in resampler.resample(None):  # остаток буфера
+            chunks.append(f.to_ndarray().reshape(-1))
+    if not chunks:
+        return np.zeros(0, dtype=np.float32)
+    return np.concatenate(chunks).astype(np.float32) / 32768.0
+
+
 def _transcribe(cfg, path: Path) -> str:
-    segments, _ = _load(cfg).transcribe(str(path), vad_filter=True)
+    segments, _ = _load(cfg).transcribe(decode_audio(path), vad_filter=True)
     return " ".join(s.text.strip() for s in segments).strip()
 
 
