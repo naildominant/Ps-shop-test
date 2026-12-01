@@ -30,3 +30,5 @@
 - Багов не найдено. Слабое место: под root режим acceptEdits (на сервере под teambot — bypassPermissions).
 - Отличия от чата владельца: нет коннекторов Google/GitHub/Gmail/Calendar, нет скиллов проекта (только WORK_DIR/.claude/skills), нет send_message/подчатов; WebFetch зависит от сервера.
 - Где живут сессии бота: сервер владельца, пользователь teambot: ~/.claude/projects (jsonl), ~/claude-work, архив ~/claude-work/archive; в приложении Claude не видны; расходуют подписку владельца.
+
+- 01.12 вечер: предупреждение о расходе лимита (50/80/90%, раз на уровень в окне; доля из RateLimitEvent.raw.unifiedWindows, проверено живьём). Коммит 5ee94d2. Ждёт установки на сервер (команда обновления без ключа).
