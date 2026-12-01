@@ -12,6 +12,7 @@ LOCAL="$HOME/.local"
 NODE_VER="v22.12.0"
 say() { printf '\n\033[1;32m==> %s\033[0m\n' "$*"; }
 die() { printf '\n\033[1;31mОшибка: %s\033[0m\n' "$*"; exit 1; }
+trap 'printf "\n\033[1;31mОшибка на строке %s (команда: %s). Пришлите скриншот.\033[0m\n" "$LINENO" "$BASH_COMMAND"' ERR
 stop_bot() { pkill -f "$APP/run.sh" 2>/dev/null || true; pkill -f "$APP/.venv/bin/python bot.py" 2>/dev/null || true; }
 
 [ -n "$TOKEN" ] || die "не передан ключ бота: добавьте его в конец команды"
@@ -23,13 +24,15 @@ grep -qs 'claude-bot PATH' "$HOME/.bashrc" || \
 
 say "1/6 Node.js и Claude Code (пара минут)"
 NODE_MAJOR=$(node -v 2>/dev/null | sed -E 's/^v([0-9]+).*/\1/' || true)
+case "$NODE_MAJOR" in ''|*[!0-9]*) NODE_MAJOR=0 ;; esac
+echo "Node сейчас: ${NODE_MAJOR}"
 if [ "${NODE_MAJOR:-0}" -lt 18 ]; then
   case "$(uname -m)" in x86_64) ARCH=x64 ;; aarch64|arm64) ARCH=arm64 ;; *) die "неизвестный процессор $(uname -m)" ;; esac
   rm -rf "$LOCAL/node" && mkdir -p "$LOCAL/node"
-  curl -fsSL "https://nodejs.org/dist/$NODE_VER/node-$NODE_VER-linux-$ARCH.tar.xz" | tar -xJ -C "$LOCAL/node" --strip-components=1
+  curl -fsSL "https://nodejs.org/dist/$NODE_VER/node-$NODE_VER-linux-$ARCH.tar.gz" | tar -xz -C "$LOCAL/node" --strip-components=1
 fi
 npm config set prefix "$LOCAL" >/dev/null
-npm install -g --silent @anthropic-ai/claude-code >/dev/null
+npm install -g --no-fund --no-audit --loglevel=error @anthropic-ai/claude-code
 claude --version
 
 say "2/6 Python"
