@@ -48,6 +48,17 @@
       el.classList.add('rv'); revealIO.observe(el);
     });
   }
+  // страховка: при быстрой прокрутке всё, что уже выше низа экрана, показываем сразу
+  if (revealIO) {
+    let rq = 0;
+    addEventListener('scroll', () => {
+      if (rq) return;
+      rq = requestAnimationFrame(() => {
+        rq = 0;
+        $$('.rv:not(.rv-in)').forEach((el) => { if (el.getBoundingClientRect().top < innerHeight) { el.classList.add('rv-in'); revealIO.unobserve(el); } });
+      });
+    }, { passive: true });
+  }
 
   /* ---------- каталог (данные) ---------- */
   let CATALOG = null;
