@@ -232,6 +232,11 @@ UZ = {
     'Для игры нужен шлем PS VR / PS VR2.': 'O‘yin uchun PS VR / PS VR2 shlemi kerak.',
     'Для этой игры нужна подписка PS Plus.': 'Bu o‘yin uchun PS Plus obunasi kerak.',
     'Платформа ': 'Platforma ',
+    # главная: анимированные блоки
+    'Почему': 'Nega',
+    'для PS4 и PS5': 'PS4 va PS5 uchun',
+    'Потяните, чтобы покрутить': 'Aylantirish uchun suring',
+    'PS Plus · 12 месяцев': 'PS Plus · 12 oy',
 }
 
 # Шаблоны: (регулярное выражение по русскому тексту, замена)

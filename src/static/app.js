@@ -41,7 +41,7 @@
   function reveal(root = document) {
     if (!revealIO) return;
     $$('main .sec, main .perks, main .glass:not(.timer-cell):not(.hero *), .foot-in', root).forEach((el) => {
-      if (el.classList.contains('rv') || el.closest('.rv')) return;
+      if (el.classList.contains('rv') || el.closest('.rv, .why, .tunnel')) return;
       if (el.getBoundingClientRect().top < innerHeight * 0.92) return;
       $$('.shelf, .xs-grid, .steps, .rent-list', el).forEach((b) => stagger(b));
       if (el.matches('.perks')) stagger(el);
@@ -561,6 +561,149 @@
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') send(); });
     return { mark(k, v) { if (k === 'add') s.adds += 1; if (k === 'order') { s.order = true; s.total = v || 0; } save(); if (k === 'order') setTimeout(send, 50); } };
   })();
+
+  /* ---------- главная: анимированные блоки (идеи motionsites.ai, код свой) ---------- */
+  const near = (el, m = 0.3) => { const r = el.getBoundingClientRect(); return r.bottom > -innerHeight * m && r.top < innerHeight * (1 + m); };
+  const progress = (el) => { const r = el.getBoundingClientRect(); const h = r.height - innerHeight; return h > 0 ? Math.min(1, Math.max(0, -r.top / h)) : 0; };
+  const scrollFx = []; // пересчитываются при прокрутке (один раз за кадр)
+  let fxRq = 0;
+  const runFx = () => { fxRq = 0; scrollFx.forEach((f) => f()); };
+  const askFx = () => { if (!fxRq) fxRq = requestAnimationFrame(runFx); };
+  addEventListener('scroll', askFx, { passive: true }); addEventListener('resize', askFx);
+  // картинки внутри 3D-сцен грузим, когда до блока недалеко (обычная «ленивая» загрузка там путается)
+  const loadSoon = (box) => {
+    const go = () => $$('img[loading="lazy"]', box).forEach((im) => { im.loading = 'eager'; });
+    if (!('IntersectionObserver' in window)) return go();
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { go(); io.disconnect(); } }, { rootMargin: '600px 0px' });
+    io.observe(box);
+  };
+
+  // «Почему PS SHOP»: геймпад поворачивается, преимущества появляются по очереди
+  const why = $('#why');
+  if (why && MOTION) {
+    document.documentElement.classList.add('why-on');
+    const pad = $('.why-pad', why); const perks = $$('.perk', why);
+    scrollFx.push(() => {
+      if (!near(why)) return;
+      const p = progress(why); const mob = innerWidth <= 760;
+      pad.style.transform = `rotateY(${-35 + p * 70}deg) rotateX(${18 - p * 30}deg) rotateZ(${-8 + p * 16}deg) scale(${0.82 + Math.sin(p * Math.PI) * 0.28})`;
+      perks.forEach((el, i) => { const a = 0.06 + i * 0.2; el.classList.toggle('on', p > a && (!mob || p < a + 0.2 || i === perks.length - 1)); });
+    });
+  }
+
+  // «Хиты» кольцом: крутится само, пальцем/мышкой; спереди — название, цена, «В корзину»
+  const ringBox = $('#ring');
+  if (ringBox) {
+    const r3 = $('.ring-3d', ringBox); const items = $$('.ring-item', ringBox); const N = items.length;
+    const tEl = $('.ring-t', ringBox); const pEl = $('.ring-p', ringBox); const addB = $('.ring-add', ringBox);
+    addB.dataset.label = T('В корзину', 'Savatga');
+    const AUTO = MOTION ? 0.1 : 0;
+    let R = 0; let ang = 0; let vel = AUTO; let drag = null; let moved = 0; let goal = null; let front = -1; let hover = false; let seen = false; let raf = 0;
+    const draw = () => {
+      r3.style.transform = `translateZ(${-R}px) rotateX(-6deg) rotateY(${ang}deg)`;
+      const f = ((Math.round(-ang / (360 / N)) % N) + N) % N;
+      if (f === front) return;
+      front = f; const it = items[f];
+      items.forEach((x, i) => x.classList.toggle('is-dim', i !== f));
+      tEl.textContent = it.dataset.t; tEl.href = it.getAttribute('href');
+      pEl.innerHTML = $('.ring-pr', it).innerHTML;
+      addB.dataset.add = it.dataset.id; addB.dataset.opt = it.dataset.opt; syncBtn(addB);
+    };
+    const place = () => {
+      const w = items[0].offsetWidth || 160;
+      R = Math.round((w * 1.12) / (2 * Math.tan(Math.PI / N)));
+      items.forEach((it, i) => { it.style.transform = `rotateY(${(i * 360) / N}deg) translateZ(${R}px)`; });
+      draw();
+    };
+    const tick = () => {
+      raf = 0; if (!seen) return;
+      if (!drag) {
+        if (goal !== null) { ang += (goal - ang) * 0.12; if (Math.abs(goal - ang) < 0.1) { ang = goal; goal = null; vel = 0; } }
+        else { ang += vel; const want = hover ? 0 : AUTO * Math.sign(vel || 1); vel += (want - vel) * 0.04; }
+      }
+      draw(); raf = requestAnimationFrame(tick);
+    };
+    place(); addEventListener('resize', place); loadSoon(ringBox);
+    if ('IntersectionObserver' in window) new IntersectionObserver((es) => { seen = es[0].isIntersecting; if (seen && !raf) raf = requestAnimationFrame(tick); }).observe(ringBox);
+    else { seen = true; tick(); }
+    ringBox.addEventListener('pointerdown', (e) => { if (e.button || e.target.closest('.ring-info')) return; drag = { x: e.clientX, a: ang }; moved = 0; goal = null; });
+    addEventListener('pointermove', (e) => {
+      if (!drag) return;
+      const na = drag.a + (e.clientX - drag.x) * 0.3; vel = na - ang; ang = na; moved = Math.max(moved, Math.abs(e.clientX - drag.x));
+      if (!raf) { draw(); }
+    });
+    const stop = () => { drag = null; };
+    addEventListener('pointerup', stop); addEventListener('pointercancel', stop);
+    ringBox.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') hover = true; });
+    ringBox.addEventListener('pointerleave', () => { hover = false; });
+    ringBox.addEventListener('dragstart', (e) => e.preventDefault());
+    ringBox.addEventListener('click', (e) => {
+      const it = e.target.closest('.ring-item'); if (!it) return;
+      if (moved > 6) { e.preventDefault(); return; }
+      const i = items.indexOf(it);
+      if (i !== front) { // не передняя обложка — сначала повернуть кольцо к ней
+        e.preventDefault();
+        let g = (-i * 360) / N; while (g - ang > 180) g -= 360; while (ang - g > 180) g += 360;
+        goal = g; if (!raf) raf = requestAnimationFrame(tick);
+      }
+    });
+  }
+
+  // «Новинки» полкой: выбранная коробка выезжает вперёд; повторное нажатие — открыть игру
+  const boxRow = $('#boxes');
+  if (boxRow) {
+    const wrapB = boxRow.closest('.boxes'); const boxes = $$('.box', boxRow);
+    const tEl = $('.boxes-t', wrapB); const pEl = $('.boxes-p', wrapB); const addB = $('.boxes-add', wrapB);
+    addB.dataset.label = T('В корзину', 'Savatga');
+    const pick = (b, center) => {
+      boxes.forEach((x) => x.classList.toggle('is-on', x === b));
+      tEl.textContent = b.dataset.t; tEl.href = `${P}/game/${b.dataset.id}/`;
+      pEl.innerHTML = $('.box-pr', b).innerHTML;
+      addB.dataset.add = b.dataset.id; addB.dataset.opt = b.dataset.opt; syncBtn(addB);
+      if (center) boxRow.scrollTo({ left: b.offsetLeft - boxRow.clientWidth / 2 + b.offsetWidth / 2, behavior: MOTION ? 'smooth' : 'auto' });
+    };
+    boxRow.addEventListener('click', (e) => {
+      const b = e.target.closest('.box'); if (!b) return;
+      if (b.classList.contains('is-on')) location.href = tEl.href; else pick(b, true);
+    });
+    if (matchMedia('(hover: hover)').matches) {
+      let ht;
+      boxRow.addEventListener('mouseover', (e) => { const b = e.target.closest('.box'); clearTimeout(ht); if (b && !b.classList.contains('is-on')) ht = setTimeout(() => pick(b, false), 90); });
+    }
+    syncBtn(addB);
+  }
+
+  // PS Plus веером: карточки раскрываются, когда блок на экране
+  const fan = $('#fan');
+  if (fan && MOTION && 'IntersectionObserver' in window) {
+    document.documentElement.classList.add('fan-js');
+    new IntersectionObserver((es) => es.forEach((e) => fan.classList.toggle('is-open', e.isIntersecting)), { threshold: 0.6 }).observe(fan);
+  }
+
+  // финал: тоннель из обложек, «камера» летит вперёд при прокрутке
+  const tun = $('#tunnel');
+  if (tun) {
+    const cyl = $('.tunnel-cyl', tun); const src = $$('img', cyl); const COLS = 14; const ROWS = 3;
+    const imgs = [...src];
+    while (src.length && imgs.length < COLS * ROWS) imgs.push(cyl.appendChild(src[imgs.length % src.length].cloneNode()));
+    const place = () => {
+      const cw = imgs[0]?.offsetWidth || 150; const R = cw * 3.9; const gy = (cw * 4) / 3 + 16;
+      imgs.forEach((im, i) => {
+        const r = Math.floor(i / COLS); const c = i % COLS;
+        im.style.transform = `rotateY(${(c * 360) / COLS + ((r % 2) * 180) / COLS}deg) translateZ(${-R}px) translateY(${(r - 1) * gy}px)`;
+      });
+    };
+    place(); addEventListener('resize', place); loadSoon(tun);
+    if (MOTION) {
+      document.documentElement.classList.add('tunnel-on');
+      scrollFx.push(() => {
+        if (!near(tun)) return;
+        const p = progress(tun);
+        cyl.style.transform = `translateZ(${p * 260}px) rotateY(${p * 140}deg) rotateX(${(p - 0.5) * 6}deg)`;
+      });
+    }
+  }
+  runFx();
 
   /* старт */
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
