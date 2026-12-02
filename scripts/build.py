@@ -199,7 +199,6 @@ def layout(*, title, desc, body, path, page='', og_image=None, og_type='website'
 <link rel="preload" as="font" type="font/woff2" href="/static/fonts/unbounded-latin.woff2" crossorigin>
 <link rel="stylesheet" href="/static/fonts/fonts.css?v={VERSION}">
 <link rel="stylesheet" href="/static/styles.css?v={VERSION}">
-<script>if(matchMedia('(prefers-reduced-motion: no-preference)').matches)document.documentElement.classList.add('why-on','tunnel-on')</script>
 {f'<link rel="preload" as="image" href="{lcp}" fetchpriority="high">' if lcp else ''}
 {extra_head}</head>
 <body data-page="{page}">
@@ -357,105 +356,6 @@ GAMEPAD_SVG = '''<svg viewBox="0 0 320 200" class="pad-svg" role="presentation">
 </svg>'''
 
 
-# ---------- главная: анимированные блоки (идеи из motionsites.ai, код свой) ----------
-# Без JS и при «уменьшить движение» все блоки остаются обычными и читаемыми.
-
-def home_why(games):
-    """«Почему PS SHOP»: геймпад закреплён по центру и поворачивается при прокрутке, преимущества появляются по очереди."""
-    return f'''<section class="why" id="why" aria-label="Почему PS SHOP">
-  <div class="why-stage">
-    <h2 class="why-h">Почему <span class="grad-text">PS SHOP</span></h2>
-    <div class="why-glow" aria-hidden="true"></div>
-    <div class="why-pad" aria-hidden="true">{GAMEPAD_SVG}</div>
-    <div class="wrap perks">
-      <div class="perk glass"><div class="perk-ic">{icon('remote')}</div><div><b>Подключим дистанционно</b><span>Консоль никуда везти не нужно</span></div></div>
-      <div class="perk glass"><div class="perk-ic">{icon('shield')}</div><div><b>Гарантия</b><span>Работоспособность, замена или возврат</span></div></div>
-      <div class="perk glass"><div class="perk-ic">{icon('chat')}</div><div><b>На связи 24/7</b><span>Поможем и после покупки</span></div></div>
-      <div class="perk glass"><div class="perk-ic">{icon('pad')}</div><div><b>{len(games)} игр</b><span>Для PS4 и PS5</span></div></div>
-    </div>
-  </div>
-</section>'''
-
-
-def home_ring(items):
-    """«Хиты» кольцом: 12 обложек по кругу, крутится само и пальцем; спереди — название, цена и «В корзину»."""
-    items = items[:12]
-    if not items:
-        return ''
-    g0 = items[0]
-    figs = ''.join(
-        f'<a class="ring-item" href="/game/{g["id"]}/" data-id="{g["id"]}" data-opt="{E(default_opt(g)["key"])}" data-t="{E(g["title"])}" aria-label="{E(g["title"])}">'
-        f'<img src="/static/covers/sm/{g["id"]}.webp" alt="" width="300" height="400" loading="lazy" decoding="async">'
-        f'<span class="ring-pr" hidden>{price_html(g)}</span></a>' for g in items)
-    return f'''<section class="sec wrap ring-sec">
-  <div class="sec-head"><h2>Хиты</h2><a href="/catalog/?f=hit">Смотреть все</a></div>
-  <div class="ring-box" id="ring">
-    <div class="ring-floor" aria-hidden="true"></div>
-    <div class="ring-3d">{figs}</div>
-    <div class="ring-info">
-      <a class="ring-t" href="/game/{g0['id']}/">{E(g0['title'])}</a>
-      <div class="ring-p">{price_html(g0)}</div>
-      <button class="btn btn-main btn-sm ring-add" type="button" data-add="{g0['id']}" data-opt="{E(default_opt(g0)['key'])}">В корзину</button>
-    </div>
-    <p class="ring-hint" aria-hidden="true">Потяните, чтобы покрутить</p>
-  </div>
-</section>'''
-
-
-def home_boxes(title, items, href):
-    """«Новинки» полкой: коробки стоят корешками, выбранная выезжает вперёд с ценой и «В корзину»."""
-    items = items[:16]
-    if not items:
-        return ''
-    g0 = items[0]
-    boxes = ''.join(
-        f'<button class="box{" is-on" if i == 0 else ""}" type="button" data-id="{g["id"]}" data-opt="{E(default_opt(g)["key"])}" data-t="{E(g["title"])}" aria-label="{E(g["title"])}">'
-        f'<img src="/static/covers/sm/{g["id"]}.webp" alt="" width="300" height="400" loading="lazy" decoding="async">'
-        f'<span class="box-pr" hidden>{price_html(g)}</span></button>' for i, g in enumerate(items))
-    return f'''<section class="sec wrap boxes-sec">
-  <div class="sec-head"><h2>{title}</h2><a href="{href}">Смотреть все</a></div>
-  <div class="boxes glass">
-    <div class="boxes-row" id="boxes">{boxes}</div>
-    <div class="boxes-board" aria-hidden="true"></div>
-    <div class="boxes-info">
-      <div><a class="boxes-t" href="/game/{g0['id']}/">{E(g0['title'])}</a><div class="boxes-p">{price_html(g0)}</div></div>
-      <button class="btn btn-main btn-sm boxes-add" type="button" data-add="{g0['id']}" data-opt="{E(default_opt(g0)['key'])}">В корзину</button>
-    </div>
-  </div>
-</section>'''
-
-
-def home_subs_fan():
-    """PS Plus веером: три тарифа на 12 месяцев раскрываются, когда блок показался на экране."""
-    plans = load_services()['psplus']
-    cards = ''.join(
-        f'<div class="fan-card fan-{i + 1}"><div><small>PS Plus · 12 месяцев</small><b>{E(p["name"].split(" (")[0])}</b><p>{E(p["about"])}</p></div>'
-        f'<div class="fan-pr"><span class="num">{money(p["prices"]["12"])}</span> <small>uzs</small></div></div>'
-        for i, p in enumerate(plans[:3]))
-    return f'''<a class="promo-card glass subs-card" href="/subscriptions/">
-    <h3 class="with-plus">PS Plus{PLUS_ICON}</h3>
-    <div class="fan" id="fan">{cards}</div>
-    <span class="btn btn-sm">Выбрать подписку</span>
-  </a>'''
-
-
-def home_tunnel(games):
-    """Финальный блок: обложки стенами вокруг, при прокрутке «камера» летит вперёд → кнопка в каталог."""
-    pool = [g for g in games if g.get('hit') or g['new']] or games
-    pool = pool[:21]
-    figs = ''.join(f'<img src="/static/covers/sm/{g["id"]}.webp" alt="" width="300" height="400" loading="lazy" decoding="async">' for g in pool)
-    return f'''<section class="tunnel" id="tunnel" aria-label="Каталог">
-  <div class="tunnel-stage">
-    <div class="tunnel-cyl" aria-hidden="true">{figs}</div>
-    <div class="tunnel-fog" aria-hidden="true"></div>
-    <div class="tunnel-say">
-      <h2><span class="grad-text">{len(games)} игр</span><br>для PS4 и PS5</h2>
-      <a class="btn btn-main" href="/catalog/">Открыть каталог</a>
-    </div>
-  </div>
-</section>'''
-
-
 MONTHS = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря']
 
 
@@ -596,9 +496,19 @@ def page_home(games):
     </div>
   </div>
 </section>'''
-    perks = home_why(games)
+    perks = f'''<section class="wrap perks" aria-label="Почему PS SHOP">
+  <div class="perk glass"><div class="perk-ic">{icon('remote')}</div><div><b>Подключим дистанционно</b><span>Консоль никуда везти не нужно</span></div></div>
+  <div class="perk glass"><div class="perk-ic">{icon('shield')}</div><div><b>Гарантия</b><span>Работоспособность, замена или возврат</span></div></div>
+  <div class="perk glass"><div class="perk-ic">{icon('chat')}</div><div><b>На связи 24/7</b><span>Поможем и после покупки</span></div></div>
+  <div class="perk glass"><div class="perk-ic">{icon('pad')}</div><div><b>{len(games)} игр</b><span>Для PS4 и PS5</span></div></div>
+</section>'''
     promo = f'''<section class="sec wrap promo">
-  {home_subs_fan()}
+  <a class="promo-card glass" href="/subscriptions/">
+    <h3 class="with-plus">PS Plus{PLUS_ICON}</h3>
+    <p>Сотни игр по подписке, онлайн с друзьями и облачные сохранения. Есть EA Play.</p>
+    <div class="big-num grad-text">269&nbsp;000<small>uzs / месяц</small></div>
+    <span class="btn btn-sm">Выбрать подписку</span>
+  </a>
   <a class="promo-card glass is-blue" href="/rent/">
     <h3>Аренда PS5</h3>
     <p>Привезём консоль с двумя джойстиками, установим и настроим у вас дома в Ташкенте.</p>
@@ -608,9 +518,9 @@ def page_home(games):
 </section>'''
     pre = [g for g in pre if g['id'] != 'grand-theft-auto-vi']
     sale = [g for g in games if g.get('promo_until')]
-    body = hero + perks + shelf('Акции', sale, '/promos/', eager=3) + shelf('Предзаказы', pre, '/catalog/?f=pre', eager=3) + home_ring(hits) \
-        + home_boxes('Новинки', new, '/catalog/?f=new') + promo + shelf('Играть вместе', coop, '/catalog/?f=coop') \
-        + shelf('До 200 000 uzs', cheap, '/catalog/?sort=price') + home_tunnel(games) + reviews_block(load_reviews()) + shelf('Для VR', vr, '/catalog/?f=vr') + extra_services_block() + guarantees_block()
+    body = hero + perks + shelf('Акции', sale, '/promos/', eager=3) + shelf('Предзаказы', pre, '/catalog/?f=pre', eager=3) + shelf('Хиты', hits, '/catalog/?f=hit') \
+        + shelf('Новинки', new, '/catalog/?f=new') + promo + shelf('Играть вместе', coop, '/catalog/?f=coop') \
+        + shelf('До 200 000 uzs', cheap, '/catalog/?sort=price') + reviews_block(load_reviews()) + shelf('Для VR', vr, '/catalog/?f=vr') + extra_services_block() + guarantees_block()
     return layout(title='PS SHOP — игры для PS4 и PS5 в Ташкенте', path='/', page='home', lcp='/static/covers/grand-theft-auto-vi.webp' if gta else None,
                   desc=f'{len(games)} цифровых игр для PlayStation 4 и 5, подписки PS Plus и аренда PS5. Подключим дистанционно, гарантия, на связи 24/7.',
                   body=body)
