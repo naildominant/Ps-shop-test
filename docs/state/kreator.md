@@ -30,6 +30,7 @@
 
 ## Входящие идеи
 (All ideas up to 29.11 sent in digests 25.11 and 29.11; full text in kreator-log.md «Archive of ideas». New ideas: add here, newest first.)
+- 02.12 Сайтер #6: one-command «bots health» script in repo (CF bindings/schedules + orderbot getWebhookInfo via /orderbot/setup + last order:seq + latest update-catalog run) → urgent «bots broke» audit (~1h on 29.11) becomes 1 call; can feed planned site-health Action. Pairs with pkg A (safe worker deploy).
 
 ## State 25.11
 - Digest A/B/C sent to Менеджер 25.11 (no owner decision yet). Since then logged (not yet in a digest): Дизайнер #5 team/<role>.md, Менеджер #5 status/<role>.md, Постик #7 emoji menus, own team.py → add to Sun 29.11 digest. STANDBY lifted 25.11.
