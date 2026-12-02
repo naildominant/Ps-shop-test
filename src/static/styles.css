@@ -619,6 +619,44 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
   .btn-main::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, .35) 50%, transparent 65%); transform: translateX(-110%); pointer-events: none; }
   .btn-main:hover::after { transform: translateX(110%); transition: transform .7s var(--ease); }
 }
+/* ---------- плавность ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  /* мягкая прокрутка к якорям */
+  html { scroll-behavior: smooth; }
+  /* переход между страницами: старая тает, новая всплывает; шапка и кнопка чата стоят на месте */
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root) { animation: vt-out .22s ease both; }
+  ::view-transition-new(root) { animation: vt-in .38s var(--ease) both; }
+  .top { view-transition-name: top; }
+  .chat-fab { view-transition-name: chat-fab; }
+
+  /* обложки проявляются по мере загрузки, а не «выпрыгивают» */
+  html.img-fade .card-img img, html.img-fade .line img { opacity: 0; transition: opacity .45s ease, transform .5s var(--ease); }
+  html.img-fade img.is-loaded { opacity: 1 !important; }
+
+  /* шапка: при прокрутке становится плотнее и с тенью */
+  .top { transition: background .3s ease, box-shadow .3s ease, border-color .3s ease; }
+  .top.is-scrolled { background: rgba(7, 6, 26, .9); box-shadow: 0 10px 30px rgba(0, 0, 0, .35); border-bottom-color: rgba(150, 138, 255, .2); }
+
+  /* пункты меню и ссылки «Смотреть все»: линия выезжает под текстом */
+  .nav a, .sec-head a, .foot ul a { position: relative; }
+  .sec-head a::after, .foot ul a::after { content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 1.5px; border-radius: 2px; background: var(--grad); transform: scaleX(0); transform-origin: left; transition: transform .3s var(--ease); }
+  .sec-head a:hover::after, .foot ul a:hover::after { transform: scaleX(1); }
+  .sec-head a, .foot ul a, .link-quiet { transition: color .2s ease; }
+
+  /* карточки и кнопки: чуть мягче отклик */
+  .card-title { transition: color .2s ease; }
+  .card:hover .card-title { color: #fff; }
+  .perk, .promo-card { transition: transform .35s var(--ease), border-color .3s ease, box-shadow .35s ease; }
+  .perk:hover, .promo-card:hover { transform: translateY(-3px); border-color: var(--edge-hi); box-shadow: 0 18px 40px rgba(60, 40, 180, .28); }
+  .opt { transition: border-color .2s, background .2s, transform .15s var(--ease); }
+  .opt:active { transform: scale(.97); }
+  .field input, .chat-form input { transition: border-color .2s ease, box-shadow .2s ease; }
+  .field input:focus, .chat-form input:focus, .search input:focus { box-shadow: 0 0 0 3px rgba(120, 100, 255, .18); }
+  .toast { transition: transform .35s cubic-bezier(.3, 1.4, .5, 1), opacity .25s ease; }
+}
+@keyframes vt-out { to { opacity: 0; } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(10px); } }
 @keyframes rise { from { opacity: 0; transform: translateY(18px); } }
 @keyframes fade { from { opacity: 0; } }
 @keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.3); } 100% { transform: scale(1); } }

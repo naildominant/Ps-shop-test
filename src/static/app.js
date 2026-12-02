@@ -27,6 +27,21 @@
 
   /* ---------- анимации ---------- */
   const MOTION = matchMedia('(prefers-reduced-motion: no-preference)').matches;
+  if (MOTION) {
+    // обложки проявляются после загрузки (уже загруженные показываем сразу)
+    const shown = (im) => im.classList.add('is-loaded');
+    document.addEventListener('load', (e) => { if (e.target.tagName === 'IMG') shown(e.target); }, true);
+    document.addEventListener('error', (e) => { if (e.target.tagName === 'IMG') shown(e.target); }, true);
+    const sweep = () => $$('img:not(.is-loaded)').forEach((im) => { if (im.complete) shown(im); });
+    sweep();
+    document.documentElement.classList.add('img-fade');
+    // страховка: если событие загрузки потерялось, при прокрутке и через пару секунд показываем всё загруженное
+    let sw = 0; addEventListener('scroll', () => { if (!sw) sw = setTimeout(() => { sw = 0; sweep(); }, 400); }, { passive: true });
+    setTimeout(sweep, 2500);
+    // шапка плотнее, когда страница прокручена
+    const top = $('.top');
+    if (top) { let on = null; const upd = () => { const v = scrollY > 8; if (v !== on) { on = v; top.classList.toggle('is-scrolled', v); } }; addEventListener('scroll', upd, { passive: true }); upd(); }
+  }
   // перезапуск короткой анимации (класс снимается и ставится снова)
   const play = (el, cls) => { if (!MOTION || !el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); const done = (e) => { if (e.target !== el) return; el.classList.remove(cls); el.removeEventListener('animationend', done); }; el.addEventListener('animationend', done); };
   // порядковый номер ребёнка → задержка «волной»
