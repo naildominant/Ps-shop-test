@@ -25,6 +25,30 @@
     clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('is-on'), 2200);
   }
 
+  /* ---------- анимации ---------- */
+  const MOTION = matchMedia('(prefers-reduced-motion: no-preference)').matches;
+  // перезапуск короткой анимации (класс снимается и ставится снова)
+  const play = (el, cls) => { if (!MOTION || !el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); const done = (e) => { if (e.target !== el) return; el.classList.remove(cls); el.removeEventListener('animationend', done); }; el.addEventListener('animationend', done); };
+  // порядковый номер ребёнка → задержка «волной»
+  const stagger = (box, max = 12) => { if (box) [...box.children].forEach((c, i) => c.style.setProperty('--i', Math.min(i, max))); };
+  // блоки ниже первого экрана появляются при прокрутке; то, что видно сразу, не прячем
+  const revealIO = MOTION && 'IntersectionObserver' in window ? new IntersectionObserver((es) => {
+    es.filter((e) => e.isIntersecting).forEach((e, n) => {
+      e.target.style.setProperty('--d', `${Math.min(n, 4) * 80}ms`);
+      e.target.classList.add('rv-in'); revealIO.unobserve(e.target);
+    });
+  }, { rootMargin: '0px 0px -10% 0px' }) : null;
+  function reveal(root = document) {
+    if (!revealIO) return;
+    $$('main .sec, main .perks, main .glass:not(.timer-cell):not(.hero *), .foot-in', root).forEach((el) => {
+      if (el.classList.contains('rv') || el.closest('.rv')) return;
+      if (el.getBoundingClientRect().top < innerHeight * 0.92) return;
+      $$('.shelf, .xs-grid, .steps, .rent-list', el).forEach((b) => stagger(b));
+      if (el.matches('.perks')) stagger(el);
+      el.classList.add('rv'); revealIO.observe(el);
+    });
+  }
+
   /* ---------- каталог (данные) ---------- */
   let CATALOG = null;
   let catalogP = null;
@@ -64,6 +88,7 @@
   function add(id, opt, quiet) {
     if (has(id, opt)) return false;
     cart.push({ id, opt }); save();
+    play($('#cart-count'), 'bump'); play($('#cart-open'), 'bump');
     track('add_to_cart', { game: id, option: opt });
     visit.mark('add');
     if (PS.api) { try { fetch(`${PS.api}/event`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true, body: JSON.stringify({ type: 'add', id }) }).catch(() => {}); } catch { /* */ } }
@@ -74,7 +99,7 @@
   const drawer = $('#cart'); const scrim = $('#scrim');
   function openCart() {
     loadCatalog().then(() => { save(); renderCart(); });
-    drawer.classList.add('is-open'); drawer.setAttribute('aria-hidden', 'false'); drawer.removeAttribute('inert');
+    drawer.classList.add('is-open', 'opening'); setTimeout(() => drawer.classList.remove('opening'), 1200); drawer.setAttribute('aria-hidden', 'false'); drawer.removeAttribute('inert');
     scrim.hidden = false; document.body.style.overflow = 'hidden';
     track('cart_open');
     setTimeout(() => drawer.querySelector('[data-close-cart]').focus(), 50);
@@ -114,6 +139,7 @@
         <button class="btn btn-main btn-block" type="submit">${T('Оформить заказ', 'Buyurtma berish')}</button>
         <p class="hint">${T('Заявка сразу придёт нам, а наш Telegram-бот пришлёт вам подтверждение. Менеджер свяжется с вами, оплату обсудим с ним.', 'Ariza darhol bizga keladi, Telegram-botimiz esa sizga tasdiq yuboradi. Menejer siz bilan bog‘lanadi, to‘lovni u bilan kelishamiz.')}</p>
       </form>`;
+    stagger(body);
     const f = $('#order');
     f.addEventListener('focusin', () => track('form_start'), { once: true });
   }
@@ -190,7 +216,7 @@
   document.addEventListener('click', (e) => {
     const t = e.target.closest('[data-add],[data-order],[data-rm],[data-close-cart],.opt,[data-track],[data-f]');
     if (!t) return;
-    if (t.matches('[data-add]')) { e.preventDefault(); if (!add(t.dataset.add, t.dataset.opt)) openCart(); }
+    if (t.matches('[data-add]')) { e.preventDefault(); if (add(t.dataset.add, t.dataset.opt)) play(t, 'pop'); else openCart(); }
     else if (t.matches('[data-order]')) { add(t.dataset.order, t.dataset.opt, true); openCart(); track('order_click', { game: t.dataset.order }); }
     else if (t.matches('[data-rm]')) { const it = cart.find((i) => keyOf(i) === t.dataset.rm); cart = cart.filter((i) => keyOf(i) !== t.dataset.rm); save(); renderCart(); if (it) track('remove', { game: it.id }); }
     else if (t.matches('[data-close-cart]')) closeCart();
@@ -332,6 +358,7 @@
       else if (sort === 'az') list = [...list].sort((a, b) => a.t.localeCompare(b.t, 'ru'));
       found.textContent = q ? T(`По запросу «${q}»: ${list.length} ${plural(list.length)}`, `«${q}» bo‘yicha: ${list.length} ${plural(list.length)}`) : `${list.length} ${plural(list.length)}`;
       grid.innerHTML = list.slice(0, limit).map(card).join('');
+      stagger(grid, 16); grid.classList.remove('swap'); void grid.offsetWidth; grid.classList.add('swap');
       empty.hidden = list.length > 0;
       if (!list.length) {
         $('#empty-tg').href = `${PS.manager}?text=${encodeURIComponent(T(`Здравствуйте! Ищу игру: ${q || ''}`, `Assalomu alaykum! O‘yin qidiryapman: ${q || ''}`))}`;
@@ -528,4 +555,5 @@
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
   if (cart.length) loadCatalog().then(save); else save();
   $$('[data-add]').forEach(syncBtn);
+  reveal();
 })();
