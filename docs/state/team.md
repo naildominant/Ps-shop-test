@@ -6,7 +6,7 @@ On evolution: the OLD chat replaces its row here right after the transfer check 
 | Role | Chat | session_id | Repo |
 |---|---|---|---|
 | Менеджер | Менеджер #9 | session_014Ko8oytp8AdghECpCvHsxJ | Ps-shop-test (lineage 8/8; daily report trig_01R7EjjNBtYnTRh6vMgEb3Er, fresh session each fire) |
-| Сайтер | Сайтер #7 | (pending) | Ps-shop-test |
+| Сайтер | Сайтер #7 | session_014Ko8p14CCWCnSMFffgZchc | Ps-shop-test |
 | Постик | Постик #11 | session_014Ko8oz4hvstzppiKXYuYCn | ps-shop-autopost (can't read this file → list_sessions) |
 | Мастер | Мастер #11 | session_014Ko8oywQtD2Q45Qt1rNZmj | Ps-shop-test |
 | Дизайнер | Дизайнер #7 | session_014Ko8oyWg6qESvCH71UH2Dt | Ps-shop-test |

@@ -64,7 +64,7 @@
 
 
 ## Обновление 02.12 (Сайтер #6 → #7)
-- Weekly CRM trigger: trig_016gAJVyfbUY1Qcy7ndUvUeq (Mon 11:07 Tashkent) — recreate on new chat, disable old. Report goes to Менеджер (id from team.md). Google Sheets connector appears only sometimes in a chat (load via ToolSearch); sandbox proxy blocks psshop.uz/Pages/script.google.com, but t.me/s/psshopgo, api.cloudflare.com, steam CDN work.
+- Weekly CRM trigger (Сайтер #7): trig_01TYnt9UE3feNvt1ak4g6pKk (old trig_016g… disabled).
 - 29.11 bots audit: bot @psshop_zayavki_bot webhook OK; worker/KV/catalog Action OK. Owner approved test order (#1121 in CRM, ТЕСТ — delete row). Found premium emoji (PREM_MAP/premBody) applied only in tg() (Postik); patched ordTg() same way and deployed live (keep_bindings secret_text + re-sent ai/KV/plain_text; bindings verified). Repo worker/worker.js synced with live in branch sayt/sync-worker-live (c985da4) — NOT merged to main (Менеджер decides).
 - 02.12 owner (direct, screenshot): MK11 Ultimate cover was same as MK11 base. Fixed: data/covers-manual/mortal-kombat-11-ultimate.webp from channel post 131 (t.me/s/psshopgo/131, frame cropped), main a537239. Covers mechanism: manual > official (Steam) > channel; catalog.normalize_cover; stamp in data/covers.json.
 - Order bot test hint: order number in CRM = 1100 + n (ON()). order:seq in KV = last n.
