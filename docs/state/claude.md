@@ -158,3 +158,4 @@
 - 2026-12-02 13:15Z ctx check: none (identical to 11:15Z; max Креатор 184k, Сайтер 180k, Постик 160k; me >210k stuck lineage 8/8); 6 tasks bound; team.md ok
 - 2026-12-02 15:15Z ctx check: Сайтер #6 208k told to evolve (lineage may block); others <200k (Креатор 184k, Постик 160k); me >210k stuck lineage 8/8; 6 team tasks bound (+ ФИНАНСИСТ #7 one-shot trig_01J1SmAh…, non-team, ignored); team.md ok
 - 2026-12-02 17:15Z ctx check: Сайтер #7 (session_014Ko8p14CCWCnSMFffgZchc, 112k) verified: team.md ok, weekly task moved (trig_01TYnt9U…), #6 archived; none >200k (Креатор 193k near — lineage 7/8); me >210k stuck lineage 8/8; 6 tasks bound; no stray chats
+- 2026-12-02 19:15Z ctx check: none >200k (Креатор 193k, Постик 160k); Сайтер #7 on opus (owner-switched, noted, not forced); me >210k stuck lineage 8/8; 6 tasks bound; team.md ok; ФИНАНСИСТ #8 non-team ignored
