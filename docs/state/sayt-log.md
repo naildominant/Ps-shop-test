@@ -34,3 +34,6 @@ _Новые записи сверху._
 
 ## 2026-11-24 — Сайтер #5
 - Short chat: took over from #4, created weekly CRM trigger trig_01VL9RteYFwqNXGYLd9UyYzx, recorded Sonnet/medium rule. Evolved to #6 on Мастер's «Evolve now» (Sonnet rule). No site/worker changes. Auto-checks (sayt/auto-checks, 9675445) still wait owner's «выкладывай проверки».
+
+## 2026-12-02 — Сайтер #6
+- 29.11 bots audit, test order, ordTg premium deploy, repo sync branch; 30.11 weekly CRM sent; 02.12 MK11 Ultimate cover fix (a537239). Evolved to #7 on «Evolve now» (208k ctx).

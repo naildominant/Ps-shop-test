@@ -1,6 +1,6 @@
 # База знаний — чаты «САЙТ PS SHOP»
 
-Обновлено: 24.11.2026 (эволюция «Сайтер #4» → «Сайтер #5»). Подробный список задач: `docs/site-tasks.md`. Журнал: `docs/state/sayt-log.md`.
+Обновлено: 02.12.2026 (эволюция «Сайтер #6» → «Сайтер #7»). Подробный список задач: `docs/site-tasks.md`. Журнал: `docs/state/sayt-log.md`.
 
 ## Команда (утверждено владельцем 22.11)
 - Я — **Сайтер** (чаты «САЙТ PS SHOP #N», название не меняется). Обязанности: сайт psshop.uz и /ru/, заявки (бот @psshop_zayavki_bot, /orderbot, handleOrder, CRM), задачи docs/site-tasks.md по одной, проверка сайта после выкладки, живая версия воркера перед деплоем, обновлять этот файл после каждого шага.
@@ -61,3 +61,12 @@
 - Старые 14 заявок в боте без кнопок — статус только через таблицу.
 - Существование @username сайт проверить не может.
 - 21.11 мой деплой воркера затёр правки «БОТ ПОСТИК» (/tgpost/review, кнопка fixp:) — та сессия вернула; локальный worker.js синхронизирован с живым.
+
+
+## Обновление 02.12 (Сайтер #6 → #7)
+- Weekly CRM trigger: trig_016gAJVyfbUY1Qcy7ndUvUeq (Mon 11:07 Tashkent) — recreate on new chat, disable old. Report goes to Менеджер (id from team.md). Google Sheets connector appears only sometimes in a chat (load via ToolSearch); sandbox proxy blocks psshop.uz/Pages/script.google.com, but t.me/s/psshopgo, api.cloudflare.com, steam CDN work.
+- 29.11 bots audit: bot @psshop_zayavki_bot webhook OK; worker/KV/catalog Action OK. Owner approved test order (#1121 in CRM, ТЕСТ — delete row). Found premium emoji (PREM_MAP/premBody) applied only in tg() (Postik); patched ordTg() same way and deployed live (keep_bindings secret_text + re-sent ai/KV/plain_text; bindings verified). Repo worker/worker.js synced with live in branch sayt/sync-worker-live (c985da4) — NOT merged to main (Менеджер decides).
+- 02.12 owner (direct, screenshot): MK11 Ultimate cover was same as MK11 base. Fixed: data/covers-manual/mortal-kombat-11-ultimate.webp from channel post 131 (t.me/s/psshopgo/131, frame cropped), main a537239. Covers mechanism: manual > official (Steam) > channel; catalog.normalize_cover; stamp in data/covers.json.
+- Order bot test hint: order number in CRM = 1100 + n (ON()). order:seq in KV = last n.
+- STILL OPEN: auto-checks branch sayt/auto-checks (9675445) not deployed — needs owner's «выкладывай проверки». Weekly CRM insight 30.11: 3 orders «Новая» unprocessed (1120,1122,1123).
+- Worker deploy recipe: GET content/v2 is multipart (extract worker.js part), PUT multipart with metadata {main_module, compatibility_date, bindings (non-secret from settings), keep_bindings:["secret_text"]}; then verify settings + schedules (*/10, 0 2).
