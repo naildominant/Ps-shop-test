@@ -16,7 +16,7 @@ SS = 2  # суперсэмплинг для 3D-объектов
 # ---------------------------------------------------------------- шрифты
 _HERE = os.path.dirname(os.path.abspath(__file__))
 FONT_DIR = os.path.join(_HERE, "..", "assets", "fonts")
-INTER = "/usr/share/fonts/opentype/inter/"
+INTER = os.path.join(_HERE, "..", "assets", "fonts", "inter") + os.sep  # вшито в репозиторий (OFL), не зависит от системы
 FONTS = {
     # огромные слова и заголовки
     "display":   (INTER + "InterDisplay-Black.otf", None),
