@@ -137,27 +137,78 @@ def _covers_row(base, covers, box):
     for i, (im, a) in enumerate(zip(ims, ar)):
         w = int(a * h); off = (12 if i % 2 else -12) if n > 1 else 0
         yy = y0 + (y1 - y0 - h) / 2 + off
-        _plate(base, im, (x, yy, x + w, yy + h), rad=int(w * .07), depth=10)
+        _plate(base, im, (x, yy, x + w, yy + h), rad=int(w * .07), depth=10, tilt=((2.5 if i % 2 else -2.5) if n > 1 else 0))
         x += w + gap
+
+
+def _ghost(base, text, cy, alpha=120):
+    """Изюминка 1: огромное слово-контур за героем (приём канала «слово за объектом»).
+    Только контур градиентом: читается даже когда герой закрывает часть."""
+    W, H = base.size; text = (text or "").upper()[:9]
+    if not text: return
+    fs = 460; d0 = ImageDraw.Draw(Image.new("L", (1, 1)))
+    while fs > 140 and d0.textlength(text, font=font("unbounded", fs)) > W * 1.0: fs -= 20
+    f = font("unbounded", fs); bb = d0.textbbox((0, 0), text, font=f); w, h = bb[2] - bb[0] + 40, bb[3] - bb[1] + 40
+    m_out = Image.new("L", (w, h), 0); ImageDraw.Draw(m_out).text((20 - bb[0], 20 - bb[1]), text, font=f, fill=255, stroke_width=4, stroke_fill=255)
+    m_in = Image.new("L", (w, h), 0); ImageDraw.Draw(m_in).text((20 - bb[0], 20 - bb[1]), text, font=f, fill=255)
+    ring = ImageChops.subtract(m_out, m_in).point(lambda v: int(v * alpha / 255))
+    g = grad(Image.new("RGBA", (w, h), (255, 255, 255, 255)), (230, 120, 255), (70, 210, 255), axis=1); g.putalpha(ring)
+    base.alpha_composite(g, (int((W - w) / 2), int(cy - h / 2)))
+
+
+def _streak(base, y0=.62, k=.30):
+    """Изюминка 2: тонкие диагональные световые линии (динамика) + точечная сетка в углу."""
+    W, H = base.size; lay = Image.new("RGBA", base.size, (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
+    for i, (dy, a, wd) in enumerate([(0, 120, 3), (26, 70, 2), (-30, 50, 2)]):
+        yy = H * y0 + dy; d.line((-20, yy + W * k / 2, W + 20, yy - W * k / 2), fill=(170, 150, 255, a), width=wd)
+    base.alpha_composite(lay.filter(ImageFilter.GaussianBlur(.8)))
+    dot_grid(ImageDraw.Draw(base, "RGBA"), W - 190, H - 120 if H < 1200 else H - 150, 6, 3, 22, (190, 170, 255, 110))
+
+
+def _cutout(base, img, box, glow_col=(150, 80, 255)):
+    """Изюминка 3: товар без фона (PNG с прозрачностью — DualSense, PS5, VR2): крупно, свечение, тень, отражение."""
+    x0, y0, x1, y1 = [int(v) for v in box]; w, h = x1 - x0, int((y1 - y0) * .86)
+    im = img.convert("RGBA"); bb = im.getchannel("A").getbbox()
+    if bb: im = im.crop(bb)
+    k = min(w / im.width, h / im.height); im = im.resize((max(1, int(im.width * k)), max(1, int(im.height * k))), Image.LANCZOS)
+    x, y = x0 + (w - im.width) // 2, y0 + (h - im.height) // 2
+    lay = Image.new("RGBA", base.size, (0, 0, 0, 0)); lay.alpha_composite(im, (x, y))
+    glow(base, lay, (0, 0), 60, 2, glow_col); shadow(base, lay, (0, 0), (0, 40), 34, .7)
+    base.alpha_composite(lay); reflection(base, lay, y + im.height + 6, .28, .22, 3)
+
+
+def _has_alpha(im):
+    return im.mode == "RGBA" and im.getchannel("A").getextrema()[0] < 250
+
+
+def _art_slot(base, art, box, ph_label, tilt=-2):
+    """Слот арта: прозрачный PNG → _cutout (товар), обычное фото/арт → тилт-карточка."""
+    if art and os.path.exists(art):
+        im = Image.open(art)
+        if _has_alpha(im): return _cutout(base, im, box)
+    _plate(base, _load(art, 1000, 700, ph_label), box, rad=40, depth=14, tilt=tilt)
 
 
 # ------------------------------------------------------------ слоты (для --slots)
 class Slots(dict): pass
 
 
-def _bg(size):
-    base = neon_bg(size); sparks(base, 45 if size[1] > 1100 else 34, seed=11)
+def _bg(size, streak=True):
+    base = neon_bg(size)
+    if streak: _streak(base)
+    sparks(base, 45 if size[1] > 1100 else 34, seed=11)
     return base
 
 
 # ------------------------------------------------------------ 1. НОВОСТЬ
-def news(size, kicker="НОВОСТЬ", headline="ЗАГОЛОВОК НОВОСТИ В ДВЕ СТРОКИ", art=None, caption="", cta="Написать нам: @Gaynullin_Nail", slots=None):
+def news(size, kicker="НОВОСТЬ", headline="ЗАГОЛОВОК НОВОСТИ В ДВЕ СТРОКИ", art=None, caption="", cta="Написать нам: @Gaynullin_Nail", ghost=None, slots=None):
     L = _layout(size); W, H = size; base = _bg(size); S = Slots()
+    _ghost(base, ghost or kicker, H * .60)
     _kicker(base, L, kicker); S["kicker"] = (W - 520, 50, W - MX, 120)
     hb, y = _headline(base, L, headline, L["head_y"], 3 if L["tall"] else 2, accent=True); S["headline"] = hb
     bottom = H - (190 if cta else 120) - (44 if caption else 0)
     art_box = (MX, y + 26, W - MX, bottom); S["art"] = art_box
-    _plate(base, _load(art, 1000, 700, "ОФИЦИАЛЬНЫЙ АРТ / ФОТО"), art_box, rad=40, depth=14)
+    _art_slot(base, art, art_box, "ОФИЦИАЛЬНЫЙ АРТ / ФОТО", -2)
     d = ImageDraw.Draw(base)
     if caption:
         f = font("text", 24); lined(d, bottom + 28, caption.upper(), f, MUTED, 6, W=W, length=50)
@@ -167,9 +218,9 @@ def news(size, kicker="НОВОСТЬ", headline="ЗАГОЛОВОК НОВОС�
 
 
 # ------------------------------------------------------------ 2. АКЦИЯ / СКИДКА
-def promo(size, kicker="АКЦИЯ", headline="РАСПРОДАЖА ИГР", badge="-30%", covers=(), price="от 229 000 сум", old_price="", label="до 5 декабря", cta="Написать нам: @Gaynullin_Nail", slots=None):
+def promo(size, kicker="АКЦИЯ", headline="РАСПРОДАЖА ИГР", badge="-30%", covers=(), price="от 229 000 сум", old_price="", label="до 5 декабря", cta="Написать нам: @Gaynullin_Nail", ghost=None, slots=None):
     L = _layout(size); W, H = size; base = _bg(size); S = Slots()
-    diagonal_split(base, PINK, 46, .22, .60)
+    diagonal_split(base, PINK, 46, .22, .60); _ghost(base, ghost or badge.replace("-", "").replace("−", ""), H * .55, 130)
     _kicker(base, L, kicker); S["kicker"] = (W - 520, 50, W - MX, 120)
     hb, y = _headline(base, L, headline, L["head_y"], 2); S["headline"] = hb
     d = ImageDraw.Draw(base)
@@ -209,8 +260,9 @@ def promo(size, kicker="АКЦИЯ", headline="РАСПРОДАЖА ИГР", bad
 
 
 # ------------------------------------------------------------ 3. ОБЪЯВЛЕНИЕ / КАНАЛ
-def announce(size, tag="ОБЪЯВЛЕНИЕ", headline="ГОЛОСОВАНИЕ", subline="Выберите в комментариях", art=None, covers=(), cta="Читать в канале: t.me/psshopgo", slots=None):
+def announce(size, tag="ОБЪЯВЛЕНИЕ", headline="ГОЛОСОВАНИЕ", subline="Выберите в комментариях", art=None, covers=(), cta="Читать в канале: t.me/psshopgo", ghost=None, slots=None):
     L = _layout(size); W, H = size; base = _bg(size); S = Slots()
+    _ghost(base, ghost or tag.split()[0], H * .62)
     _kicker(base, L, tag); S["tag"] = (W - 520, 50, W - MX, 120)
     # огромный заголовок (1–2 строки)
     L2 = dict(L); L2["head_fs"] = int(L["head_fs"] * 1.25)
@@ -224,7 +276,7 @@ def announce(size, tag="ОБЪЯВЛЕНИЕ", headline="ГОЛОСОВАНИЕ"
     bottom = H - (176 if cta else 100)
     box = (MX, y + 24, W - MX, bottom); S["art_or_covers"] = box
     if covers: _covers_row(base, list(covers), box)
-    else: _plate(base, _load(art, 1000, 700, "ФОТО / АРТ"), box, rad=40, depth=14)
+    else: _art_slot(base, art, box, "ФОТО / АРТ", 2)
     if cta: S["cta"] = _cta(base, L, H - 132 if L["tall"] else H - 118, cta)
     return base, S
 
@@ -249,7 +301,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("kind", choices=KINDS); ap.add_argument("out")
     ap.add_argument("--size", default="1080x1350", choices=SIZES); ap.add_argument("--slots", action="store_true")
-    for k in ("kicker", "tag", "headline", "subline", "caption", "badge", "price", "old_price", "label", "cta", "art"): ap.add_argument("--" + k)
+    for k in ("kicker", "tag", "headline", "subline", "caption", "badge", "price", "old_price", "label", "cta", "art", "ghost"): ap.add_argument("--" + k)
     ap.add_argument("--covers", nargs="*")
     a = vars(ap.parse_args()); kind, out, size, sl = a["kind"], a["out"], SIZES[a["size"]], a["slots"]
     kw = {k: v for k, v in a.items() if k not in ("kind", "out", "size", "slots") and v is not None}
