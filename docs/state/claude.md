@@ -167,3 +167,4 @@
 - 2026-12-03 11:15Z ctx check: none (identical to 09:15Z; Креатор 193k, Сайтер #7 190k, Постик 160k; me >210k stuck lineage 8/8); 6 tasks bound; team.md ok
 - 2026-12-03 13:15Z ctx check: none (identical to 11:15Z; Креатор 193k, Сайтер #7 190k, Постик 160k; me >210k stuck lineage 8/8); 6 tasks bound; team.md ok
 - 2026-12-03 15:15Z ctx check: none (identical to 13:15Z; Креатор 193k, Сайтер #7 190k, Постик 160k; me >210k stuck lineage 8/8); 6 tasks bound; team.md ok
+- 2026-12-03 17:15Z ctx check: Постик #11 213k told to evolve (lineage 8/8 — likely needs fresh root «Постик #12»); Дизайнер 184k, Креатор 193k, Сайтер #7 190k; me >210k stuck lineage 8/8; 6 tasks bound; team.md ok
