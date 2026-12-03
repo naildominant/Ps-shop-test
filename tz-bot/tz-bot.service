@@ -1,0 +1,16 @@
+[Unit]
+Description=Telegram-бот «Бриф на разработку бота»
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=tzbot
+WorkingDirectory=/opt/tz-bot
+ExecStart=/opt/tz-bot/.venv/bin/python bot.py
+Restart=always
+RestartSec=5
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=multi-user.target
