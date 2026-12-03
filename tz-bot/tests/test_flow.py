@@ -142,7 +142,7 @@ class Harness:
 async def test_full_survey_flow(tmp_path):
     async with Harness(tmp_path) as h:
         await h.text("/start")
-        assert "Меня зовут Наиль" in h.last_text()
+        assert "Ответьте на несколько вопросов" in h.last_text()
         await h.click("Начать")
         assert "Вопрос 1 из 20" in h.last_text()
         await h.text("Иван")
