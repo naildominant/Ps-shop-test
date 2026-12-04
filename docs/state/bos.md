@@ -109,3 +109,4 @@
 - Took over from #8. Lineage 8/8: #9 cannot create triggers/sessions. Daily report trig_011d1XxYKY9nh57QSC5UdsYP is still bound to #8 → needs fresh root chat from owner (re-arm). Until then #8 must stay unarchived or the report is lost.
 - #8 re-armed daily report: trig_01R7EjjNBtYnTRh6vMgEb3Er (new session each fire, 18:37 Tashkent); old trig_011d1... disabled; #8 archived.
 - 29.11 Креатор digest: TOP3 = (1) cheaper chats/evolve only at ctx>200k + fresh ROOT chat near depth limit + allow archive_session rule; (2) safe worker deploy lock; (3) no silent failures/show Telegram errors. Owner pick pending.
+- 04.12 owner: Постик #12 created by owner (root). Rule: ask owner for fresh root chat IMMEDIATELY when someone hits 8/8 (owner-rules.md). Me (#9) also 8/8.
