@@ -81,3 +81,4 @@
 - 04.12 PENDING from Постик #12 (session in team.md): add autoStory(env) to LIVE worker (KV tgpost:schedtimes/tgpost:autostory, dispatch ps-shop-autopost autostory.yml; call ctx.waitUntil(autoStory(env)) in */10 branch of scheduled()). Code in Postik's message (forwarded to #8). NOT deployed: owner rule 14 — worker deploy only after owner's own words; need owner OK via Менеджер or owner in chat. Then: fetch live, patch, keep_bindings, verify AI binding, reply Postik "done + time".
 
 - 04.12 Сайтер #8: weekly CRM trigger now trig_01JKcKUtD5PF1ie3vp3WrohB (old trig_01TYnt… disabled).
+- 04.12 11:09Z Сайтер #8: autoStory deployed to LIVE worker after owner "да, выкладывай" (bindings+crons verified; Postik told). Repo worker/worker.js NOT synced with live (live copy was patched from live download).
