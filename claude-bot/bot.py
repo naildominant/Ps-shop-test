@@ -111,6 +111,16 @@ async def on_access_button(update: Update, ctx: ContextTypes.DEFAULT_TYPE) -> No
         return
     action, uid = q.data.split(":")
     uid = int(uid)
+    if action == "removeall":
+        gone = guests.load()
+        for g in list(gone):
+            guests.remove(g)
+            engines.pop(g, None)
+            asked.discard(g)
+            await tg_io.send(g, "Владелец отключил доступ к боту.")
+        await q.edit_message_text(f"⛔ Доступ отключён у всех гостей: {len(gone)}")
+        await q.answer()
+        return
     if action == "allow":
         try:
             chat = await ctx.bot.get_chat(uid)
@@ -124,8 +134,8 @@ async def on_access_button(update: Update, ctx: ContextTypes.DEFAULT_TYPE) -> No
         guests.remove(uid)
         engines.pop(uid, None)
         await q.edit_message_text(f"❌ Отклонено/убрано: {uid}")
-        if action == "deny":
-            await tg_io.send(uid, "Владелец не открыл доступ.")
+        await tg_io.send(uid, "Владелец не открыл доступ." if action == "deny"
+                         else "Владелец отключил доступ к боту.")
     asked.discard(uid)
     await q.answer()
 
@@ -226,7 +236,8 @@ async def c_start(eng, chat, ctx):
     await tg_io.send(chat, "Бот на подписке Claude. Пишите текстом или голосом.\n"
                            "/context — размер контекста\n/rotate — новая сессия с переносом памяти\n"
                            "/memory — долговременная память\n/sessions — архив сессий\n"
-                           "/retry — повторить сообщения после лимита")
+                           "/retry — повторить сообщения после лимита"
+                           + ("\n/admin — пользователи бота и отключение доступа" if is_owner(chat) else ""))
 
 
 async def c_context(eng, chat, ctx):
@@ -254,14 +265,17 @@ async def c_retry(eng, chat, ctx):
 
 
 async def c_guests(eng, chat, ctx):
+    """Админ-панель владельца: все пользователи бота, кнопки отключения доступа."""
     g = guests.load()
     if not g:
-        await tg_io.send(chat, "Гостей нет. Друг пишет боту /start — вам придёт кнопка «Разрешить».")
+        await tg_io.send(chat, "Пользователей, кроме вас, нет. Друг пишет боту /start — вам придёт кнопка «Разрешить».")
         return
-    kb = InlineKeyboardMarkup([[InlineKeyboardButton(f"Убрать {name[:30]}", callback_data=f"remove:{uid}")]
-                               for uid, name in g.items()])
-    await ctx.bot.send_message(chat, "Гости бота:\n" + "\n".join(f"• {n} (id {u})" for u, n in g.items()),
-                               reply_markup=kb)
+    rows = [[InlineKeyboardButton(f"⛔ Отключить: {name[:30]}", callback_data=f"remove:{uid}")]
+            for uid, name in g.items()]
+    rows.append([InlineKeyboardButton("⛔ Отключить ВСЕХ", callback_data="removeall:0")])
+    await ctx.bot.send_message(chat, "Админ-панель. Пользователи бота:\n"
+                               + "\n".join(f"• {n} (id {u})" for u, n in g.items()),
+                               reply_markup=InlineKeyboardMarkup(rows))
 
 
 async def post_init(app: Application) -> None:
@@ -288,8 +302,9 @@ def main() -> None:
     for name, fn in [("start", c_start), ("help", c_start), ("context", c_context), ("rotate", c_rotate),
                      ("memory", c_memory), ("sessions", c_sessions), ("retry", c_retry)]:
         app.add_handler(CommandHandler(name, cmd(fn)))
-    app.add_handler(CommandHandler("guests", cmd(c_guests, owner_only=True)))
-    app.add_handler(CallbackQueryHandler(on_access_button, pattern=r"^(allow|deny|remove):\d+$"))
+    for name in ("admin", "guests"):
+        app.add_handler(CommandHandler(name, cmd(c_guests, owner_only=True)))
+    app.add_handler(CallbackQueryHandler(on_access_button, pattern=r"^(allow|deny|remove|removeall):\d+$"))
     app.add_handler(MessageHandler(filters.VOICE | filters.AUDIO | filters.VIDEO_NOTE, on_voice))
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, on_text))
     app.add_handler(MessageHandler(filters.PHOTO | filters.Document.ALL, on_file))
