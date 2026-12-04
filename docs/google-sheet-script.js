@@ -2,7 +2,7 @@
 // Скрипт универсальный: сервер сайта присылает имя листа, заголовки и строку, скрипт её записывает.
 // Новые колонки добавляются на сервере (worker/worker.js), этот код менять не нужно.
 // Установка: script.google.com -> вставить код -> «Начать развертывание» -> «Управление развертываниями» -> новая версия.
-const TOKEN = '6cf56a2fe67752fb190caa88';
+const TOKEN = 'ВСТАВЬ_КЛЮЧ'; // настоящий ключ только в самом скрипте Google и в секрете SHEET_TOKEN в Cloudflare, не в git
 const SHEET_ID = '17MKwvBfqCoRMtiqSskPOet4wRO1ewuvyEGjeSPIFCZc';
 
 function setup() {

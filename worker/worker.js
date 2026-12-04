@@ -15,7 +15,7 @@
  *   GH_REPO     naildominant/Ps-shop-test
  *   ALLOWED     адреса сайта через запятую (https://psshop.uz,https://www.psshop.uz)
  *   SHEET_URL   адрес Google Apps Script — копия каждой заявки строкой в Google Таблицу (необязательно)
- *   SHEET_TOKEN пароль для таблицы (тот же, что в скрипте таблицы)
+ *   SHEET_TOKEN пароль для таблицы (тот же, что в скрипте таблицы) — СЕКРЕТ в Cloudflare, не в git
  *   TGPOST_BOT_TOKEN, TGPOST_SECRET, TGPOST_OWNER  секреты бота публикации постов (раздел 4)
  * Хранилище KV с именем STORE: ограничение частоты заявок и счётчики корзины.
  */

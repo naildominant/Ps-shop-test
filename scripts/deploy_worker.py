@@ -4,7 +4,7 @@
     python3 scripts/deploy_worker.py [--sheet-url URL]
 
 Нужен ключ Cloudflare API (в облачной сессии Claude подставляется автоматически).
-Секреты (BOT_TOKEN) не трогает: они хранятся в Cloudflare и сохраняются при выкладке.
+Секреты (BOT_TOKEN, SHEET_TOKEN, TGPOST_*) не трогает: они хранятся в Cloudflare и сохраняются при выкладке.
 """
 import json
 import os
@@ -36,7 +36,8 @@ def main():
     if '--sheet-url' in sys.argv:
         extra['SHEET_URL'] = sys.argv[sys.argv.index('--sheet-url') + 1]
     if '--sheet-token' in sys.argv:
-        extra['SHEET_TOKEN'] = sys.argv[sys.argv.index('--sheet-token') + 1]
+        sys.exit('SHEET_TOKEN теперь секрет в Cloudflare (Settings -> Variables, тип Secret). Меняй его там, не через этот скрипт.')
+    extra.pop('SHEET_TOKEN', None)  # секрет, хранится только в Cloudflare
     json.dump(extra, open(STATE, 'w'), indent=1)
     acc = call('GET', '/accounts')['result'][0]['id']
     kv = next(n['id'] for n in call('GET', f'/accounts/{acc}/storage/kv/namespaces?per_page=100')['result'] if n['title'] == 'psshop-store')
