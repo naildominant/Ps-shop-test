@@ -79,3 +79,5 @@
 - 03.12 motionsites study done (owner-rules 27): docs/design/motionsites-study.md + skill .claude/skills/motion-site. Asked owner: «С чего начнём: переделать первый экран главной в виде «слайдера игр»?» — NO answer yet. Env network now allows motionsites.ai + its CDNs.
 - psshop.uz registrar + domain hookup date: still unknown (owner didn't answer; ≤22.11).
 - 04.12 PENDING from Постик #12 (session in team.md): add autoStory(env) to LIVE worker (KV tgpost:schedtimes/tgpost:autostory, dispatch ps-shop-autopost autostory.yml; call ctx.waitUntil(autoStory(env)) in */10 branch of scheduled()). Code in Postik's message (forwarded to #8). NOT deployed: owner rule 14 — worker deploy only after owner's own words; need owner OK via Менеджер or owner in chat. Then: fetch live, patch, keep_bindings, verify AI binding, reply Postik "done + time".
+
+- 04.12 Сайтер #8: weekly CRM trigger now trig_01JKcKUtD5PF1ie3vp3WrohB (old trig_01TYnt… disabled).
