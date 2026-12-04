@@ -110,3 +110,10 @@
 - #8 re-armed daily report: trig_01R7EjjNBtYnTRh6vMgEb3Er (new session each fire, 18:37 Tashkent); old trig_011d1... disabled; #8 archived.
 - 29.11 Креатор digest: TOP3 = (1) cheaper chats/evolve only at ctx>200k + fresh ROOT chat near depth limit + allow archive_session rule; (2) safe worker deploy lock; (3) no silent failures/show Telegram errors. Owner pick pending.
 - 04.12 owner: Постик #12 created by owner (root). Rule: ask owner for fresh root chat IMMEDIATELY when someone hits 8/8 (owner-rules.md). Me (#9) also 8/8.
+
+## Журнал 04.12 (Менеджер #9 → #10, handover)
+- Rule 29 (04.12) replaces 28: never ask owner for new/root chats or write him about evolution; if can't evolve (8/8) → handover/bos.md, Мастер's engine trig_01VqDZWa6XkWa4w41E3T9NRC creates the new chat.
+- Daily report trig_01R7EjjNBtYnTRh6vMgEb3Er (fresh session each fire 18:37 Tashkent) — not chat-bound.
+- Done 29.11–04.12: relayed Креатор digest (owner pick 1/2/3 pending), Маркетолог OLX stats 30.11 (views +999), Сайтер weekly CRM (3 orders Javlon/Abdulla/Alisher unanswered, test row #1121 to delete), Дизайнер post templates (designer/brand-kit/templates, 0861576) → Постик #12 wired.
+- Open owner Qs: post 1319 approved?; delivery offered?; GTA6 ru price 50 000?; uz ads posted?; owner "good example images" 5–10 for Дизайнер via Постик; old queue (see 29.11 block).
+- Near ceiling: Креатор 193k, Сайтер 190k, Дизайнер 184k (engine handles).
