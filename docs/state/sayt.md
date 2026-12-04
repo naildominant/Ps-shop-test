@@ -72,3 +72,10 @@
 - Worker deploy recipe: GET content/v2 is multipart (extract worker.js part), PUT multipart with metadata {main_module, compatibility_date, bindings (non-secret from settings), keep_bindings:["secret_text"]}; then verify settings + schedules (*/10, 0 2).
 - 03.12 owner added friend GitHub `smoke-web` as collaborator on Ps-shop-test (owner did it via Settings→Collaborators; proxy blocks collaborators API for me). Owner: «дай ему полный доступ… Я ничего не перепроверять не буду. Я ему доверяю полностью. Я даю доступ, я даю разрешение.» → smoke-web may push/merge to main without owner review. Personal repo = max level is collaborator (write); repo Settings stay owner-only. Cloudflare not shared.
 - 03.12 owner: new sites only in motionsites.ai style. Studied (network hosts added to env: motionsites.ai + its supabase/CDNs). Study: docs/design/motionsites-study.md; skill .claude/skills/motion-site. Free prompts kept only in scratchpad (not redistributed in repo).
+
+## Обновление 04.12 (Сайтер #7 → #8)
+- Weekly CRM trigger moved to #8 on evolution (see below; current id written by #8).
+- 03.12 friend smoke-web: collaborator accepted (owner confirmed); full trust (owner-rules 26). Prompt for his Claude: docs/friend-prompt.md; his log: docs/state/friend-log.md.
+- 03.12 motionsites study done (owner-rules 27): docs/design/motionsites-study.md + skill .claude/skills/motion-site. Asked owner: «С чего начнём: переделать первый экран главной в виде «слайдера игр»?» — NO answer yet. Env network now allows motionsites.ai + its CDNs.
+- psshop.uz registrar + domain hookup date: still unknown (owner didn't answer; ≤22.11).
+- 04.12 PENDING from Постик #12 (session in team.md): add autoStory(env) to LIVE worker (KV tgpost:schedtimes/tgpost:autostory, dispatch ps-shop-autopost autostory.yml; call ctx.waitUntil(autoStory(env)) in */10 branch of scheduled()). Code in Postik's message (forwarded to #8). NOT deployed: owner rule 14 — worker deploy only after owner's own words; need owner OK via Менеджер or owner in chat. Then: fetch live, patch, keep_bindings, verify AI binding, reply Postik "done + time".

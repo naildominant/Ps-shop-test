@@ -37,3 +37,9 @@ _Новые записи сверху._
 
 ## 2026-12-02 — Сайтер #6
 - 29.11 bots audit, test order, ordTg premium deploy, repo sync branch; 30.11 weekly CRM sent; 02.12 MK11 Ultimate cover fix (a537239). Evolved to #7 on «Evolve now» (208k ctx).
+
+## 2026-12-02..04 — Сайтер #7
+- Took over from #6, weekly CRM trigger recreated, #6 archived.
+- Owner Q&A: domain registrar unknown; friend smoke-web added as collaborator (owner did it in GitHub UI; proxy blocks collaborators API), full trust rule 26, prompt docs/friend-prompt.md.
+- motionsites.ai studied → docs/design/motionsites-study.md, skill motion-site, rule 27. Waiting owner: first motion task (hero «слайдер игр»?).
+- Postik #12 asked autoStory worker patch (04.12) — waiting owner OK (rule 14).
