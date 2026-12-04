@@ -1,0 +1,9 @@
+services:
+  antiudalyator:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATA_DIR: /bot/data
+    volumes:
+      - ./data:/bot/data

@@ -161,7 +161,7 @@ async def _call(fn, **kw):
     raise RuntimeError("flood limit")
 
 
-async def send_text(bot: Bot, html: str, reply_to: int | None = None) -> Message | None:
+async def send_text(bot: Bot, html: str, reply_to: int | None = None, reply_markup=None) -> Message | None:
     if len(html) > TEXT_LIMIT:
         html = html[: TEXT_LIMIT - 1] + "…"
     try:
@@ -170,6 +170,7 @@ async def send_text(bot: Bot, html: str, reply_to: int | None = None) -> Message
             chat_id=settings.owner_id,
             text=html,
             reply_parameters=ReplyParameters(message_id=reply_to) if reply_to else None,
+            reply_markup=reply_markup,
         )
     except (TelegramBadRequest, TelegramForbiddenError) as exc:
         log.error("cannot message owner: %s (напишите боту /start)", type(exc).__name__)

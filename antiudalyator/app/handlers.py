@@ -6,7 +6,8 @@ from pathlib import Path
 
 from aiogram import Bot, F, Router
 from aiogram.filters import Command, CommandStart
-from aiogram.types import BusinessConnection, BusinessMessagesDeleted, Message
+from aiogram.types import (BusinessConnection, BusinessMessagesDeleted, KeyboardButton, Message,
+                           ReplyKeyboardMarkup)
 
 from .config import settings
 from .db import db
@@ -18,6 +19,12 @@ log = logging.getLogger(__name__)
 business = Router(name="business")
 owner = Router(name="owner")
 owner.message.filter(F.from_user.id == settings.owner_id)  # остальным бот не отвечает вообще
+
+B_STATUS, B_STATS, B_PAUSE, B_RESUME = "ℹ️ Статус", "📊 Статистика", "⏸ Пауза", "▶️ Включить"
+MENU = ReplyKeyboardMarkup(
+    keyboard=[[KeyboardButton(text=B_STATUS), KeyboardButton(text=B_STATS)],
+              [KeyboardButton(text=B_PAUSE), KeyboardButton(text=B_RESUME)]],
+    resize_keyboard=True, is_persistent=True)
 
 NO_COPY = "Удалено сообщение, но копии нет (старше 48ч или пришло до подключения бота)"
 
@@ -126,6 +133,7 @@ def _esc(s: str | None) -> str:
 
 
 # ---------- команды владельца ----------
+@owner.message(F.text == B_STATUS)
 @owner.message(CommandStart())
 async def cmd_start(m: Message) -> None:
     conn = await db.last_connection(settings.owner_id)
@@ -136,13 +144,15 @@ async def cmd_start(m: Message) -> None:
     else:
         status = (f"{e('❌')} Ещё не подключён.\nНастройки → Telegram для бизнеса → Чат-боты → "
                   f"выберите этого бота")
-    notif = f"{e('⏸')} на паузе (/resume — включить)" if await is_paused() else f"{e('▶️')} включены (/pause — выключить)"
+    notif = f"{e('⏸')} на паузе (кнопка «▶️ Включить»)" if await is_paused() else f"{e('▶️')} включены (кнопка «⏸ Пауза»)"
     await send_text(m.bot, 
         f"{e('💬')} <b>Антиудалятор</b>\n\n{status}\nУведомления: {notif}\n\n"
-        f"/stats — статистика\n/pause, /resume — уведомления"
+        f"Кнопки внизу: статус, статистика, пауза и включение уведомлений.",
+        reply_markup=MENU,
     )
 
 
+@owner.message(F.text == B_STATS)
 @owner.message(Command("stats"))
 async def cmd_stats(m: Message) -> None:
     since = int(time.time()) - settings.retention_hours * 3600
@@ -152,17 +162,20 @@ async def cmd_stats(m: Message) -> None:
         f"Сообщений в базе: {await db.count_messages()}\n"
         f"Поймано удалений: {await db.count_events('delete', since)}\n"
         f"Поймано изменений: {await db.count_events('edit', since)}\n"
-        f"Папка media: {size / 1024 / 1024:.1f} МБ"
+        f"Папка media: {size / 1024 / 1024:.1f} МБ",
+        reply_markup=MENU
     )
 
 
+@owner.message(F.text == B_PAUSE)
 @owner.message(Command("pause"))
 async def cmd_pause(m: Message) -> None:
     await db.set_setting("paused", "1")
-    await send_text(m.bot, f"{e('⏸')} Уведомления выключены. Сообщения продолжают сохраняться. /resume — включить")
+    await send_text(m.bot, f"{e('⏸')} Уведомления выключены. Сообщения продолжают сохраняться.", reply_markup=MENU)
 
 
+@owner.message(F.text == B_RESUME)
 @owner.message(Command("resume"))
 async def cmd_resume(m: Message) -> None:
     await db.set_setting("paused", "0")
-    await send_text(m.bot, f"{e('▶️')} Уведомления включены")
+    await send_text(m.bot, f"{e('▶️')} Уведомления включены", reply_markup=MENU)
