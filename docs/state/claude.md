@@ -177,3 +177,4 @@
 - 2026-12-04 Мастер #12 (session_014Ko8owAh21e9pNkoVhCjSe, fresh root) took over from #11. Ctx-check recreated: trig_01Vi1MfDvk6KmRRiRzuAsaJL (old trig_01UCk9oL… disabled). team.md updated. Pending: Постик #12 id → team.md row; weekly limits check + ponytail verdict; #11 to be archived.
 - 2026-12-04 Мастер #12: weekly limits check done (no seven_day data in sessions; five_hour allowed; costs: Постик #11 12.63 opus 232k, Аналитик 7.12, Сайтер #7 4.43, Креатор 3.34, others <2.2). Ponytail verdict: KEEP (no before/after per-task evidence; cost driven by long-context cache reads, SKILL.md only, CLAUDE.md overrides). Item closed. Mastered #11 archived.
 - 2026-12-04 Постик #12 (session_014Ko8ovrDGGR2N7VuaVZTtR, opus) active; team.md updated; #11 archived by itself.
+- 2026-12-04 11:45 UTC engine: evolved Менеджер #9->#10 (session_014Ko8ovvP3KTmweXzsJUdha; effort not applied: create_session refuses effort from this session); others ok, no task/model mismatches

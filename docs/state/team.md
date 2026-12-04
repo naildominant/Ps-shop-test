@@ -5,7 +5,7 @@ On evolution: the OLD chat replaces its row here right after the transfer check 
 
 | Role | Chat | session_id | Repo |
 |---|---|---|---|
-| Менеджер | Менеджер #9 | session_014Ko8oytp8AdghECpCvHsxJ | Ps-shop-test (lineage 8/8; daily report trig_01R7EjjNBtYnTRh6vMgEb3Er, fresh session each fire) |
+| Менеджер | Менеджер #10 | session_014Ko8ovvP3KTmweXzsJUdha | Ps-shop-test (lineage 8/8; daily report trig_01R7EjjNBtYnTRh6vMgEb3Er, fresh session each fire) |
 | Сайтер | Сайтер #8 | session_014Ko8p17n15kqctJCJvuTE3 | Ps-shop-test |
 | Постик | Постик #12 | session_014Ko8ovrDGGR2N7VuaVZTtR | ps-shop-autopost (can't read this file → list_sessions) |
 | Мастер | Мастер #12 | session_014Ko8owAh21e9pNkoVhCjSe | Ps-shop-test |
@@ -15,4 +15,4 @@ On evolution: the OLD chat replaces its row here right after the transfer check 
 | СММщик | СММщик #2 | session_014Ko8oyh3C9YZ2CQ1uhypEr | Ps-shop-test |
 | Аналитик | Аналитик #1 | session_014Ko8ovwgBcCT1ARmm18GiH | Ps-shop-test (owner 23.11; reports to Менеджер, owner 25.11; role/memory file TBD — assigned by Менеджер) |
 
-Updated: 2026-12-04 by Мастер #12
+Updated: 2026-12-04 by Мастер engine
