@@ -8,11 +8,11 @@ On evolution: the OLD chat replaces its row here right after the transfer check 
 | Менеджер | Менеджер #9 | session_014Ko8oytp8AdghECpCvHsxJ | Ps-shop-test (lineage 8/8; daily report trig_01R7EjjNBtYnTRh6vMgEb3Er, fresh session each fire) |
 | Сайтер | Сайтер #7 | session_014Ko8p14CCWCnSMFffgZchc | Ps-shop-test |
 | Постик | Постик #11 | session_014Ko8oz4hvstzppiKXYuYCn | ps-shop-autopost (can't read this file → list_sessions) |
-| Мастер | Мастер #11 | session_014Ko8oywQtD2Q45Qt1rNZmj | Ps-shop-test |
+| Мастер | Мастер #12 | session_014Ko8owAh21e9pNkoVhCjSe | Ps-shop-test |
 | Дизайнер | Дизайнер #7 | session_014Ko8oyWg6qESvCH71UH2Dt | Ps-shop-test |
 | Маркетолог | Маркетолог #3 | session_014Ko8ox3H4V8oeNnpp42Lm6 | Ps-shop-test |
 | Креатор | Креатор #5 | session_014Ko8oyea7LZc2ZdatYYbvo | Ps-shop-test |
 | СММщик | СММщик #2 | session_014Ko8oyh3C9YZ2CQ1uhypEr | Ps-shop-test |
 | Аналитик | Аналитик #1 | session_014Ko8ovwgBcCT1ARmm18GiH | Ps-shop-test (owner 23.11; reports to Менеджер, owner 25.11; role/memory file TBD — assigned by Менеджер) |
 
-Updated: 2026-11-29 by Мастер #11 (Мастер #11)
+Updated: 2026-12-04 by Мастер #12

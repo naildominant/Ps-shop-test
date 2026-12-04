@@ -174,3 +174,4 @@
 - 2026-12-04 05:15Z ctx check: none new (identical to 03:15Z; Постик #11 228k waiting for owner's fresh «Постик #12»; me >210k stuck lineage 8/8); 6 tasks bound; team.md ok
 - 2026-12-04 07:15Z ctx check: none new (identical to 05:15Z; Постик #11 232k waiting owner's «Постик #12»; me >210k stuck lineage 8/8); 6 tasks bound; team.md ok
 - 2026-12-04 09:15Z ctx check: none new (identical to 07:15Z; Постик #11 232k waiting owner's «Постик #12»; me >210k stuck lineage 8/8); 6 tasks bound; team.md ok
+- 2026-12-04 Мастер #12 (session_014Ko8owAh21e9pNkoVhCjSe, fresh root) took over from #11. Ctx-check recreated: trig_01Vi1MfDvk6KmRRiRzuAsaJL (old trig_01UCk9oL… disabled). team.md updated. Pending: Постик #12 id → team.md row; weekly limits check + ponytail verdict; #11 to be archived.
