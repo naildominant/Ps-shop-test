@@ -37,7 +37,7 @@ body{font-family:Inter,sans-serif;color:var(--white);-webkit-font-smoothing:anti
 /* шапка и футер */
 .top{position:absolute;left:96px;right:96px;top:64px;display:flex;justify-content:space-between;align-items:center;z-index:5}
 .logo{display:flex;align-items:center;gap:18px}
-.logo svg{height:30px;width:auto}
+.logo svg{height:32px;width:auto}
 .logo span{font-family:Manrope;font-weight:700;font-size:20px;letter-spacing:.42em}
 .top .tag{font-size:17px;color:var(--grey);letter-spacing:.01em}
 .foot{position:absolute;left:96px;right:96px;bottom:52px;display:flex;justify-content:space-between;align-items:center;font-size:17px;color:var(--grey);z-index:5}
@@ -173,9 +173,9 @@ h2{font-size:76px}
   <div class="abs" style="right:150px;top:270px;width:500px;height:500px;z-index:2">
     <div class="abs" style="inset:-60px;border-radius:50%;background:radial-gradient(circle,rgba(200,242,59,.22),transparent 65%)"></div>
     <div class="abs glass" style="inset:40px;border-radius:56px;display:grid;place-items:center">
-      <svg viewBox="0 0 64 48" style="width:250px" aria-label="Leadex">
-        <path d="M14 46 L28 2 H38 L24 46 Z" fill="#FFFFFF"/>
-        <path d="M33 46 L45 24 L57 46 Z" fill="#C8F23B"/>
+      <svg viewBox="258 172 509 560" style="width:200px" aria-label="Leadex">
+        <path d="M258 732 L472 172 H588 L379 732 Z" fill="#FFFFFF"/>
+        <path d="M567 732 L668 483 L767 732 Z" fill="#C8F23B"/>
       </svg>
     </div>
   </div>
@@ -241,7 +241,7 @@ h2{font-size:76px}
     </div>
     <div class="phone" style="left:700px;top:270px;width:250px;height:500px;transform:rotateY(-10deg) rotateZ(3deg)">
       <div class="in"><div class="tg">
-        <div class="hd"><div class="av"><svg viewBox="0 0 64 48" style="width:22px"><path d="M14 46 L28 2 H38 L24 46 Z" fill="#0A0A0A"/><path d="M33 46 L45 24 L57 46 Z" fill="#0A0A0A"/></svg></div><div><b>Заявки с сайта</b><small>Telegram</small></div></div>
+        <div class="hd"><div class="av"><svg viewBox="258 172 509 560" style="width:20px"><path d="M258 732 L472 172 H588 L379 732 Z" fill="#0A0A0A"/><path d="M567 732 L668 483 L767 732 Z" fill="#0A0A0A"/></svg></div><div><b>Заявки с сайта</b><small>Telegram</small></div></div>
         <div class="msg"><div class="t">Новая заявка</div><span class="k">Имя:</span> …<br><span class="k">Телефон:</span> …<br><span class="k">Услуга:</span> …</div>
         <div class="msg2">Пришла с сайта, пока вы были заняты</div>
       </div></div>
@@ -561,7 +561,7 @@ h2{font-size:76px}
 </section>
 
 <script>
-const LOGO='<svg viewBox="0 0 64 48"><path d="M14 46 L28 2 H38 L24 46 Z" fill="#FFFFFF"/><path d="M33 46 L45 24 L57 46 Z" fill="#C8F23B"/></svg>';
+const LOGO='<svg viewBox="258 172 509 560"><path d="M258 732 L472 172 H588 L379 732 Z" fill="#FFFFFF"/><path d="M567 732 L668 483 L767 732 Z" fill="#C8F23B"/></svg>';
 const slides=[...document.querySelectorAll('.slide')], N=slides.length, pad=n=>String(n).padStart(2,'0');
 slides.forEach((s,i)=>{
   s.insertAdjacentHTML('beforeend',
