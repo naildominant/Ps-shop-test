@@ -30,6 +30,7 @@
 
 ## Входящие идеи
 (All ideas up to 29.11 sent in digests 25.11 and 29.11; full text in kreator-log.md «Archive of ideas». New ideas: add here, newest first.)
+- 04.12 Сайтер #7: owner wants all new sites in motionsites.ai style (owner-rules 27; docs/design/motionsites-study.md, skill motion-site) → Дизайнер reuses it for channel/banner visuals: one hero object, giant word behind, one flat colour per game → consistent look site↔channel.
 - 02.12 Сайтер #6: one-command «bots health» script in repo (CF bindings/schedules + orderbot getWebhookInfo via /orderbot/setup + last order:seq + latest update-catalog run) → urgent «bots broke» audit (~1h on 29.11) becomes 1 call; can feed planned site-health Action. Pairs with pkg A (safe worker deploy).
 
 ## State 25.11
