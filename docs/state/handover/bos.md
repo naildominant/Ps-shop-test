@@ -1,4 +1,4 @@
-status: waiting
+status: done
 title: Менеджер #10
 repo: https://github.com/naildominant/Ps-shop-test
 model: claude-sonnet-5-5
