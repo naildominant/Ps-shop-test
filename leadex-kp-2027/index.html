@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Leadex — коммерческое предложение 2027</title>
+<link rel="stylesheet" href="fonts/Manrope.css">
+<link rel="stylesheet" href="fonts/Inter.css">
+<style>
+:root{
+  --black:#0A0A0A; --g1:#141414; --g2:#1C1C1C; --lime:#C8F23B; --white:#FFFFFF; --grey:#8A8A8A;
+  --line:rgba(255,255,255,.09); --glass:rgba(255,255,255,.06);
+}
+@page{size:1920px 1080px;margin:0}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#000}
+body{font-family:Inter,sans-serif;color:var(--white);-webkit-font-smoothing:antialiased;font-feature-settings:"tnum" 0}
+.slide{width:1920px;height:1080px;position:relative;overflow:hidden;background:#050505;page-break-after:always;break-after:page}
+.slide:last-child{page-break-after:auto;break-after:auto}
+.panel{position:absolute;inset:20px;border-radius:40px;overflow:hidden;
+  background:radial-gradient(1200px 800px at 100% 0%,rgba(200,242,59,.10),transparent 60%),
+             radial-gradient(900px 700px at 0% 100%,rgba(255,255,255,.035),transparent 60%),
+             linear-gradient(160deg,#171717 0%,#0E0E0E 45%,#0A0A0A 100%);
+  border:1px solid rgba(255,255,255,.07)}
+.panel.glow-left{background:radial-gradient(1100px 760px at 0% 0%,rgba(200,242,59,.10),transparent 60%),
+             linear-gradient(200deg,#161616 0%,#0D0D0D 50%,#0A0A0A 100%)}
+.panel.glow-strong{background:radial-gradient(1300px 900px at 85% 110%,rgba(200,242,59,.30),transparent 60%),
+             radial-gradient(700px 500px at 100% 0%,rgba(200,242,59,.08),transparent 60%),
+             linear-gradient(160deg,#151515 0%,#0B0B0B 60%,#0A0A0A 100%)}
+.grain{position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);
+  background-size:96px 96px;mask-image:radial-gradient(ellipse at 50% 40%,#000 20%,transparent 75%);-webkit-mask-image:radial-gradient(ellipse at 50% 40%,#000 20%,transparent 75%)}
+
+/* фоновые слова */
+.bgword{position:absolute;font-family:Manrope;font-weight:800;line-height:.82;letter-spacing:-.045em;white-space:nowrap;color:rgba(255,255,255,.045);pointer-events:none;user-select:none}
+.bgword.stroke{color:transparent;-webkit-text-stroke:2px rgba(255,255,255,.07)}
+
+/* шапка и футер */
+.top{position:absolute;left:96px;right:96px;top:64px;display:flex;justify-content:space-between;align-items:center;z-index:5}
+.logo{display:flex;align-items:center;gap:18px}
+.logo svg{height:30px;width:auto}
+.logo span{font-family:Manrope;font-weight:700;font-size:20px;letter-spacing:.42em}
+.top .tag{font-size:17px;color:var(--grey);letter-spacing:.01em}
+.foot{position:absolute;left:96px;right:96px;bottom:52px;display:flex;justify-content:space-between;align-items:center;font-size:17px;color:var(--grey);z-index:5}
+.prog{display:flex;align-items:center;gap:20px;font-family:Manrope;font-weight:700;font-size:17px;color:var(--white)}
+.prog .bar{width:280px;height:2px;background:rgba(255,255,255,.14);position:relative;border-radius:2px}
+.prog .bar i{position:absolute;left:0;top:0;bottom:0;background:var(--lime);border-radius:2px}
+.prog .tot{color:var(--grey)}
+
+/* типографика */
+.kicker{font-family:Manrope;font-weight:700;font-size:20px;color:var(--lime);letter-spacing:.02em;display:flex;align-items:center;gap:14px}
+.kicker::before{content:"";width:28px;height:2px;background:var(--lime)}
+h1,h2{font-family:Manrope;font-weight:800;letter-spacing:-.025em;line-height:1.02}
+h1{font-size:110px}
+h2{font-size:76px}
+.mute{color:var(--grey)}
+.lime{color:var(--lime)}
+.lead{font-size:26px;line-height:1.5;color:rgba(255,255,255,.78)}
+.small{font-size:17px;color:var(--grey);line-height:1.5}
+.abs{position:absolute}
+
+/* стекло */
+.glass{background:linear-gradient(135deg,rgba(255,255,255,.10),rgba(255,255,255,.03));backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.16);box-shadow:0 20px 60px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12)}
+.pill{position:absolute;padding:16px 26px 16px 20px;border-radius:999px;font-size:21px;font-weight:500;display:flex;align-items:center;gap:12px;white-space:nowrap;z-index:4}
+.pill b{width:10px;height:10px;border-radius:50%;background:var(--lime);box-shadow:0 0 14px var(--lime)}
+
+/* карточки */
+.card{background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015));border:1px solid var(--line);border-radius:28px;position:relative}
+.brk::before,.brk::after{content:"";position:absolute;width:26px;height:26px;border:2px solid var(--lime)}
+.brk::before{left:-1px;top:-1px;border-right:0;border-bottom:0;border-top-left-radius:28px}
+.brk::after{right:-1px;bottom:-1px;border-left:0;border-top:0;border-bottom-right-radius:28px}
+.plus{list-style:none}
+.plus li{position:relative;padding-left:34px;font-size:22px;line-height:1.38;margin-bottom:12px;color:rgba(255,255,255,.88)}
+.plus li::before{content:"+";position:absolute;left:0;top:-2px;font-family:Manrope;font-weight:800;color:var(--lime);font-size:26px}
+.icon{width:68px;height:68px;border-radius:50%;background:var(--lime);display:grid;place-items:center}
+.icon svg{width:32px;height:32px;stroke:#0A0A0A;stroke-width:2.2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+
+/* мокапы */
+.laptop{position:absolute}
+.laptop .scr{background:#0c0c0c;border-radius:22px 22px 6px 6px;padding:14px;border:1px solid rgba(255,255,255,.14);box-shadow:0 40px 120px rgba(0,0,0,.6)}
+.laptop .scr .in{border-radius:10px;overflow:hidden;aspect-ratio:16/10;position:relative}
+.laptop .base{height:22px;margin:0 -7%;background:linear-gradient(#2a2a2a,#121212);border-radius:0 0 18px 18px;position:relative}
+.laptop .base::after{content:"";position:absolute;left:43%;right:43%;top:0;height:7px;background:#0c0c0c;border-radius:0 0 8px 8px}
+.phone{position:absolute;background:#0c0c0c;border-radius:46px;padding:12px;border:1px solid rgba(255,255,255,.16);box-shadow:0 40px 100px rgba(0,0,0,.6)}
+.phone .in{border-radius:36px;overflow:hidden;height:100%;position:relative}
+
+/* мини-сайт внутри мокапа */
+.site{position:absolute;inset:0;background:#F4F4F0;color:#111;font-family:Inter}
+.site .nav{display:flex;justify-content:space-between;align-items:center;padding:3.2% 5%;font-size:13px}
+.site .nav .lg{font-family:Manrope;font-weight:800;font-size:16px;display:flex;gap:8px;align-items:center}
+.site .nav .lg i{width:16px;height:16px;border-radius:5px;background:#111}
+.site .nav .lang{display:flex;gap:6px}
+.site .nav .lang span{padding:4px 8px;border-radius:6px;border:1px solid #ccc;font-weight:600;font-size:11px}
+.site .nav .lang span.on{background:#111;color:#fff;border-color:#111}
+.site .hero{display:grid;grid-template-columns:1.1fr 1fr;gap:4%;padding:2% 5%}
+.site .hero h3{font-family:Manrope;font-weight:800;font-size:34px;line-height:1.05;letter-spacing:-.02em}
+.site .hero p{font-size:12px;color:#666;margin:12px 0 18px;line-height:1.5}
+.site .btn{display:inline-block;background:#C8F23B;color:#111;font-weight:700;font-size:13px;padding:10px 16px;border-radius:999px}
+.site .btn.o{background:none;border:1px solid #111;margin-left:6px}
+.site .ph{border-radius:14px;background:linear-gradient(135deg,#d9d9d2,#ececE6);position:relative;overflow:hidden}
+.site .ph::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,transparent 0 14px,rgba(0,0,0,.035) 14px 15px)}
+.site .row{display:grid;grid-template-columns:repeat(3,1fr);gap:3%;padding:3% 5%}
+.site .row div{height:70px;border-radius:12px;background:#fff;border:1px solid #e2e2dc;padding:10px;font-size:11px;font-weight:600}
+.site .row div i{display:block;height:6px;width:60%;background:#e4e4de;border-radius:3px;margin-top:8px}
+.site .row div i+i{width:40%}
+
+/* чат-уведомление в телефоне */
+.tg{position:absolute;inset:0;background:linear-gradient(180deg,#151a14,#0e100d)}
+.tg .hd{padding:46px 22px 16px;display:flex;align-items:center;gap:12px;border-bottom:1px solid rgba(255,255,255,.08)}
+.tg .av{width:40px;height:40px;border-radius:50%;background:var(--lime);display:grid;place-items:center}
+.tg .hd b{font-family:Manrope;font-size:17px;display:block}
+.tg .hd small{font-size:13px;color:var(--grey)}
+.tg .msg{margin:20px 18px 0;background:#1e231c;border:1px solid rgba(255,255,255,.08);border-radius:18px 18px 18px 6px;padding:16px 18px;font-size:15px;line-height:1.55}
+.tg .msg .t{font-family:Manrope;font-weight:800;color:var(--lime);margin-bottom:6px;font-size:16px}
+.tg .msg .k{color:var(--grey)}
+.tg .msg2{margin:12px 18px 0;background:#1e231c;border:1px solid rgba(255,255,255,.08);border-radius:18px 18px 18px 6px;padding:14px 18px;font-size:14px;color:rgba(255,255,255,.7)}
+
+/* тарифы */
+.tar{padding:36px 34px 34px;display:flex;flex-direction:column}
+.tar .nm{font-family:Manrope;font-weight:800;font-size:38px;letter-spacing:.06em}
+.tar .ds{font-size:20px;color:rgba(255,255,255,.75);margin-top:6px;min-height:56px;line-height:1.35}
+.tar .who{font-size:18px;color:var(--grey);line-height:1.45;margin-top:22px;padding-top:22px;border-top:1px solid var(--line);min-height:96px}
+.price{display:flex;align-items:baseline;gap:16px;margin-top:auto}
+.price .now{font-family:Manrope;font-weight:800;font-size:70px;color:var(--lime);letter-spacing:-.03em;line-height:1}
+.price .old{font-family:Manrope;font-weight:700;font-size:28px;color:var(--grey);text-decoration:line-through;text-decoration-thickness:2px}
+.chip{display:inline-flex;align-self:flex-start;align-items:center;font-size:17px;font-weight:600;padding:8px 14px;border-radius:999px;background:rgba(200,242,59,.12);color:var(--lime);border:1px solid rgba(200,242,59,.3)}
+.meta{font-size:18px;color:rgba(255,255,255,.85);margin-top:20px;padding-top:20px;border-top:1px solid var(--line);line-height:1.45}
+.badge{position:absolute;top:-19px;left:32px;font-family:Manrope;font-weight:800;font-size:16px;padding:9px 16px;border-radius:999px;background:var(--lime);color:#0A0A0A;letter-spacing:.02em}
+.badge.o{background:#0A0A0A;color:var(--lime);border:1.5px solid var(--lime)}
+
+.big{padding:44px 48px}
+.big .hdr{display:flex;justify-content:space-between;align-items:flex-start}
+.big .nm{font-family:Manrope;font-weight:800;font-size:46px;letter-spacing:.06em}
+.big .ds{font-size:21px;color:rgba(255,255,255,.72);margin-top:6px}
+.big .price .now{font-size:64px}
+.big .price{margin-top:0;justify-content:flex-end}
+.big .row2{display:flex;gap:14px;align-items:center;margin-top:16px;flex-wrap:wrap}
+.big .cols{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:30px;padding-top:28px;border-top:1px solid var(--line)}
+.big h4{font-family:Manrope;font-weight:700;font-size:18px;color:var(--grey);letter-spacing:.08em;text-transform:none;margin-bottom:16px}
+.big .plus li{font-size:21px;margin-bottom:10px}
+.mt{font-size:18px;color:rgba(255,255,255,.8)}
+
+.vip{background:var(--lime);color:#0A0A0A;border:none}
+.vip .ds,.vip .mt{color:rgba(10,10,10,.75)}
+.vip .price .now{color:#0A0A0A}
+.vip h4{color:rgba(10,10,10,.6)}
+.vip .cols{border-top-color:rgba(10,10,10,.18)}
+.vip .plus li{color:#0A0A0A}
+.vip .plus li::before{color:#0A0A0A}
+.vip .chip{background:#0A0A0A;color:var(--lime);border-color:#0A0A0A}
+
+/* шаги */
+.step{padding:34px 30px 30px;min-height:228px}
+.step .n{position:absolute;top:-1px;left:30px;background:var(--lime);color:#0A0A0A;font-family:Manrope;font-weight:800;font-size:22px;padding:10px 16px 12px;border-radius:0 0 14px 14px}
+.step h3{font-family:Manrope;font-weight:800;font-size:36px;margin-top:52px;letter-spacing:-.01em}
+.step p{font-size:21px;line-height:1.45;color:rgba(255,255,255,.75);margin-top:12px}
+</style>
+</head>
+<body>
+
+<!-- 01 Обложка -->
+<section class="slide" data-tag="Коммерческое предложение · 2027">
+  <div class="panel">
+    <div class="grain"></div>
+    <div class="bgword" style="left:-40px;bottom:-70px;font-size:470px">LEADEX</div>
+    <div class="bgword stroke" style="left:-40px;bottom:310px;font-size:470px;opacity:.6">LEADEX</div>
+  </div>
+  <div class="abs" style="left:96px;top:250px;width:1060px;z-index:3">
+    <div class="kicker">Сайты для малого бизнеса · Ташкент</div>
+    <h1 style="margin-top:40px">Сайты, которые <span class="mute">приводят клиентов</span></h1>
+    <p class="lead" style="margin-top:40px;font-size:30px">Коммерческое предложение · <span class="lime" style="font-family:Manrope;font-weight:800">2027</span></p>
+  </div>
+  <!-- крупный логотип -->
+  <div class="abs" style="right:150px;top:270px;width:500px;height:500px;z-index:2">
+    <div class="abs" style="inset:-60px;border-radius:50%;background:radial-gradient(circle,rgba(200,242,59,.22),transparent 65%)"></div>
+    <div class="abs glass" style="inset:40px;border-radius:56px;display:grid;place-items:center">
+      <svg viewBox="0 0 64 48" style="width:250px" aria-label="Leadex">
+        <path d="M14 46 L28 2 H38 L24 46 Z" fill="#FFFFFF"/>
+        <path d="M33 46 L45 24 L57 46 Z" fill="#C8F23B"/>
+      </svg>
+    </div>
+  </div>
+  <div class="abs glass" style="left:96px;bottom:150px;border-radius:999px;padding:18px 30px;font-size:22px;font-weight:500;z-index:3;display:flex;align-items:center;gap:14px">
+    <b style="width:10px;height:10px;border-radius:50%;background:var(--lime);box-shadow:0 0 14px var(--lime)"></b>Подготовлено для вашего бизнеса
+  </div>
+</section>
+
+<!-- 02 Где бизнес теряет клиентов -->
+<section class="slide" data-tag="Почему это важно">
+  <div class="panel glow-left">
+    <div class="bgword" style="left:-30px;top:110px;font-size:400px">ЗАЯВКИ</div>
+    <div class="bgword stroke" style="left:380px;top:440px;font-size:400px">ЗАЯВКИ</div>
+    <div class="bgword" style="left:-30px;top:770px;font-size:400px;color:rgba(255,255,255,.03)">ЗАЯВКИ</div>
+  </div>
+  <div class="abs" style="left:96px;top:210px;width:1600px;z-index:3">
+    <div class="kicker">Где бизнес теряет клиентов</div>
+    <h2 style="margin-top:34px;font-size:84px">Клиенты ищут вас в интернете —<br><span class="mute">и уходят к тому, кто ответил первым</span></h2>
+  </div>
+  <div class="abs" style="left:96px;right:96px;top:570px;display:grid;grid-template-columns:repeat(3,1fr);gap:28px;z-index:3">
+    <div class="card glass" style="padding:36px 36px 40px;border-radius:28px">
+      <div class="lime" style="font-family:Manrope;font-weight:800;font-size:22px">01</div>
+      <h3 style="font-family:Manrope;font-weight:800;font-size:32px;margin-top:20px">Нет своего сайта</h3>
+      <p style="font-size:22px;line-height:1.45;color:rgba(255,255,255,.72);margin-top:12px">Бизнес сложно найти в Google, Яндексе и на картах.</p>
+    </div>
+    <div class="card glass" style="padding:36px 36px 40px;border-radius:28px">
+      <div class="lime" style="font-family:Manrope;font-weight:800;font-size:22px">02</div>
+      <h3 style="font-family:Manrope;font-weight:800;font-size:32px;margin-top:20px">Информация спрятана в постах</h3>
+      <p style="font-size:22px;line-height:1.45;color:rgba(255,255,255,.72);margin-top:12px">Цены и услуги приходится искать — клиент устаёт и не пишет.</p>
+    </div>
+    <div class="card glass" style="padding:36px 36px 40px;border-radius:28px">
+      <div class="lime" style="font-family:Manrope;font-weight:800;font-size:22px">03</div>
+      <h3 style="font-family:Manrope;font-weight:800;font-size:32px;margin-top:20px">Заявки теряются</h3>
+      <p style="font-size:22px;line-height:1.45;color:rgba(255,255,255,.72);margin-top:12px">Вечером и в выходные сообщения остаются без ответа.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 03 Решение -->
+<section class="slide" data-tag="Решение">
+  <div class="panel">
+    <div class="grain"></div>
+    <div class="bgword stroke" style="right:-60px;top:80px;font-size:420px">24/7</div>
+  </div>
+  <div class="abs" style="left:96px;top:200px;width:740px;z-index:3">
+    <div class="kicker">Решение: сайт под ключ</div>
+    <h2 style="margin-top:34px">Сайт, который работает <span class="mute">как менеджер 24/7</span></h2>
+    <p class="lead" style="margin-top:40px">Leadex — студия сайтов из Ташкента. Делаем сайты для малого бизнеса под ключ: на русском и узбекском, с заявками прямо в Telegram.</p>
+  </div>
+  <div class="abs" style="left:900px;top:150px;width:960px;height:800px;perspective:2200px;z-index:2">
+    <div class="laptop" style="left:40px;top:150px;width:820px;transform:rotateY(-16deg) rotateX(6deg) rotateZ(1deg);transform-origin:50% 50%">
+      <div class="scr"><div class="in">
+        <div class="site">
+          <div class="nav"><div class="lg"><i></i>Ваш бизнес</div><div style="display:flex;gap:16px;color:#555">Услуги<span>Цены</span><span>Контакты</span></div><div class="lang"><span class="on">RU</span><span>UZ</span></div></div>
+          <div class="hero">
+            <div><h3>Ваши услуги — понятно и с ценами</h3><p>Короткий рассказ о бизнесе, цены и кнопка, чтобы оставить заявку за минуту.</p><span class="btn">Оставить заявку</span><span class="btn o">Telegram</span></div>
+            <div class="ph" style="height:180px"></div>
+          </div>
+          <div class="row"><div>Услуга<i></i><i></i></div><div>Цены<i></i><i></i></div><div>Как добраться<i></i><i></i></div></div>
+        </div>
+      </div></div>
+      <div class="base"></div>
+    </div>
+    <div class="phone" style="left:700px;top:270px;width:250px;height:500px;transform:rotateY(-10deg) rotateZ(3deg)">
+      <div class="in"><div class="tg">
+        <div class="hd"><div class="av"><svg viewBox="0 0 64 48" style="width:22px"><path d="M14 46 L28 2 H38 L24 46 Z" fill="#0A0A0A"/><path d="M33 46 L45 24 L57 46 Z" fill="#0A0A0A"/></svg></div><div><b>Заявки с сайта</b><small>Telegram</small></div></div>
+        <div class="msg"><div class="t">Новая заявка</div><span class="k">Имя:</span> …<br><span class="k">Телефон:</span> …<br><span class="k">Услуга:</span> …</div>
+        <div class="msg2">Пришла с сайта, пока вы были заняты</div>
+      </div></div>
+    </div>
+    <div class="pill glass" style="left:-10px;top:120px"><b></b>Русский + узбекский</div>
+    <div class="pill glass" style="left:560px;top:70px"><b></b>Удобно с телефона</div>
+    <div class="pill glass" style="left:690px;top:800px;transform:translateY(-40px)"><b></b>Заявки в Telegram</div>
+    <div class="pill glass" style="left:-60px;top:660px"><b></b>Карта и кнопки WhatsApp / Telegram</div>
+    <div class="pill glass" style="left:160px;top:745px"><b></b>В поиске Google и Яндекс</div>
+  </div>
+</section>
+
+<!-- 04 Что получает бизнес -->
+<section class="slide" data-tag="Выгода">
+  <div class="panel glow-left">
+    <div class="grain"></div>
+  </div>
+  <div class="abs" style="left:96px;top:180px;width:1500px;z-index:3">
+    <div class="kicker">Что получает ваш бизнес</div>
+    <h2 style="margin-top:34px">Больше заявок — <span class="mute">меньше ручной работы</span></h2>
+  </div>
+  <div class="abs" style="left:96px;right:96px;top:440px;display:grid;grid-template-columns:repeat(4,1fr);gap:28px;z-index:3">
+    <div class="card brk" style="padding:40px 34px;height:420px">
+      <div class="icon"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M9 11h6M9 14h4"/></svg></div>
+      <h3 style="font-family:Manrope;font-weight:800;font-size:32px;margin-top:40px;line-height:1.15">Больше обращений</h3>
+      <p style="font-size:22px;line-height:1.45;color:rgba(255,255,255,.72);margin-top:16px">Клиент сам находит ответ и оставляет заявку.</p>
+    </div>
+    <div class="card brk" style="padding:40px 34px;height:420px">
+      <div class="icon"><svg viewBox="0 0 24 24"><path d="M22 3 2 11l7 2.5M22 3l-4 18-9-7.5M22 3 9 13.5V20l3.5-3.8"/></svg></div>
+      <h3 style="font-family:Manrope;font-weight:800;font-size:32px;margin-top:40px;line-height:1.15">Ни одной потерянной заявки</h3>
+      <p style="font-size:22px;line-height:1.45;color:rgba(255,255,255,.72);margin-top:16px">Все заявки сразу в Telegram и в Google Таблицу.</p>
+    </div>
+    <div class="card brk" style="padding:40px 34px;height:420px">
+      <div class="icon"><svg viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg></div>
+      <h3 style="font-family:Manrope;font-weight:800;font-size:32px;margin-top:40px;line-height:1.15">Вас находят</h3>
+      <p style="font-size:22px;line-height:1.45;color:rgba(255,255,255,.72);margin-top:16px">Сайт в поиске, карточка на Google, Яндекс и 2GIS, отзывы с карт.</p>
+    </div>
+    <div class="card brk" style="padding:40px 34px;height:420px">
+      <div class="icon"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="m13.5 6.5 4 4"/></svg></div>
+      <h3 style="font-family:Manrope;font-weight:800;font-size:32px;margin-top:40px;line-height:1.15">Меняете сами</h3>
+      <p style="font-size:22px;line-height:1.45;color:rgba(255,255,255,.72);margin-top:16px">Видео-инструкция: как самому менять тексты, цены и фото.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 05 Наши работы -->
+<section class="slide" data-tag="Портфолио">
+  <div class="panel">
+    <div class="bgword stroke" style="left:-30px;bottom:-40px;font-size:400px">РАБОТЫ</div>
+  </div>
+  <div class="abs" style="left:96px;top:180px;width:1500px;z-index:3">
+    <div class="kicker">Наши работы</div>
+    <h2 style="margin-top:34px">Реальные сайты, <span class="mute">которые мы сделали</span></h2>
+  </div>
+  <div class="abs" style="left:96px;right:96px;top:420px;display:grid;grid-template-columns:repeat(4,1fr);gap:40px;z-index:3">
+    <!-- ЗАГЛУШКИ: заменить скриншотами из works.js сайта Leadex -->
+    <div class="work">
+      <div class="laptop" style="position:relative">
+        <div class="scr" style="padding:10px"><div class="in" style="border:1.5px dashed rgba(255,255,255,.22);display:grid;place-items:center;background:rgba(255,255,255,.02)"><span style="font-family:Manrope;font-weight:800;font-size:30px;color:rgba(255,255,255,.35)">Работа 1</span></div></div>
+        <div class="base" style="height:14px"></div>
+      </div>
+      <div style="margin-top:34px;font-family:Manrope;font-weight:700;font-size:24px">Название бизнеса</div>
+      <div class="small" style="margin-top:6px">Ниша</div>
+    </div>
+    <div class="work">
+      <div class="laptop" style="position:relative">
+        <div class="scr" style="padding:10px"><div class="in" style="border:1.5px dashed rgba(255,255,255,.22);display:grid;place-items:center;background:rgba(255,255,255,.02)"><span style="font-family:Manrope;font-weight:800;font-size:30px;color:rgba(255,255,255,.35)">Работа 2</span></div></div>
+        <div class="base" style="height:14px"></div>
+      </div>
+      <div style="margin-top:34px;font-family:Manrope;font-weight:700;font-size:24px">Название бизнеса</div>
+      <div class="small" style="margin-top:6px">Ниша</div>
+    </div>
+    <div class="work">
+      <div class="laptop" style="position:relative">
+        <div class="scr" style="padding:10px"><div class="in" style="border:1.5px dashed rgba(255,255,255,.22);display:grid;place-items:center;background:rgba(255,255,255,.02)"><span style="font-family:Manrope;font-weight:800;font-size:30px;color:rgba(255,255,255,.35)">Работа 3</span></div></div>
+        <div class="base" style="height:14px"></div>
+      </div>
+      <div style="margin-top:34px;font-family:Manrope;font-weight:700;font-size:24px">Название бизнеса</div>
+      <div class="small" style="margin-top:6px">Ниша</div>
+    </div>
+    <div class="work">
+      <div class="laptop" style="position:relative">
+        <div class="scr" style="padding:10px"><div class="in" style="border:1.5px dashed rgba(255,255,255,.22);display:grid;place-items:center;background:rgba(255,255,255,.02)"><span style="font-family:Manrope;font-weight:800;font-size:30px;color:rgba(255,255,255,.35)">Работа 4</span></div></div>
+        <div class="base" style="height:14px"></div>
+      </div>
+      <div style="margin-top:34px;font-family:Manrope;font-weight:700;font-size:24px">Название бизнеса</div>
+      <div class="small" style="margin-top:6px">Ниша</div>
+    </div>
+  </div>
+  <div class="abs glass" style="left:96px;top:850px;border-radius:999px;padding:16px 28px;font-size:21px;font-weight:500;z-index:3;display:flex;gap:12px;align-items:center">Все работы — на сайте Leadex <span class="lime" style="font-family:Manrope;font-weight:800">→</span></div>
+</section>
+
+<!-- 06 Тарифы: обзор -->
+<section class="slide" data-tag="Тарифы 2027">
+  <div class="panel">
+    <div class="bgword stroke" style="right:-40px;bottom:-30px;font-size:300px">ТАРИФЫ</div>
+  </div>
+  <div class="abs" style="left:96px;top:150px;width:1728px;z-index:3">
+    <div class="kicker">Тарифы</div>
+    <h2 style="margin-top:26px;font-size:72px">Четыре тарифа — <span class="mute">выберите под свою задачу</span></h2>
+    <p class="small" style="margin-top:20px;font-size:20px">Цены зафиксированы на 2027 год · интеграции в тарифе идут в подарок — дешевле, чем собирать по отдельности.</p>
+  </div>
+  <div class="abs" style="left:96px;right:96px;top:410px;height:510px;display:grid;grid-template-columns:repeat(4,1fr);gap:26px;z-index:3">
+    <div class="card tar">
+      <div class="nm">SILVER</div>
+      <div class="ds">Сайт-визитка / лендинг</div>
+      <div class="who">Салон, мастер, кафе, сфера услуг</div>
+      <div class="price"><span class="now">399 $</span><span class="old">483 $</span></div>
+      <div class="chip" style="margin-top:14px">экономия 84 $</div>
+      <div class="meta">7 дней · 5 правок</div>
+    </div>
+    <div class="card tar" style="border:2px solid var(--lime);box-shadow:0 0 80px rgba(200,242,59,.12)">
+      <div class="badge">Оптимальный выбор</div>
+      <div class="nm">GOLD</div>
+      <div class="ds">Сайт компании с каталогом</div>
+      <div class="who">Клиника, стройка, автосервис, магазин</div>
+      <div class="price"><span class="now">749 $</span><span class="old">989 $</span></div>
+      <div class="chip" style="margin-top:14px">экономия 240 $</div>
+      <div class="meta">14 дней · 10 правок</div>
+    </div>
+    <div class="card tar">
+      <div class="nm">PLATINUM</div>
+      <div class="ds">Интернет-магазин / премиум</div>
+      <div class="who">Магазины, сети, бизнес с потоком заказов</div>
+      <div class="price"><span class="now">1299 $</span><span class="old">1795 $</span></div>
+      <div class="chip" style="margin-top:14px">экономия 496 $</div>
+      <div class="meta">30 дней · правки без ограничений месяц после сдачи</div>
+    </div>
+    <div class="card tar" style="background:linear-gradient(180deg,#0E0E0E,#060606);border:1.5px solid rgba(200,242,59,.7)">
+      <div class="nm">VIP</div>
+      <div class="ds">Всё, что нужно бизнесу</div>
+      <div class="who">Те, кто хочет максимум и под ключ</div>
+      <div class="price"><span class="now">3199 $</span></div>
+      <div class="chip" style="margin-top:14px">гарантия заявок</div>
+      <div class="meta">30 дней · правки без ограничений 3 месяца</div>
+    </div>
+  </div>
+  <div class="abs small" style="left:96px;top:948px;font-size:16px;z-index:3">Услуги сторонних сервисов (SMS, лицензии CRM, комиссии платёжных систем) оплачивает клиент.</div>
+</section>
+
+<!-- 07 Silver и Gold -->
+<section class="slide" data-tag="Тарифы · подробно">
+  <div class="panel glow-left"></div>
+  <div class="abs" style="left:96px;top:160px;z-index:3">
+    <div class="kicker">Silver и Gold</div>
+    <h2 style="margin-top:26px;font-size:66px">Чтобы бизнес нашли <span class="mute">и смогли сразу написать</span></h2>
+  </div>
+  <div class="abs" style="left:96px;right:96px;top:340px;display:grid;grid-template-columns:1fr 1fr;gap:30px;z-index:3">
+    <div class="card big" style="height:568px">
+      <div class="hdr">
+        <div><div class="nm">SILVER</div><div class="ds">Сайт-визитка / лендинг</div></div>
+        <div style="text-align:right"><div class="price"><span class="old">483 $</span><span class="now">399 $</span></div></div>
+      </div>
+      <div class="row2"><span class="chip">экономия 84 $</span><span class="mt">7 дней · 5 правок</span></div>
+      <div class="cols">
+        <div><h4>Состав</h4><ul class="plus">
+          <li>Одностраничный сайт, 5–7 блоков</li>
+          <li>Русский + узбекский, удобно с телефона</li>
+          <li>Заявки в Telegram, кнопки Telegram / WhatsApp, карта</li></ul></div>
+        <div><h4>В подарок</h4><ul class="plus">
+          <li>Карточка компании на Google, Яндекс и 2GIS</li>
+          <li>Отзывы с карт на сайте</li>
+          <li>Лента Instagram на сайте</li></ul></div>
+      </div>
+    </div>
+    <div class="card big" style="height:568px;border:2px solid var(--lime)">
+      <div class="badge">Оптимальный выбор</div>
+      <div class="hdr">
+        <div><div class="nm">GOLD</div><div class="ds">Сайт компании с каталогом</div></div>
+        <div style="text-align:right"><div class="price"><span class="old">989 $</span><span class="now">749 $</span></div></div>
+      </div>
+      <div class="row2"><span class="chip">экономия 240 $</span><span class="mt">14 дней · 10 правок</span></div>
+      <div class="cols">
+        <div><h4>Состав</h4><ul class="plus">
+          <li>Всё из Silver</li>
+          <li>До 10 страниц, каталог с фильтрами и кнопкой «Заказать»</li>
+          <li>Сайт в поиске Google и Яндекс</li></ul></div>
+        <div><h4>В подарок</h4><ul class="plus">
+          <li>Онлайн-оплата: Click, Payme или Uzum</li>
+          <li>CRM: amoCRM или Bitrix24</li>
+          <li>SMS-уведомления клиентам</li>
+          <li>Калькулятор стоимости</li>
+          <li>Карты, отзывы с карт, лента Instagram</li></ul></div>
+      </div>
+    </div>
+  </div>
+  <div class="abs" style="left:96px;right:96px;top:940px;font-size:19px;color:rgba(255,255,255,.8);z-index:3"><span class="lime" style="font-weight:600">Во всех тарифах бесплатно:</span> онлайн-чат на сайте, заявки в Google Таблицу, счётчик посещений, третий язык (английский)</div>
+</section>
+
+<!-- 08 Platinum и VIP -->
+<section class="slide" data-tag="Тарифы · подробно">
+  <div class="panel"></div>
+  <div class="abs" style="left:96px;top:160px;z-index:3">
+    <div class="kicker">Platinum и VIP</div>
+    <h2 style="margin-top:26px;font-size:66px">Для бизнеса с большим потоком: <span class="mute">магазины, сети и те, кто хочет максимум</span></h2>
+  </div>
+  <div class="abs" style="left:96px;right:96px;top:400px;display:grid;grid-template-columns:1fr 1fr;gap:30px;z-index:3">
+    <div class="card big" style="height:560px">
+      <div class="hdr">
+        <div><div class="nm">PLATINUM</div><div class="ds">Интернет-магазин / премиум</div></div>
+        <div class="price"><span class="old">1795 $</span><span class="now">1299 $</span></div>
+      </div>
+      <div class="row2"><span class="chip">экономия 496 $</span><span class="mt">30 дней · правки без ограничений месяц после сдачи</span></div>
+      <div class="cols">
+        <div><h4>Состав</h4><ul class="plus">
+          <li>Всё из Gold</li>
+          <li>Индивидуальный дизайн, до 15 страниц</li>
+          <li>Корзина и оформление заказа</li>
+          <li>Личный кабинет покупателя</li></ul></div>
+        <div><h4>В подарок</h4><ul class="plus">
+          <li>3 системы оплаты: Click, Payme, Uzum</li>
+          <li>Telegram-бот (мини-приложение): заявки 24/7, каталог, рассылки</li>
+          <li>CRM, SMS, карты, отзывы, Instagram</li></ul></div>
+      </div>
+    </div>
+    <div class="card big vip" style="height:560px;box-shadow:0 0 120px rgba(200,242,59,.25)">
+      <div class="hdr">
+        <div><div class="nm">VIP</div><div class="ds">Всё, что нужно бизнесу</div></div>
+        <div class="price"><span class="now">3199 $</span></div>
+      </div>
+      <div class="row2"><span class="chip">гарантия заявок</span><span class="mt">30 дней · правки без ограничений 3 месяца</span></div>
+      <div class="cols" style="grid-template-columns:1fr 1.15fr">
+        <div><h4>Состав</h4><ul class="plus">
+          <li>Всё из Platinum</li>
+          <li>Любые интеграции по максимуму: все CRM, оплаты, Telegram-бот, ИИ-консультант, 1С / МойСклад</li></ul></div>
+        <div><h4>В подарок</h4><ul class="plus">
+          <li>ИИ-агент для Instagram: сам делает ролики и посты, ведёт аккаунт, отвечает клиентам в директе и передаёт заявки в CRM — 3 месяца бесплатно</li>
+          <li><b>Гарантия:</b> нет заявок за первый месяц — бесплатно доработаем первый экран и тексты</li></ul></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 09 Бонусы и условия -->
+<section class="slide" data-tag="Бонусы и условия">
+  <div class="panel glow-left">
+    
+  </div>
+  <div class="abs" style="left:96px;top:160px;z-index:3">
+    <div class="kicker">Бонусы и условия</div>
+    <h2 style="margin-top:26px;font-size:66px">Что вы получаете бесплатно — <span class="mute">и на каких условиях</span></h2>
+  </div>
+  <div class="abs" style="left:96px;right:96px;top:380px;display:grid;grid-template-columns:1fr 1fr;gap:30px;z-index:3">
+    <div class="card brk" style="padding:44px 46px;height:540px">
+      <h3 style="font-family:Manrope;font-weight:800;font-size:30px;line-height:1.2">Бонусы от Leadex — <span class="lime">бесплатно в каждом тарифе</span></h3>
+      <ul class="plus" style="margin-top:28px">
+        <li>Онлайн-чат на сайте — отвечаете из Telegram</li>
+        <li>Заявки в Google Таблицу · счётчик посещений</li>
+        <li>Третий язык — английский</li>
+        <li>Помощь с выбором домена и его настройка</li>
+        <li>Видео-инструкция: как самому менять тексты, цены и фото</li>
+        <li>QR-код на сайт — для визиток, витрины, меню</li>
+        <li>Гарантия 30 дней: сломалось по нашей вине — исправим бесплатно</li>
+        <li>Первый месяц аналитики с презентацией — бесплатно</li>
+      </ul>
+    </div>
+    <div class="card glass" style="padding:44px 46px;height:540px;border-radius:28px">
+      <h3 style="font-family:Manrope;font-weight:800;font-size:30px">Условия</h3>
+      <div style="margin-top:22px;display:grid;gap:0">
+        <div class="cond"><b>Оплата</b><span>100% сразу со скидкой 5% или 50% до начала и 50% после сдачи.</span></div>
+        <div class="cond"><b>Валюта</b><span>Цены в долларах, оплата в сумах по курсу ЦБ на день оплаты.</span></div>
+        <div class="cond"><b>Апгрейд</b><span>Перейти на тариф выше в течение 3 месяцев — доплачиваете только разницу.</span></div>
+        <div class="cond"><b>Домен и хостинг</b><span>Оплачиваются отдельно, домен оформляется на вас. Мы поможем выбрать и бесплатно настроим.</span></div>
+        <div class="cond"><b>Гарантия 30 дней</b><span>Сломалось по нашей вине — исправим бесплатно.</span></div>
+      </div>
+    </div>
+  </div>
+  <style>
+    .cond{display:grid;grid-template-columns:190px 1fr;gap:20px;padding:15px 0;border-top:1px solid var(--line);font-size:20px;line-height:1.42}
+    .cond:first-child{border-top:0}
+    .cond b{font-family:Manrope;font-weight:700;color:var(--lime);font-size:19px}
+    .cond span{color:rgba(255,255,255,.85)}
+  </style>
+</section>
+
+<!-- 10 Как мы работаем -->
+<section class="slide" data-tag="Как мы работаем">
+  <div class="panel">
+    <div class="grain"></div>
+    <div class="bgword stroke" style="right:-40px;top:20px;font-size:330px">ЭТАПЫ</div>
+  </div>
+  <div class="abs" style="left:96px;top:160px;z-index:3">
+    <div class="kicker">Как мы работаем</div>
+    <h2 style="margin-top:26px">От заявки до запуска — <span class="mute">шесть шагов</span></h2>
+  </div>
+  <div class="abs" style="left:96px;right:96px;top:400px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:auto auto;gap:28px;z-index:3">
+    <div class="card step"><div class="n">01</div><h3>Заявка</h3><p>Коротко рассказываете о бизнесе.</p></div>
+    <div class="card step"><div class="n">02</div><h3>ТЗ</h3><p>Вместе заполняем анкету: что нужно на сайте.</p></div>
+    <div class="card step"><div class="n">03</div><h3>Оплата</h3><p>100% или 50 / 50.</p></div>
+    <div class="card step"><div class="n">04</div><h3>Сайт</h3><p>Делаем в срок тарифа и показываем.</p></div>
+    <div class="card step"><div class="n">05</div><h3>Правки</h3><p>Дорабатываем по вашим замечаниям.</p></div>
+    <div class="card step" style="border-color:rgba(200,242,59,.5)"><div class="n">06</div><h3>Запуск</h3><p>Сайт работает, заявки идут в Telegram.</p></div>
+  </div>
+  <div class="abs small" style="left:96px;top:940px;font-size:18px;z-index:3">Срок считается со дня оплаты, заполненного ТЗ и получения всех материалов (тексты, фото, логотип).</div>
+</section>
+
+<!-- 11 CTA -->
+<section class="slide" data-tag="Следующий шаг">
+  <div class="panel glow-strong">
+    <div class="bgword" style="left:-30px;top:40px;font-size:360px;color:rgba(255,255,255,.04)">СТАРТ</div>
+    <div class="bgword stroke" style="left:640px;top:350px;font-size:360px">СТАРТ</div>
+    <div class="bgword" style="left:-30px;top:660px;font-size:360px;color:rgba(255,255,255,.04)">СТАРТ</div>
+  </div>
+  <div class="abs" style="left:96px;top:180px;width:1080px;z-index:3">
+    <div class="kicker">Следующий шаг</div>
+    <h2 style="margin-top:30px;font-size:84px">Не знаете, какой тариф выбрать? <span class="lime">Подберём бесплатно</span></h2>
+    <p class="lead" style="margin-top:36px">Расскажите о своём бизнесе — подберём тариф и посчитаем сайт под вашу задачу.</p>
+    <p class="small" style="margin-top:20px;font-size:20px">Цены зафиксированы на 2027 год, в ближайшее время возможно повышение — фиксируйте условия сейчас.</p>
+  </div>
+  <div class="abs glass" style="right:96px;top:250px;width:560px;border-radius:36px;padding:44px;z-index:3">
+    <div style="background:#fff;border-radius:24px;padding:26px;width:250px;height:250px"><img src="qr.svg" style="width:100%;height:100%;display:block" alt="QR t.me/Gaynullin_Nail"></div>
+    <div class="small" style="margin-top:22px">Наведите камеру телефона</div>
+    <div style="margin-top:30px;font-family:Manrope;font-weight:800;font-size:44px;color:var(--lime);letter-spacing:-.01em">@Gaynullin_Nail</div>
+    <div style="margin-top:10px;font-size:22px">Наиль Гайнуллин · работа с клиентами</div>
+    <a href="https://t.me/Gaynullin_Nail" style="margin-top:28px;display:flex;justify-content:center;align-items:center;gap:12px;background:var(--lime);color:#0A0A0A;text-decoration:none;font-family:Manrope;font-weight:800;font-size:22px;padding:20px;border-radius:999px">Написать в Telegram →</a>
+  </div>
+</section>
+
+<script>
+const LOGO='<svg viewBox="0 0 64 48"><path d="M14 46 L28 2 H38 L24 46 Z" fill="#FFFFFF"/><path d="M33 46 L45 24 L57 46 Z" fill="#C8F23B"/></svg>';
+const slides=[...document.querySelectorAll('.slide')], N=slides.length, pad=n=>String(n).padStart(2,'0');
+slides.forEach((s,i)=>{
+  s.insertAdjacentHTML('beforeend',
+   `<div class="top"><div class="logo">${LOGO}<span>LEADEX</span></div><div class="tag">${s.dataset.tag||''}</div></div>
+    <div class="foot"><div>Leadex · сайты для малого бизнеса · Ташкент</div>
+    <div class="prog"><span>${pad(i+1)} <span class="tot">/ ${pad(N)}</span></span><span class="bar"><i style="width:${(i+1)/N*100}%"></i></span></div></div>`);
+});
+</script>
+</body>
+</html>
