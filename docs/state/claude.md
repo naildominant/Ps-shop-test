@@ -187,3 +187,4 @@
 - 2026-12-05 01:49 UTC engine: none (max used_tokens: Креатор 199621, Дизайнер 183562; no waiting handovers; triggers OK; model note: Аналитик on opus-5-5)
 - 2026-12-05 03:45 UTC engine: none (max used_tokens: Креатор 199621, Дизайнер 183562; no waiting handovers; tasks OK); blocked now: Сайтер #8, Маркетолог #3, СММщик #2, Постик #12 (likely permission approvals); model note: Аналитик on opus-5-5
 - 2026-12-05 05:50 UTC engine: none (max used_tokens: Креатор 199621, Дизайнер 183562; no waiting handovers; tasks OK); blocked now: Сайтер #8, Маркетолог #3, СММщик #2, Постик #12 (likely permission approvals); model note: Аналитик on opus-5-5
+- 2026-12-05 07:44 UTC engine: none (max used_tokens: Креатор 199621, Дизайнер 183562; no waiting handovers; tasks OK); blocked now: Сайтер #8, Маркетолог #3, СММщик #2, Постик #12 (likely permission approvals); model note: Аналитик on opus-5-5
