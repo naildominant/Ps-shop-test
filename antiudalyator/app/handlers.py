@@ -12,8 +12,8 @@ from aiogram.types import (BusinessConnection, BusinessMessagesDeleted, Keyboard
 from .config import settings
 from .db import db
 from .emoji import e
-from .media import (body, chat_title, download, extract, fmt_time, send_text,
-                    send_with_media, who)
+from .media import (body, chat_title, download, extract, fmt_time, quote, send_text,
+                    send_with_media, times)
 
 log = logging.getLogger(__name__)
 business = Router(name="business")
@@ -26,7 +26,17 @@ MENU = ReplyKeyboardMarkup(
               [KeyboardButton(text=B_PAUSE), KeyboardButton(text=B_RESUME)]],
     resize_keyboard=True, is_persistent=True)
 
-NO_COPY = "Удалено сообщение, но копии нет (старше 48ч или пришло до подключения бота)"
+NO_COPY = "Копии нет: сообщение старше 48 ч или пришло до подключения бота"
+
+
+def partner(title: str | None) -> str:
+    """👥 <b>Имя</b> @username — с кем переписка."""
+    name, _, user = (title or "").partition(" @")
+    return f"{e('👥')} <b>{_esc(name or 'Без имени')}</b>" + (f" @{user}" if user else "")
+
+
+def is_mine(rec: dict | None) -> bool:
+    return bool(rec) and rec.get("sender_id") == settings.owner_id
 
 
 async def is_paused() -> bool:
@@ -88,11 +98,13 @@ async def on_edit(m: Message, bot: Bot) -> None:
     if not await is_paused():
         ed = m.edit_date
         ts = ed.timestamp() if hasattr(ed, "timestamp") else (ed or time.time())
+        head = "Вы изменили сообщение" if is_mine(new) else "Собеседник изменил сообщение"
         text = (
-            f"{e('✏️')} {who(new['sender_name'], new['sender_username'])} изменил сообщение ({fmt_time(ts)})\n"
-            f"Чат: {_esc(new['chat_title'])}\n"
-            f"Было: {body(old)}\n"
-            f"Стало: {body(new)}"
+            f"{e('✏️')} <b>{head}</b>\n"
+            f"{partner(new['chat_title'])}\n"
+            f"{times(new['date'], ts, 'изменено')}\n\n"
+            f"<b>Было:</b>\n{quote(body(old))}\n"
+            f"<b>Стало:</b>\n{quote(body(new))}"
         )
         await send_text(bot, text)
         if media_changed and old["media_type"]:
@@ -114,13 +126,15 @@ async def on_delete(ev: BusinessMessagesDeleted, bot: Bot) -> None:
             continue
         rec = await db.get_message(ev.chat.id, mid)
         if not rec:
-            await send_text(bot, f"{e('🗑')} {NO_COPY}\nЧат: {_esc(chat_title(ev.chat))}")
+            await send_text(bot, f"{e('🗑')} <b>Удалено сообщение</b>\n{partner(chat_title(ev.chat))}\n\n"
+                                 f"{e('⚠️')} {NO_COPY}")
             continue
+        head = "Удалено ваше сообщение" if is_mine(rec) else "Собеседник удалил сообщение"
         caption = (
-            f"{e('🗑')} {who(rec['sender_name'], rec['sender_username'])} удалил сообщение ({fmt_time(time.time())})\n"
-            f"Чат: {_esc(rec['chat_title'])}\n"
-            f"Отправлено: {fmt_time(rec['date'])}\n"
-            f"{body(rec, limit=3000 if not rec['media_type'] else 800)}"
+            f"{e('🗑')} <b>{head}</b>\n"
+            f"{partner(rec['chat_title'])}\n"
+            f"{times(rec['date'], time.time(), 'удалено')}\n\n"
+            f"{quote(body(rec, limit=3000 if not rec['media_type'] else 800))}"
         )
         if rec["media_type"]:
             await send_with_media(bot, rec, caption)

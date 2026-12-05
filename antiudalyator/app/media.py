@@ -133,6 +133,21 @@ def media_label(media_type: str | None) -> str:
     return f"{e(ch)} [{title}]"
 
 
+def quote(html: str) -> str:
+    """Текст сообщения в цитате; длинный — сворачиваемой."""
+    tag = "blockquote expandable" if len(html) > 300 else "blockquote"
+    return f"<{tag}>{html}</blockquote>"
+
+
+def times(written_ts: int | float, action_ts: int | float, verb: str) -> str:
+    """🕔 06.12 · написано 01:19 · удалено 01:24 (дата одна, если день тот же)."""
+    w = datetime.fromtimestamp(written_ts, TZ)
+    a = datetime.fromtimestamp(action_ts, TZ)
+    if w.date() == a.date():
+        return f"{e('🕔')} {a:%d.%m} · написано {w:%H:%M} · {verb} {a:%H:%M}"
+    return f"{e('🕔')} написано {w:%d.%m %H:%M} · {verb} {a:%d.%m %H:%M}"
+
+
 def body(rec: dict | None, limit: int = 1500) -> str:
     """Текст сообщения для уведомления: [медиа] + текст, экранировано, обрезано."""
     if not rec:
