@@ -196,3 +196,4 @@
 - 2026-12-05 19:49 UTC engine: none (max tokens: Креатор #5 199.6k, just under 200k; no waiting handovers; triggers/team.md consistent; models ok)
 - 2026-12-05 20:51 UTC engine: archived Креатор #5, Дизайнер #7, Мастер #12 (roles removed from team.md); disabled Креатор weekly task trig_01UqFmocoiFJZUqzh8gHGsyj; no evolutions (all <200k; max Постик #13 158k); model check ok (Маркетолог #3 configured «sonnet» alias, served sonnet-5-5; Аналитик #1 on opus-5-5, idle since 25.11)
 - 2026-12-05 21:44 UTC engine: none (max used_tokens: Постик #13 158k; no waiting handovers; Мастер/Дизайнер/Креатор/СММщик already archived; Постик #12 archived; models ok except Аналитик #1 opus-5-5, idle; triggers not re-listed this run)
+- 2026-12-05 23:44 UTC engine: none (max used_tokens Постик #13 158k; no waiting handovers; tasks bound to current chats; models ok except Аналитик #1 opus-5-5, idle)
