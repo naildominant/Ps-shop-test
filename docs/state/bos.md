@@ -117,3 +117,4 @@
 - Done 29.11–04.12: relayed Креатор digest (owner pick 1/2/3 pending), Маркетолог OLX stats 30.11 (views +999), Сайтер weekly CRM (3 orders Javlon/Abdulla/Alisher unanswered, test row #1121 to delete), Дизайнер post templates (designer/brand-kit/templates, 0861576) → Постик #12 wired.
 - Open owner Qs: post 1319 approved?; delivery offered?; GTA6 ru price 50 000?; uz ads posted?; owner "good example images" 5–10 for Дизайнер via Постик; old queue (see 29.11 block).
 - Near ceiling: Креатор 193k, Сайтер 190k, Дизайнер 184k (engine handles).
+- 06.12 Менеджер #10: Маркетолог weekly: no call data; OLX snapshot Mon 07.12; СММщик GTA6 campaign waits owner OK (text+laptop); open Qs: delivery?, GTA6 ru 50 000?, uz ads posted?. Сайтер #8 deploy «Только в историю» waits owner yes (asked 05.12, no answer).
