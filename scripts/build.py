@@ -504,7 +504,7 @@ def page_home(games):
 </section>'''
     promo = f'''<section class="sec wrap promo">
   <a class="promo-card glass" href="/subscriptions/">
-    <h3 class="with-plus">PS Plus{PLUS_ICON}</h3>
+    <h3 class="with-plus">PS Plus Essential{PLUS_ICON}</h3>
     <p>Сотни игр по подписке, онлайн с друзьями и облачные сохранения. Есть EA Play.</p>
     <div class="big-num grad-text">269&nbsp;000<small>uzs / месяц</small></div>
     <span class="btn btn-sm">Выбрать подписку</span>
