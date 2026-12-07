@@ -277,6 +277,12 @@
   "score": 1.0,
   "source": "steam"
  },
+ "call-of-duty-ghosts": {
+  "appid": 209160,
+  "match": "Call of Duty®: Ghosts",
+  "score": 1.0,
+  "source": "steam"
+ },
  "call-of-duty-infinite-warfare": {
   "appid": 292730,
   "match": "Call of Duty®: Infinite Warfare",
