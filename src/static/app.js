@@ -109,7 +109,7 @@
     b.classList.toggle('is-in', on);
     if (b.classList.contains('card-add')) {
       b.innerHTML = on ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
-    } else if (b.dataset.label) b.textContent = on ? T('В корзине', 'Savatda') : b.dataset.label;
+    } else if (b.dataset.label) b.textContent = on ? T('В корзине', 'Savatda') : (b.dataset.label === 'В корзину' ? T('В корзину', 'Savatga') : b.dataset.label);
   }
   function add(id, opt, quiet) {
     if (has(id, opt)) return false;

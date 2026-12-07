@@ -1,0 +1,66 @@
+# Ежедневная проверка сайта. Без Claude, бесплатно, без новых секретов.
+# 09:13 Ташкент = 04:13 UTC. Пишет владельцу в Telegram ОДНО сообщение, только если что-то сломалось:
+#   - страницы сайта не открываются;
+#   - каталог не обновлялся больше суток (нет успешного запуска update-catalog по расписанию или от сервера).
+# Используются секреты, которые уже есть в репозитории (TELEGRAM_BOT_TOKEN, TELEGRAM_OWNER_CHAT_ID, как в publish-post).
+name: site-health
+
+on:
+  schedule:
+    - cron: '13 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_OWNER_CHAT_ID: ${{ secrets.TELEGRAM_OWNER_CHAT_ID }}
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+    steps:
+      - name: Check site and catalog
+        run: |
+          python3 - <<'PYEOF'
+          import json, os, time, datetime, urllib.request
+          bad = []
+          def get(url, headers=None):
+              h = {'User-Agent': 'psshop-health'}
+              h.update(headers or {})
+              return urllib.request.urlopen(urllib.request.Request(url, headers=h), timeout=30)
+          for path in ['/', '/ru/', '/catalog/', '/ru/game/grand-theft-auto-vi/']:
+              try:
+                  if get('https://psshop.uz' + path).status != 200: bad.append(f'страница {path} не открывается')
+              except Exception as e:
+                  bad.append(f'страница {path} не открывается ({e})')
+          try:
+              data = json.loads(get(f'https://psshop.uz/static/catalog.json?t={int(time.time())}').read())
+              if len(data) < 50: bad.append('в каталоге слишком мало игр')
+          except Exception as e:
+              bad.append(f'каталог не читается ({e})')
+          # Свежесть каталога: последний успешный запуск update-catalog не от пуша (расписание GitHub или сервер Cloudflare).
+          try:
+              url = f"https://api.github.com/repos/{os.environ['REPO']}/actions/workflows/update-catalog.yml/runs?status=success&per_page=100"
+              runs = json.loads(get(url, {'Authorization': 'Bearer ' + os.environ['GH_TOKEN'], 'Accept': 'application/vnd.github+json'}).read())['workflow_runs']
+              last = [r for r in runs if r['event'] in ('schedule', 'workflow_dispatch')]
+              if not last:
+                  bad.append('каталог: нет ни одного успешного автообновления')
+              else:
+                  t = datetime.datetime.fromisoformat(last[0]['created_at'].replace('Z', '+00:00')).timestamp()
+                  hours = int((time.time() - t) / 3600)
+                  if hours > 24: bad.append(f'каталог не обновлялся из канала {hours} ч (новые игры на сайт не попадают)')
+          except Exception as e:
+              bad.append(f'не смог проверить обновление каталога ({e})')
+          print('\n'.join(bad) or 'OK')
+          if bad:
+              tok, chat = os.environ.get('TELEGRAM_BOT_TOKEN'), os.environ.get('TELEGRAM_OWNER_CHAT_ID')
+              if tok and chat:
+                  body = json.dumps({'chat_id': chat, 'text': 'Проверка сайта psshop.uz: ' + '; '.join(bad)}).encode()
+                  urllib.request.urlopen(urllib.request.Request(f'https://api.telegram.org/bot{tok}/sendMessage', data=body, headers={'Content-Type': 'application/json'}), timeout=30)
+              raise SystemExit(1)
+          PYEOF

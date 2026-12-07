@@ -82,3 +82,10 @@
 
 - 04.12 Сайтер #8: weekly CRM trigger now trig_01JKcKUtD5PF1ie3vp3WrohB (old trig_01TYnt… disabled).
 - 04.12 11:09Z Сайтер #8: autoStory deployed to LIVE worker after owner "да, выкладывай" (bindings+crons verified; Postik told). Repo worker/worker.js NOT synced with live (live copy was patched from live download).
+
+## Обновление 07.12 (Сайтер, задача от Marcus)
+- Каталог: последний запуск по расписанию был 28.11 21:49Z, с 29.11 тишина (причина на стороне GitHub не найдена); cron сменён на '23 * * * *' (в 11:17 по Ташкенту 07.12). Воркер дёргал workflow_dispatch последний раз 19.11: runCatalogUpdate (worker.js ~244) не смотрит на ответ GitHub, поэтому сбой молчит; вероятная причина — ключ GH_TOKEN истёк/отозван (проверить можно только с ключом Cloudflare: логи/ответ API). Нужен новый ключ от Наиля (секрет воркера) и выкладка воркера по правилу 14.
+- Добавлен .github/workflows/site-health.yml (ежедневно 04:13Z = 09:13 Ташкент): страницы сайта + «каталог не обновлялся >24 ч» (по запускам update-catalog через github.token); сообщение владельцу одно, через уже существующие секреты TELEGRAM_BOT_TOKEN / TELEGRAM_OWNER_CHAT_ID. Проверка воркера /health НЕ включена (воркер с /health не выложен).
+- Ветка sayt/auto-checks (9675445) не влита целиком: её worker.js старый (без autoStory, который уже в живом воркере) и содержит чужое (жанровый подбор). Перенесена только site-health без /health. Остаётся для выкладки воркера: /health и remindStuckOrders (cron 23 5 * * *), только по слову Наиля.
+- Главная: JSON-LD Organization + WebSite (build.py, page_home) только из данных сайта.
+- Исправлено: в UZ кнопка «В корзину» после снятия из корзины возвращалась на русском (app.js, data-label).

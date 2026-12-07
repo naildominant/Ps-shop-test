@@ -521,9 +521,15 @@ def page_home(games):
     body = hero + perks + shelf('Акции', sale, '/promos/', eager=3) + shelf('Предзаказы', pre, '/catalog/?f=pre', eager=3) + shelf('Хиты', hits, '/catalog/?f=hit') \
         + shelf('Новинки', new, '/catalog/?f=new') + promo + shelf('Играть вместе', coop, '/catalog/?f=coop') \
         + shelf('До 200 000 uzs', cheap, '/catalog/?sort=price') + reviews_block(load_reviews()) + shelf('Для VR', vr, '/catalog/?f=vr') + extra_services_block() + guarantees_block()
+    # JSON-LD главной: только то, что уже есть на сайте (название, адрес, логотип, ссылки на Telegram, город Ташкент)
+    ld = [{'@context': 'https://schema.org', '@type': 'Organization', 'name': 'PS SHOP', 'url': f'{SITE_URL}/', 'logo': f'{SITE_URL}/static/img/icon-512.png',
+           'description': 'Цифровые игры и подписки для PS4 и PS5, аренда PS5 в Ташкенте',
+           'areaServed': {'@type': 'City', 'name': 'Ташкент'}, 'sameAs': [CONTACTS['channel'], CONTACTS['community'], CONTACTS['instagram']]},
+          {'@context': 'https://schema.org', '@type': 'WebSite', 'name': 'PS SHOP', 'url': f'{SITE_URL}/', 'inLanguage': ['uz', 'ru']}]
+    head = ''.join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>\n' for x in ld)
     return layout(title='PS SHOP — игры для PS4 и PS5 в Ташкенте', path='/', page='home', lcp='/static/covers/grand-theft-auto-vi.webp' if gta else None,
                   desc=f'{len(games)} цифровых игр для PlayStation 4 и 5, подписки PS Plus и аренда PS5. Подключим дистанционно, гарантия, на связи 24/7.',
-                  body=body)
+                  body=body, extra_head=head)
 
 
 def page_catalog(games):
