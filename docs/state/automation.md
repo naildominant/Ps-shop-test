@@ -5,7 +5,7 @@ Type: **task** = Claude scheduled task (shows in app «Запланирован�
 
 | Role | What | When (Tashkent) | Type | id / file |
 |---|---|---|---|---|
-| Менеджер | Daily report to owner (owner 06.12: turn OFF — report only on request; pending setup) | daily 18:37 | task | trig_01R7EjjNBtYnTRh6vMgEb3Er |
+| Менеджер | Daily report to owner (owner 06.12: OFF — report only on request; disabled 06.12) | daily 18:37 | task | trig_01R7EjjNBtYnTRh6vMgEb3Er |
 | (engine, no chat) | Evolution engine: creates new chats itself (>200k / handover / lineage ≥7), team.md, tasks audit, archive (rule 29) | every 2h at :43 (06:43, 08:43 … Tashkent) | task (fresh run, not bound to a chat) | trig_01VqDZWa6XkWa4w41E3T9NRC |
 | Постик | Supplier prices, auto-raise | daily 05:30 | action | autopost morning.yml |
 | Постик | Price report to owner | daily 07:00 | action | worker cron 0 2 * * * |
