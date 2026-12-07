@@ -24,3 +24,4 @@
 - Актуальный отчёт: docs/analytics/2026-12-07-otchet-konkurenty.md (старый docs/analytics/2026-12-07-konkurenty-i-ceny.md заменён). Список: docs/analytics/competitors.md.
 - Точки отсчёта 07.12: Ecozone 525; TurkStore 2 726 (Instagram 4 356); PS PLUS UZB Telegram 1 609, Instagram 6 022; PLAYSTATION UZ 3 185; наш канал 602 (06.12). Рост считать по ним в следующий раз.
 - Прокат PS5 вне OLX/BirBir не найден; Google/2ГИС отзывов этих магазинов не нашёл.
+- 08.12.2026: задача №13 (рост @psshopgo +500/мес). План: ~/Work/PS-Shop/Рост канала — план.md. Замеры: 602 подписчика 07.12 (591 на 23.11, +11 за 14 дн); среднее просмотров на пост: окт 399, ноя 327, 1–5 дек 205. Метод: t.me/s/psshopgo с ?before=ID, парсинг views. Спутник PsShopConsolesDualsense 65 подписчиков. Свои источники (24 заказа, 358 визитов за 30 дн) дают потолок десятки, не 500.
