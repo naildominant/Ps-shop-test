@@ -52,7 +52,7 @@ def load() -> Settings:
         data_dir=data_dir,
         db_path=_path(os.getenv("DB_PATH", str(data_dir / "messages.db"))),
         media_dir=_path(os.getenv("MEDIA_DIR", str(data_dir / "media"))),
-        retention_hours=int(os.getenv("RETENTION_HOURS", "48")),
+        retention_hours=int(os.getenv("RETENTION_HOURS", "168")),
         cleanup_interval_min=int(os.getenv("CLEANUP_INTERVAL_MIN", "60")),
         max_download_bytes=int(os.getenv("MAX_DOWNLOAD_MB", "20")) * 1024 * 1024,
         tz=os.getenv("TZ", "Asia/Tashkent"),

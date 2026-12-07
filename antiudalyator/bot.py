@@ -11,7 +11,7 @@ from aiogram.types import BotCommand, BotCommandScopeChat
 
 from app.config import settings
 from app.db import db
-from app.handlers import business, owner
+from app.handlers import PERIOD, business, owner
 
 log = logging.getLogger("antiudalyator")
 
@@ -52,7 +52,7 @@ async def main() -> None:
     await bot.set_my_commands(
         [
             BotCommand(command="start", description="Статус подключения"),
-            BotCommand(command="stats", description="Статистика за 48 ч"),
+            BotCommand(command="stats", description=f"Статистика за {PERIOD}"),
             BotCommand(command="pause", description="Выключить уведомления"),
             BotCommand(command="resume", description="Включить уведомления"),
         ],

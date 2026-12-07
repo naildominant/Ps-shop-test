@@ -29,7 +29,6 @@ MEDIA_LABELS = {
 }
 NO_CAPTION = {"video_note", "sticker"}  # Telegram не даёт подпись этим типам
 CAPTION_LIMIT = 1024
-TEXT_LIMIT = 4096
 
 
 # ---------- разбор ----------
@@ -177,8 +176,6 @@ async def _call(fn, **kw):
 
 
 async def send_text(bot: Bot, html: str, reply_to: int | None = None, reply_markup=None) -> Message | None:
-    if len(html) > TEXT_LIMIT:
-        html = html[: TEXT_LIMIT - 1] + "…"
     try:
         return await _call(
             bot.send_message,

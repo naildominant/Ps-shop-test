@@ -26,7 +26,9 @@ MENU = ReplyKeyboardMarkup(
               [KeyboardButton(text=B_PAUSE), KeyboardButton(text=B_RESUME)]],
     resize_keyboard=True, is_persistent=True)
 
-NO_COPY = "Копии нет: сообщение старше 48 ч или пришло до подключения бота"
+_h = settings.retention_hours
+PERIOD = f"{_h // 24} дн." if _h % 24 == 0 else f"{_h} ч"
+NO_COPY = f"Копии нет: старше {PERIOD} или пришло до подключения бота"
 
 
 def partner(title: str | None) -> str:
@@ -36,6 +38,7 @@ def partner(title: str | None) -> str:
 
 
 def is_mine(rec: dict | None) -> bool:
+    """Написал сам владелец: о таких удалениях и правках не уведомляем."""
     return bool(rec) and rec.get("sender_id") == settings.owner_id
 
 
@@ -94,13 +97,14 @@ async def on_edit(m: Message, bot: Bot) -> None:
     else:
         new["file_path"] = await download(bot, new, size, ext)
 
-    await db.add_event("edit")
-    if not await is_paused():
+    mine = is_mine(new)
+    if not mine:
+        await db.add_event("edit")
+    if not mine and not await is_paused():
         ed = m.edit_date
         ts = ed.timestamp() if hasattr(ed, "timestamp") else (ed or time.time())
-        head = "Вы изменили сообщение" if is_mine(new) else "Собеседник изменил сообщение"
         text = (
-            f"{e('✏️')} <b>{head}</b>\n"
+            f"{e('✏️')} <b>Собеседник изменил сообщение</b>\n"
             f"{partner(new['chat_title'])}\n"
             f"{times(new['date'], ts, 'изменено')}\n\n"
             f"<b>Было:</b>\n{quote(body(old))}\n"
@@ -120,18 +124,19 @@ async def on_delete(ev: BusinessMessagesDeleted, bot: Bot) -> None:
     if not await owner_connection(bot, ev.business_connection_id):
         return
     paused = await is_paused()
+    no_copy = 0
     for mid in ev.message_ids:
+        rec = await db.get_message(ev.chat.id, mid)
+        if is_mine(rec):
+            continue
         await db.add_event("delete")
         if paused:
             continue
-        rec = await db.get_message(ev.chat.id, mid)
         if not rec:
-            await send_text(bot, f"{e('🗑')} <b>Удалено сообщение</b>\n{partner(chat_title(ev.chat))}\n\n"
-                                 f"{e('⚠️')} {NO_COPY}")
+            no_copy += 1  # одно общее уведомление после цикла, чтобы не засыпать владельца
             continue
-        head = "Удалено ваше сообщение" if is_mine(rec) else "Собеседник удалил сообщение"
         caption = (
-            f"{e('🗑')} <b>{head}</b>\n"
+            f"{e('🗑')} <b>Собеседник удалил сообщение</b>\n"
             f"{partner(rec['chat_title'])}\n"
             f"{times(rec['date'], time.time(), 'удалено')}\n\n"
             f"{quote(body(rec, limit=3000 if not rec['media_type'] else 800))}"
@@ -140,6 +145,9 @@ async def on_delete(ev: BusinessMessagesDeleted, bot: Bot) -> None:
             await send_with_media(bot, rec, caption)
         else:
             await send_text(bot, caption)
+    if no_copy:
+        await send_text(bot, f"{e('🗑')} <b>Удалено сообщений: {no_copy}</b>\n{partner(chat_title(ev.chat))}\n\n"
+                             f"{e('⚠️')} {NO_COPY}")
 
 
 def _esc(s: str | None) -> str:
@@ -172,7 +180,7 @@ async def cmd_stats(m: Message) -> None:
     since = int(time.time()) - settings.retention_hours * 3600
     size = sum(p.stat().st_size for p in settings.media_dir.glob("*") if p.is_file()) if settings.media_dir.exists() else 0
     await send_text(m.bot, 
-        f"{e('📊')} <b>Статистика за {settings.retention_hours} ч</b>\n"
+        f"{e('📊')} <b>Статистика за {PERIOD}</b>\n"
         f"Сообщений в базе: {await db.count_messages()}\n"
         f"Поймано удалений: {await db.count_events('delete', since)}\n"
         f"Поймано изменений: {await db.count_events('edit', since)}\n"
