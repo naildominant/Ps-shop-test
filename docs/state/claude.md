@@ -205,3 +205,4 @@
 - 2026-12-06 11:44 UTC engine: none (all chats <200k tokens, no waiting handovers, no stale team chats/tasks)
 - 2026-12-06 13:50 UTC engine: none (all chats <160k tokens, no waiting handovers, no stale team chats/tasks, models OK)
 - 2026-12-06 15:44 UTC engine: none (all chats <200k tokens, no waiting handover, triggers OK)
+- 2026-12-07 23:44 UTC engine: no evolution (max used 198.8k Менеджер #10, no waiting handovers, triggers OK). Model mismatch noted, left as is (user_switched_model): Менеджер #10, Сайтер #8, Аналитик #1 run opus-5-5 (expected sonnet-5-5)
