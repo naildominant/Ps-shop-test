@@ -89,3 +89,4 @@
 - Ветка sayt/auto-checks (9675445) не влита целиком: её worker.js старый (без autoStory, который уже в живом воркере) и содержит чужое (жанровый подбор). Перенесена только site-health без /health. Остаётся для выкладки воркера: /health и remindStuckOrders (cron 23 5 * * *), только по слову Наиля.
 - Главная: JSON-LD Organization + WebSite (build.py, page_home) только из данных сайта.
 - Исправлено: в UZ кнопка «В корзину» после снятия из корзины возвращалась на русском (app.js, data-label).
+- 07.12 owner (direct): pay attention to weekly top games; audit site → ideas file docs/ideas/sayt-2026-12-07.md for Marcus review. Owner: ignore unconfirmed orders for now. Manager role removed 07.12 → report lines go to docs/state/team-reports.md. Pending: Postik «Только в историю» button needs owner OK (asked Менеджер #10 05.12 — no answer).
