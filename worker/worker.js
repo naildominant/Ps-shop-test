@@ -591,19 +591,9 @@ async function handleTgPost(req, env, ctx) {
     await tg(env, 'editMessageText', { chat_id: chat, message_id: mid, text: '✅ Пост вышел в канале. ⏳ Выкладываю в историю…', reply_markup: kb([[{ text: 'Открыть пост', url: link }]]) });
     return json({ method: 'answerCallbackQuery', callback_query_id: q.id, text: 'Выкладываю в историю' }, 200);
   }
-  if (action === 'rm') { // кнопки «🔔 Напоминалка»: now | on | off
+  if (action === 'rm') { // «🔔 Напоминалка» передана Максу (08.12): старые кнопки только подсказывают
     const ans = (text, alert) => json({ method: 'answerCallbackQuery', callback_query_id: q.id, text, show_alert: !!alert }, 200);
-    if (idsPart === 'now') {
-      const h = new Date(Date.now() + 5 * 3600e3).getUTCHours();
-      if (h < 11 || h >= 20) return ans('Людям пишу только с 11:00 до 20:00', true);
-      const err = await dispatchWorkflow(env, 'remind.yml', { mode: 'now' });
-      return err ? ans(`Не получилось (${err})`, true) : ans('Смотрю переписки. Через несколько минут пришлю отчёт', true);
-    }
-    if (idsPart !== 'on' && idsPart !== 'off') return ans('');
-    const r = await fetch(`https://api.github.com/repos/${AUTOPOST_REPO}/actions/workflows/remind.yml/${idsPart === 'on' ? 'enable' : 'disable'}`, { method: 'PUT', headers: ghHeaders(await env.STORE.get('tgpost:gh')) });
-    if (r.status !== 204) return ans(`Не получилось (GitHub ${r.status})`, true);
-    await tg(env, 'editMessageText', { chat_id: chat, message_id: mid, ...(await remindView(env, idsPart === 'on')) });
-    return ans(idsPart === 'on' ? 'Включил' : 'Выключил');
+    return ans('Напоминалка теперь у Макса: Маркус-бот, кнопка «🎧 Макс»', true);
   }
   if (action === 'sonly') {
     const gh = await env.STORE.get('tgpost:gh');
@@ -773,7 +763,7 @@ async function publishAsOwner(env, q, chat, mid, post) {
 const BTN_NEW_GAME = '🆕', BTN_NEW_POST = '✍️ Новый пост', BTN_PRICES = '💰 Цены', BTN_CANCEL = '⛔️', BTN_CANCEL_OLD = '🛑 Отменить всё', BTN_CANCEL_OLD2 = '🛑 Отмена', BTN_FIND = '🔎', BTN_NEWS = '📰', BTN_GENRE = '🎯', BTN_REMIND = '🔔';
 // Кнопки — одни эмодзи в один ряд (владелец 24.11); старые длинные надписи (у кого осталась старая клавиатура) понимаем так же.
 const BTN_ALIAS = { '🆕 Игра от поставщика': BTN_NEW_GAME, '⛔️ Отмена': BTN_CANCEL, '⛔ Отмена': BTN_CANCEL, '⛔': BTN_CANCEL, '🔎 Найти игру': BTN_FIND, '📰 Новость': BTN_NEWS, '🎯 Подбор по жанру': BTN_GENRE, '🔔 Напоминалка': BTN_REMIND, 'напоминалка': BTN_REMIND, 'Напоминалка': BTN_REMIND };
-const MENU = { keyboard: [[{ text: BTN_FIND }, { text: BTN_GENRE }, { text: BTN_NEW_GAME }, { text: BTN_NEWS }, { text: BTN_REMIND }, { text: BTN_CANCEL }]], resize_keyboard: true, is_persistent: true }; // «Новый пост» и «Цены» убраны (владелец 22.11)
+const MENU = { keyboard: [[{ text: BTN_FIND }, { text: BTN_GENRE }, { text: BTN_NEW_GAME }, { text: BTN_NEWS }, { text: BTN_CANCEL }]], resize_keyboard: true, is_persistent: true }; // «Новый пост» и «Цены» убраны (владелец 22.11)
 
 // ── «🔎 Найти игру»: владелец пишет названия → бот пересылает посты из канала (для клиента).
 // Нет в канале → проверка у поставщика: нет → «нет в наличии»; есть → агент готовит объявление (обычное превью).
@@ -1174,19 +1164,6 @@ async function dispatchWorkflow(env, wf, inputs) {
   return r.status === 204 ? '' : `GitHub ${r.status}`;
 }
 
-// «🔔 Напоминалка»: состояние и кнопки (сама работа — remind.yml в ps-shop-autopost)
-async function remindView(env, known) {
-  let on = known;
-  if (on === undefined) {
-    const r = await fetch(`https://api.github.com/repos/${AUTOPOST_REPO}/actions/workflows/remind.yml`, { headers: ghHeaders(await env.STORE.get('tgpost:gh')) });
-    if (!r.ok) return { text: `⚠️ Не получилось узнать про напоминалку (GitHub ${r.status})` };
-    on = (await r.json()).state === 'active';
-  }
-  return on
-    ? { text: '🔔 Напоминалка включена.\n\nПишу тем, кто долго молчит, около 12:17 и 17:17. Не больше 10 человек в день.', reply_markup: kb([[{ text: '▶️ Напомнить сейчас', callback_data: 'rm:now' }], [{ text: '⏸ Выключить', callback_data: 'rm:off' }]]) }
-    : { text: '🔔 Напоминалка выключена. Никому не пишу.', reply_markup: kb([[{ text: '✅ Включить', callback_data: 'rm:on' }]]) };
-}
-
 async function dispatchAgent(env, inputs) {
   const gh = env.STORE ? await env.STORE.get('tgpost:gh') : '';
   if (!gh) return 'нет доступа к GitHub';
@@ -1245,10 +1222,9 @@ async function ownerMessage(env, m) {
     const err = await dispatchAgent(env, { mode: 'news', task: 'Кнопка «📰 Новость»: найди одну свежую интересную новость PlayStation и сделай пост с картинкой (AGENT.md, режим news).' });
     return err ? say(env, chat, `⚠️ Не получилось запустить: ${err}`) : waitMark(env, chat);
   }
-  if (t === BTN_REMIND) { // «🔔 Напоминалка» (владелец 08.12): включена ли, напомнить сейчас, выключить
+  if (t === BTN_REMIND) { // «🔔 Напоминалка» (владелец 08.12): передана Максу, пульт в Маркус-боте
     await env.STORE.delete('tgpost:find'); await env.STORE.delete('tgpost:genre');
-    const v = await remindView(env);
-    return tg(env, 'sendMessage', { chat_id: chat, ...v });
+    return tg(env, 'sendMessage', { chat_id: chat, text: '🔔 Напоминалка теперь у Макса: Маркус-бот, кнопка «🎧 Макс».', reply_markup: MENU });
   }
   if (t === BTN_GENRE) {
     await env.STORE.delete('tgpost:find');
@@ -1370,7 +1346,7 @@ async function ownerMessage(env, m) {
 async function cancelAll(env, chat) {
   const gh = await env.STORE.get('tgpost:gh');
   let stopped = 0;
-  for (const wf of ['agent.yml', 'post.yml', 'story.yml', 'channel.yml', 'dm.yml', 'remind.yml']) {
+  for (const wf of ['agent.yml', 'post.yml', 'story.yml', 'channel.yml', 'dm.yml']) {
     for (const st of ['in_progress', 'queued', 'waiting', 'pending']) {
       const r = await fetch(`https://api.github.com/repos/${AUTOPOST_REPO}/actions/workflows/${wf}/runs?status=${st}&per_page=20`, { headers: ghHeaders(gh) });
       const runs = r.ok ? (await r.json()).workflow_runs || [] : [];
