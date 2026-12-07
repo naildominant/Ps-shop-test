@@ -11,4 +11,7 @@
 Список конкурентов собирает сам; владелец дополняет или убирает. Результаты — `docs/analytics/`.
 
 ## Список конкурентов
-(пока пусто)
+Полный список с ссылками и проверкой: docs/analytics/competitors.md (первый список 07.12.2026). Главные: Ecozone (ecozone.uz, @ecozone_uzb), PS Plus UZB (psplusuzb.uz), СУНДУК (OLX, игры П2/П3), Texnikach (OLX).
+
+## Журнал
+- 07.12.2026: первый отчёт docs/analytics/2026-12-07-konkurenty-i-ceny.md. Замеры-точки отсчёта: наш канал 602 подписчика (~150 просмотров на пост); @ecozone_uzb 525 (~1230); @Playstation4uz 3185 (222–693). Наш PS Plus Essential 1 мес 269 000 против Ecozone 120 000 (Украина). Метод: t.me/s/<канал> даёт подписчиков, даты и просмотры без входа; OLX-страницы читаются через WebFetch; psplusuzb.uz и ecozone.uz — обычный HTTP.
