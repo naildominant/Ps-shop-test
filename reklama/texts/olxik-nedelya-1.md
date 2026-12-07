@@ -170,7 +170,7 @@ Qo‘ng‘iroq qiling — e’londagi «Qo‘ng‘iroq qilish» tugmasi. Mavjudl
 Проверка: MW4 (только PS5), Black Ops 7 (PS4 и PS5), Black Ops 6, Vanguard, Cold War, старые MW есть в `data/games.json`. Старое «Call of Duty Modern Warfare 4» (ID4wIrD) снято, текст другой. Узбекский текст составлен мной по образцу одобренных, носителю языка стоит быстро глянуть.
 
 ## День 7 — PS Plus Deluxe, русский
-**Заголовок:** PS Plus Deluxe на 12 месяцев | PS4 PS5 Ташкент | каталог игр
+**Заголовок:** PS Plus Deluxe от 1 месяца | PS4 PS5 Ташкент | каталог игр
 **Категория:** Игры для приставок (как у живого PS Plus)
 **Цена в поле:** 389 000 сум (Deluxe, 1 месяц — самая низкая цена тарифа)
 **Картинки по порядку (4, все есть):**
