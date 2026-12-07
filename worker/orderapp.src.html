@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="robots" content="noindex">
+<title>PS SHOP: заявки</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root { --bg:#0b0a18; --card:#16152b; --card2:#1d1c38; --line:#2b2a4d; --text:#f2f1ff; --mute:#9d9bc4; --acc:#8b7bff; --ok:#3ddc97; --warn:#ffb84d; --bad:#ff6b7a; --top:var(--tg-content-safe-area-inset-top,0px); }
+* { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html, body { margin:0; background:var(--bg); color:var(--text); font:17px/1.4 -apple-system, "SF Pro Text", system-ui, sans-serif; }
+body { padding:calc(12px + var(--top)) 14px calc(96px + env(safe-area-inset-bottom,0px)); max-width:640px; margin:0 auto; }
+h1 { font-size:24px; margin:4px 0 12px; }
+.tabs { position:fixed; left:0; right:0; bottom:0; z-index:20; display:flex; gap:8px; padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px)); background:rgba(11,10,24,.96); border-top:1px solid var(--line); max-width:640px; margin:0 auto; }
+.tabs button { flex:1; min-height:56px; border:0; border-radius:16px; background:var(--card); color:var(--mute); font-weight:600; font-size:16px; line-height:1.1; font-family:inherit; }
+.tabs button b { display:block; font-size:22px; margin-bottom:2px; }
+.tabs button.on { background:var(--acc); color:#fff; }
+.chips { display:flex; gap:8px; overflow-x:auto; padding:2px 0 12px; margin:0 -14px; padding-left:14px; padding-right:14px; scrollbar-width:none; }
+.chips::-webkit-scrollbar { display:none; }
+.chip { flex:none; min-height:44px; padding:0 16px; border-radius:22px; border:1px solid var(--line); background:var(--card); color:var(--text); font-weight:600; font-size:16px; font-family:inherit; }
+.chip.on { background:var(--acc); border-color:var(--acc); }
+.chip i { font-style:normal; color:var(--mute); margin-left:6px; }
+.chip.on i { color:#e4e0ff; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:20px; padding:16px; margin-bottom:12px; }
+.row { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+.no { font-size:22px; font-weight:700; }
+.date { color:var(--mute); font-size:15px; }
+.badge { display:inline-block; padding:5px 12px; border-radius:14px; font-size:15px; font-weight:600; background:var(--card2); }
+.b-buy, .b-disc { color:var(--ok); } .b-wait { color:var(--warn); } .b-no { color:var(--bad); } .b-new { color:var(--acc); }
+.games { margin:10px 0; padding:0; list-style:none; }
+.games li { padding:3px 0; font-size:17px; }
+.games small { color:var(--mute); }
+.sum { font-size:22px; font-weight:700; margin:6px 0 4px; }
+.who { color:var(--mute); font-size:16px; margin-bottom:10px; word-break:break-word; }
+.btn { display:flex; align-items:center; justify-content:center; gap:6px; min-height:52px; width:100%; border:0; border-radius:16px; background:var(--acc); color:#fff; font-weight:700; font-size:17px; font-family:inherit; text-decoration:none; }
+.btn.ghost { background:var(--card2); }
+.btn[disabled] { opacity:.5; }
+.grid2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; }
+.st { min-height:52px; border:1px solid var(--line); border-radius:16px; background:var(--card2); color:var(--text); font-weight:600; font-size:16px; font-family:inherit; }
+.st.cur { border-color:var(--acc); box-shadow:inset 0 0 0 2px var(--acc); }
+.st[disabled] { opacity:.5; }
+.empty, .hint { color:var(--mute); text-align:center; padding:28px 8px; }
+.hint { padding:10px 4px; font-size:15px; text-align:left; }
+.stat3 { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:12px; }
+.stat3 .card { margin:0; padding:12px 10px; text-align:center; }
+.stat3 small { color:var(--mute); display:block; font-size:14px; }
+.stat3 b { font-size:26px; display:block; margin:4px 0; }
+.stat3 span { font-size:14px; color:var(--mute); }
+.big { font-size:20px; font-weight:700; }
+.top-row { display:flex; justify-content:space-between; gap:10px; padding:8px 0; border-bottom:1px solid var(--line); }
+.top-row:last-child { border:0; }
+textarea { width:100%; min-height:120px; padding:14px; border-radius:16px; border:1px solid var(--line); background:var(--card2); color:var(--text); font-size:17px; line-height:1.4; font-family:inherit; resize:vertical; }
+input.sumin { width:100%; min-height:54px; padding:0 14px; border-radius:16px; border:1px solid var(--line); background:var(--card2); color:var(--text); font-size:20px; font-family:inherit; margin:10px 0; }
+.sheet-bg { position:fixed; inset:0; z-index:50; background:rgba(0,0,0,.6); display:flex; align-items:flex-end; justify-content:center; }
+.sheet { width:100%; max-width:640px; background:var(--card); border-radius:24px 24px 0 0; padding:20px 16px calc(20px + env(safe-area-inset-bottom,0px)); }
+.sheet h3 { margin:0 0 8px; font-size:21px; }
+.sheet p { margin:0 0 12px; color:var(--mute); }
+.sheet .grid2 { margin-top:6px; }
+.toast { position:fixed; left:50%; bottom:calc(92px + env(safe-area-inset-bottom,0px)); transform:translateX(-50%); z-index:60; background:#fff; color:#111; padding:12px 18px; border-radius:16px; font-weight:600; max-width:90%; text-align:center; }
+.toast.err { background:var(--bad); color:#fff; }
+.upd { color:var(--mute); font-size:14px; text-align:center; margin:4px 0 10px; }
+.link { background:none; border:0; color:var(--acc); font-weight:600; font-size:16px; font-family:inherit; padding:8px; }
+</style>
+</head>
+<body>
+<h1 id="ttl">Заявки</h1>
+<div id="view"><div class="empty">Загружаю…</div></div>
+<nav class="tabs" id="tabs">
+  <button data-t="orders" class="on"><b>📋</b>Заявки</button>
+  <button data-t="stats"><b>📊</b>Цифры</button>
+  <button data-t="sayter"><b>🛠</b>Сайтеру</button>
+</nav>
+<script>
+(function () {
+  'use strict';
+  var tg = window.Telegram && window.Telegram.WebApp;
+  var ID = (tg && tg.initData) || '';
+  try { if (tg) { tg.ready(); tg.expand(); tg.setHeaderColor('#0b0a18'); tg.setBackgroundColor('#0b0a18'); } } catch (e) {}
+  var view = document.getElementById('view'), ttl = document.getElementById('ttl');
+  var S = { tab: 'orders', orders: null, stats: null, filter: 'all', top: '30', tasks: null, over: {}, upd: 0, busy: {}, sending: false };
+  var ST = { buy: ['✅', 'Купил'], disc: ['💸', 'Купил со скидкой'], wait: ['⏳', 'В обработке'], no: ['❌', 'Отказался'] };
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function money(n) { return Number(n || 0).toLocaleString('ru-RU').replace(/\s/g, ' '); }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function when(ms) { var d = new Date(Number(ms) + 5 * 3600000); return pad(d.getUTCDate()) + '.' + pad(d.getUTCMonth() + 1) + ', ' + pad(d.getUTCHours()) + ':' + pad(d.getUTCMinutes()); }
+  function toast(t, err) { var e = document.createElement('div'); e.className = 'toast' + (err ? ' err' : ''); e.textContent = t; document.body.appendChild(e); setTimeout(function () { e.remove(); }, 2600); }
+
+  function api(op, extra) {
+    return fetch('/orderapp/api', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ initData: ID, op: op }, extra || {})) })
+      .then(function (r) { if (r.status === 403) throw new Error('403'); return r.json(); });
+  }
+  function fail(e) {
+    if (e && e.message === '403') view.innerHTML = '<div class="empty">Нет доступа.<br>Откройте это приложение из бота PS SHOP на своём телефоне. Если уже так открыли и видите это, закройте и откройте заново.</div>';
+    else toast('Нет связи. Попробуйте ещё раз', true);
+  }
+
+  // что видно сейчас: данные сервера + свежие ваши изменения (KV сервера обновляется не мгновенно)
+  function merged() {
+    return (S.orders || []).map(function (o) { var v = S.over[o.n]; return v && v.u >= o.u ? v : o; });
+  }
+  function link(o) {
+    var c = String(o.contact || '').trim(), m = c.match(/^@?([a-zA-Z][a-zA-Z0-9_]{4,31})$/), ph = c.replace(/[^\d+]/g, '');
+    if (m) return { href: 'https://t.me/' + m[1], text: '✍️ Написать в Telegram', tg: true };
+    if (ph.length >= 9) return { href: 'https://t.me/' + (ph[0] === '+' ? ph : '+' + ph), text: '✍️ Написать', tg: true, tel: 'tel:' + ph };
+    return null;
+  }
+  function badge(o) { var k = o.st; return k && ST[k] ? '<span class="badge b-' + k + '">' + ST[k][0] + ' ' + ST[k][1] + (k === 'disc' && o.paid ? ' · ' + money(o.paid) : '') + '</span>' : '<span class="badge b-new">🆕 Новая</span>'; }
+
+  function renderOrders() {
+    ttl.textContent = 'Заявки';
+    if (!S.orders) { view.innerHTML = '<div class="empty">Загружаю…</div>'; return; }
+    var all = merged().slice().sort(function (a, b) { return b.n - a.n; });
+    var F = [['all', 'Все', function () { return true; }], ['new', 'Новые', function (o) { return !o.st; }], ['wait', 'В обработке', function (o) { return o.st === 'wait'; }], ['buy', 'Купил', function (o) { return o.st === 'buy'; }], ['disc', 'Со скидкой', function (o) { return o.st === 'disc'; }], ['no', 'Отказ', function (o) { return o.st === 'no'; }]];
+    var cur = F.filter(function (f) { return f[0] === S.filter; })[0] || F[0];
+    var html = '<div class="chips">' + F.map(function (f) { return '<button class="chip' + (f[0] === S.filter ? ' on' : '') + '" data-f="' + f[0] + '">' + f[1] + '<i>' + all.filter(f[2]).length + '</i></button>'; }).join('') + '</div>';
+    var list = all.filter(cur[2]);
+    html += '<div class="upd">Обновлено ' + (S.upd ? when(S.upd) : '') + ' · <button class="link" data-act="reload">Обновить</button></div>';
+    if (!list.length) html += '<div class="empty">Тут пока пусто</div>';
+    html += list.map(function (o) {
+      var l = link(o), b = S.busy[o.n];
+      return '<div class="card" data-n="' + o.n + '"><div class="row"><span class="no">№' + o.no + '</span><span class="date">' + when(o.t) + '</span></div>'
+        + '<div style="margin-top:8px">' + badge(o) + (o.cl ? ' <span class="date">· клиент в боте</span>' : '') + '</div>'
+        + '<ul class="games">' + (o.items || []).map(function (i) { return '<li>🎮 ' + esc(i[0]) + ' <small>' + esc(i[1]) + '</small></li>'; }).join('') + '</ul>'
+        + '<div class="sum">' + money(o.total) + ' сум</div>'
+        + '<div class="who">' + esc(o.name) + ' · ' + esc(o.contact) + ' · ' + esc(o.console) + '</div>'
+        + (l ? '<div class="grid2" style="margin:0 0 4px;grid-template-columns:' + (l.tel ? '1fr 1fr' : '1fr') + '"><a class="btn ghost" href="' + esc(l.href) + '" data-tg="1">' + l.text + '</a>' + (l.tel ? '<a class="btn ghost" href="' + esc(l.tel) + '">📞 Позвонить</a>' : '') + '</div>' : '')
+        + '<div class="grid2">' + ['buy', 'disc', 'wait', 'no'].map(function (k) { return '<button class="st' + (o.st === k ? ' cur' : '') + '" data-n="' + o.n + '" data-k="' + k + '"' + (b ? ' disabled' : '') + '>' + ST[k][0] + ' ' + ST[k][1] + '</button>'; }).join('') + '</div></div>';
+    }).join('');
+    view.innerHTML = html;
+  }
+
+  function renderStats() {
+    ttl.textContent = 'Цифры';
+    var s = S.stats; if (!s) { view.innerHTML = '<div class="empty">Загружаю…</div>'; return; }
+    var names = { today: 'Сегодня', d7: '7 дней', d30: '30 дней' };
+    var html = '<div class="stat3">' + ['today', 'd7', 'd30'].map(function (k) { var p = s[k]; return '<div class="card"><small>' + names[k] + '</small><b>' + p.orders + '</b><span>заявок</span><div class="big" style="margin-top:8px">' + p.bought + '</div><span>купили</span></div>'; }).join('') + '</div>';
+    html += '<div class="card"><div class="row"><span>Продажи сегодня</span><span class="big">' + money(s.today.sum) + '</span></div><div class="row" style="margin-top:8px"><span>За 7 дней</span><span class="big">' + money(s.d7.sum) + '</span></div><div class="row" style="margin-top:8px"><span>За 30 дней</span><span class="big">' + money(s.d30.sum) + '</span></div><div class="hint" style="padding:8px 0 0">В сумах. Считаю заявки со статусом «Купил» и «Купил со скидкой», по дате заявки.</div></div>';
+    html += '<div class="chips" style="padding-top:6px">' + [['7', '7 дней'], ['30', '30 дней'], ['all', 'Всё время']].map(function (x) { return '<button class="chip' + (S.top === x[0] ? ' on' : '') + '" data-top="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>';
+    var top = (s.top && s.top[S.top]) || [];
+    html += '<div class="card"><div class="big" style="margin-bottom:6px">Что чаще заказывают</div>' + (top.length ? top.map(function (t, i) { return '<div class="top-row"><span>' + (i + 1) + '. ' + esc(t[0]) + '</span><b>' + t[1] + '</b></div>'; }).join('') : '<div class="empty" style="padding:12px">Пока нет заявок</div>') + '</div>';
+    html += '<div class="hint">Посетители сайта здесь не показаны: они пишутся в таблицу CRM, лист «Посетители».</div>';
+    view.innerHTML = html;
+  }
+
+  var TN = { new: ['🕒', 'В очереди', 'b-wait'], taken: ['🛠', 'Сайтер взял', 'b-new'], done: ['✅', 'Сделано', 'b-buy'] };
+  function renderSayter() {
+    ttl.textContent = 'Задача Сайтеру';
+    var html = '<div class="card"><textarea id="tt" maxlength="2000" placeholder="Что сделать на сайте? Пишите как есть, своими словами."></textarea><button class="btn" id="tsend" style="margin-top:10px"' + (S.sending ? ' disabled' : '') + '>Отправить задачу</button></div>';
+    if (!S.tasks) html += '<div class="empty">Загружаю…</div>';
+    else if (!S.tasks.length) html += '<div class="empty">Задач пока нет</div>';
+    else html += S.tasks.map(function (t) { var x = TN[t.st] || TN.new; return '<div class="card"><div class="row"><span class="no">С' + t.id + '</span><span class="badge ' + x[2] + '">' + x[0] + ' ' + x[1] + '</span></div><div style="margin:8px 0 4px;white-space:pre-wrap;word-break:break-word">' + esc(t.text) + '</div><div class="date">Отправлено ' + when(t.ts) + (t.dn ? ' · сделано ' + when(t.dn) : t.tk ? ' · взято ' + when(t.tk) : '') + '</div></div>'; }).join('');
+    var keep = document.getElementById('tt'); var val = keep ? keep.value : '';
+    view.innerHTML = html; var n = document.getElementById('tt'); if (n) n.value = val;
+  }
+
+  function render() { ({ orders: renderOrders, stats: renderStats, sayter: renderSayter })[S.tab](); }
+
+  function loadOrders(force) {
+    return api('list', { force: force ? 1 : 0 }).then(function (r) {
+      if (!r.ok) throw new Error('bad');
+      S.orders = r.orders; S.stats = r.stats; S.upd = r.now;
+      Object.keys(S.over).forEach(function (n) { var s = r.orders.filter(function (o) { return o.n == n; })[0]; if (s && s.u >= S.over[n].u) delete S.over[n]; });
+      if (S.tab !== 'sayter') render();
+    }).catch(fail);
+  }
+  function loadTasks() { return api('tasks').then(function (r) { if (r.ok) { S.tasks = r.tasks; if (S.tab === 'sayter') render(); } }).catch(fail); }
+
+  function sheet(title, text, extra, okText, onOk) {
+    var bg = document.createElement('div'); bg.className = 'sheet-bg';
+    bg.innerHTML = '<div class="sheet"><h3>' + esc(title) + '</h3><p>' + esc(text) + '</p>' + (extra || '') + '<div class="grid2"><button class="btn ghost" data-x="no">Отмена</button><button class="btn" data-x="ok">' + esc(okText) + '</button></div></div>';
+    document.body.appendChild(bg);
+    var inp = bg.querySelector('input'); if (inp) setTimeout(function () { inp.focus(); }, 80);
+    bg.addEventListener('click', function (e) {
+      var x = e.target.closest('[data-x]');
+      if (e.target === bg || (x && x.dataset.x === 'no')) { bg.remove(); return; }
+      if (x && x.dataset.x === 'ok') { var v = inp ? inp.value : ''; if (onOk(v, bg) !== false) bg.remove(); }
+    });
+  }
+  function setStatus(n, k, sumText) {
+    if (S.busy[n]) return; S.busy[n] = 1; render();
+    api('status', { n: n, key: k, sum: sumText || '' }).then(function (r) {
+      delete S.busy[n];
+      if (r.ok && r.order) { S.over[n] = r.order; var i = S.orders.map(function (o) { return o.n; }).indexOf(n); if (i >= 0 && S.orders[i].u <= r.order.u) S.orders[i] = r.order; toast(r.text || 'Готово'); }
+      else toast(r.text || 'Не получилось', true);
+      render();
+    }).catch(function (e) { delete S.busy[n]; render(); fail(e); });
+  }
+  function askStatus(n, k) {
+    var o = merged().filter(function (x) { return x.n === n; })[0]; if (!o) return;
+    var what = ST[k][0] + ' «' + ST[k][1] + '»';
+    var note = (k === 'buy' || k === 'disc') ? (o.cl ? 'Клиенту в боте придёт «Спасибо за покупку».' : 'Клиент не в боте, ему ничего не придёт.')
+      : k === 'wait' ? (o.cl ? 'Клиенту в боте придёт «Заявка в работе».' : 'Клиент не в боте, ему ничего не придёт.') : 'Клиенту ничего не отправляется.';
+    if (o.st === k && k !== 'disc') { toast('Уже стоит этот статус'); return; }
+    if (k === 'disc') {
+      sheet('Заявка №' + o.no, 'За сколько купили со скидкой? ' + note, '<input class="sumin" inputmode="numeric" placeholder="Например 950000 или 950к" value="' + (o.paid || '') + '">', 'Записать', function (v, bg) {
+        if (!/\d/.test(v)) { toast('Напишите сумму цифрами', true); return false; }
+        setStatus(n, k, v);
+      });
+    } else sheet('Заявка №' + o.no, 'Поставить ' + what + '? ' + note, '', 'Да, поставить', function () { setStatus(n, k); });
+  }
+
+  function open(tab) {
+    S.tab = tab;
+    [].forEach.call(document.querySelectorAll('#tabs button'), function (b) { b.classList.toggle('on', b.dataset.t === tab); });
+    render();
+    if (tab === 'sayter') loadTasks(); else if (!S.orders) loadOrders();
+  }
+
+  document.addEventListener('click', function (e) {
+    var t;
+    if ((t = e.target.closest('#tabs button'))) return open(t.dataset.t);
+    if ((t = e.target.closest('[data-f]'))) { S.filter = t.dataset.f; return render(); }
+    if ((t = e.target.closest('[data-top]'))) { S.top = t.dataset.top; return render(); }
+    if ((t = e.target.closest('[data-act="reload"]'))) { toast('Обновляю…'); return loadOrders(true); }
+    if ((t = e.target.closest('.st'))) return askStatus(Number(t.dataset.n), t.dataset.k);
+    if ((t = e.target.closest('a[data-tg]'))) { if (tg && tg.openTelegramLink) { e.preventDefault(); tg.openTelegramLink(t.getAttribute('href')); } return; }
+    if (e.target.closest('#tsend')) {
+      if (S.sending) return; var v = document.getElementById('tt').value.trim(); if (!v) return toast('Напишите, что сделать', true);
+      S.sending = true; render();
+      api('taskAdd', { text: v }).then(function (r) { S.sending = false; if (r.ok) { S.tasks = r.tasks; toast('Задача отправлена'); document.getElementById('tt') && (document.getElementById('tt').value = ''); } else toast(r.text || 'Не отправилось', true); render(); var n = document.getElementById('tt'); if (n && !r.ok) n.value = v; })
+        .catch(function (er) { S.sending = false; render(); fail(er); });
+    }
+  });
+
+  if (!ID) { view.innerHTML = '<div class="empty">Это приложение открывается из бота PS SHOP в Telegram.</div>'; return; }
+  loadOrders();
+  setInterval(function () { if (!document.hidden && S.tab === 'orders' && !Object.keys(S.busy).length && !document.querySelector('.sheet-bg')) loadOrders(); }, 60000);
+})();
+</script>
+</body>
+</html>

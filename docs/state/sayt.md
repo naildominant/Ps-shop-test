@@ -90,3 +90,8 @@
 - Главная: JSON-LD Organization + WebSite (build.py, page_home) только из данных сайта.
 - Исправлено: в UZ кнопка «В корзину» после снятия из корзины возвращалась на русском (app.js, data-label).
 - 07.12 owner (direct): pay attention to weekly top games; audit site → ideas file docs/ideas/sayt-2026-12-07.md for Marcus review. Owner: ignore unconfirmed orders for now. Manager role removed 07.12 → report lines go to docs/state/team-reports.md. Pending: Postik «Только в историю» button needs owner OK (asked Менеджер #10 05.12 — no answer).
+
+## Мини-приложение Telegram (08.12, ветка sayt/miniapp, НЕ выложено)
+- Покупатель: сайт открыт из Telegram (initData в адресе, дальше sessionStorage `ps.tg`) → app.js: ready/expand, «Назад», имя/@username в форму, язык по language_code; заказ шлёт initData, воркер проверяет подпись (tgVerify, BOT_TOKEN, не старше суток) и сам связывает заявку с покупателем (`linked:true`). Плохая подпись/ошибка → старый путь по ссылке с кодом. Обычным посетителям telegram-web-app.js не грузится (build.py: TG_BOOT).
+- Наиль: GET /orderapp (HTML внутри воркера, исходник worker/orderapp.src.html, вставка `node worker/build-orderapp.mjs`), POST /orderapp/api (только подпись + user.id == CHAT_ID, иначе 403). Список заявок — сводный KV `oa:idx`; очередь Сайтеру — KV `sq:q`, Мак забирает POST /sayterq (секрет SAYTER_KEY, заголовок x-sayter-key), скрипт tools/sayter_queue.py.
+- Тесты: `node --test worker/test/`. Выкладку делает Marcus после слова Наиля (правило 14).

@@ -6,6 +6,7 @@
   const UZ = document.documentElement.lang === 'uz'; // узбекская версия сайта
   const P = B + (UZ ? '' : '/ru'); // узбекский — в корне сайта, русский — в /ru/
   const T = (ru, uz) => (UZ ? uz : ru);
+  const TGD = typeof window.PS_TG === 'string' ? window.PS_TG : ''; // initData, только если сайт открыт внутри Telegram (см. TG_BOOT в build.py)
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -127,12 +128,14 @@
     loadCatalog().then(() => { save(); renderCart(); });
     drawer.classList.add('is-open', 'opening'); setTimeout(() => drawer.classList.remove('opening'), 1200); drawer.setAttribute('aria-hidden', 'false'); drawer.removeAttribute('inert');
     scrim.hidden = false; document.body.style.overflow = 'hidden';
+    tgNav();
     track('cart_open');
     setTimeout(() => drawer.querySelector('[data-close-cart]').focus(), 50);
   }
   function closeCart() {
     drawer.classList.remove('is-open'); drawer.setAttribute('aria-hidden', 'true'); drawer.setAttribute('inert', '');
     scrim.hidden = true; document.body.style.overflow = '';
+    tgNav();
   }
   const total = () => cart.reduce((s, i) => s + (info(i)?.price || 0), 0);
 
@@ -142,7 +145,8 @@
       body.innerHTML = `<div class="cart-empty"><p>${T('В корзине пока пусто', 'Savat hozircha bo‘sh')}</p><a class="btn btn-main" href="${P}/catalog/">${T('Открыть каталог', 'Katalogni ochish')}</a></div>`;
       return;
     }
-    const me = store.get('ps.me', {});
+    const me0 = store.get('ps.me', {}); const tgu = tgUser();
+    const me = { ...me0, name: me0.name || tgu.name || '', contact: me0.contact || tgu.contact || '' }; // из Telegram — только если своё ещё не вводили; человек может поправить
     const lines = cart.map((i) => {
       const x = info(i);
       return `<div class="line"><a href="${x.href}">${x.cover ? `<img src="${x.cover}" alt="" width="54" height="72" loading="lazy">` : '<span class="ph">PS+</span>'}</a>
@@ -193,6 +197,7 @@
     if (plus && d.length >= 10 && d.length <= 15) return { ok: true, value: `+${d}` }; // номер другой страны
     return { ok: false, why: d.length < 9 ? 'short' : 'contact' };
   }
+  let sending = false;
   async function submitOrder(f) {
     const d = Object.fromEntries(new FormData(f).entries());
     Object.keys(d).forEach((k) => { d[k] = String(d[k] || '').trim(); });
@@ -220,22 +225,43 @@
     visit.mark('order', total());
     const code = Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => 'abcdefghijklmnopqrstuvwxyz0123456789'[b % 36]).join('');
     let url = `${PS.manager}?text=${encodeURIComponent(text)}`;
+    let linked = false; // true: сервер проверил подпись Telegram и сам прислал подтверждение в бота
     if (PS.api) {
       url = `${PS.bot}?start=${code}`;
-      try {
-        fetch(`${PS.api}/order`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true,
-          body: JSON.stringify({ name: d.name, contact: d.contact, console: d.console, items, total: total(), page: location.pathname, lang: UZ ? 'uz' : 'ru', vid: store.get('ps.vid', ''), code, website: d.website }) })
-          .catch(() => {});
-      } catch { /* */ }
+      const payload = { name: d.name, contact: d.contact, console: d.console, items, total: total(), page: location.pathname, lang: UZ ? 'uz' : 'ru', vid: store.get('ps.vid', ''), code, website: d.website };
+      if (TGD) { // внутри Telegram: ждём ответ, чтобы знать, связала ли заявка с покупателем (двойное нажатие закрыто)
+        if (sending) return; sending = true;
+        const btn = $('button[type=submit]', f); if (btn) btn.disabled = true;
+        try {
+          const r = await fetch(`${PS.api}/order`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true, signal: AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined, body: JSON.stringify({ ...payload, initData: TGD }) });
+          const j = await r.json().catch(() => ({}));
+          linked = !!(j && j.ok && j.linked);
+        } catch { /* старый путь: бот по ссылке */ }
+        sending = false;
+      } else {
+        try {
+          fetch(`${PS.api}/order`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true, body: JSON.stringify(payload) })
+            .catch(() => {});
+        } catch { /* */ }
+      }
     }
     try { navigator.clipboard?.writeText(text).catch(() => {}); } catch { /* */ }
+    if (linked) {
+      $('#cart-body').innerHTML = `<div class="done"><h3>${T('Заявка принята', 'Ariza qabul qilindi')}</h3>
+        <p>${T('Подтверждение уже пришло вам в бота. Менеджер свяжется с вами.', 'Tasdiq botga yuborildi. Menejer siz bilan bog‘lanadi.')}</p>
+        <button class="btn btn-main btn-block" type="button" id="tg-close">${T('Вернуться в бот', 'Botga qaytish')}</button></div>`;
+      cart = []; save(); track('tg_linked');
+      const W = window.Telegram?.WebApp; const back = () => { try { W.close(); } catch { location.href = PS.bot; } };
+      $('#tg-close')?.addEventListener('click', back); setTimeout(back, 3500);
+      return;
+    }
     $('#cart-body').innerHTML = `<div class="done"><h3>${T('Заявка принята', 'Ariza qabul qilindi')}</h3>
       <p>${T('Сейчас откроется наш Telegram-бот. Нажмите в нём «Старт»: бот пришлёт подтверждение заказа, а потом сообщит, когда заказ выполнен.', 'Hozir Telegram-botimiz ochiladi. Unda «Start» tugmasini bosing: bot buyurtma tasdig‘ini yuboradi, keyin buyurtma bajarilganini xabar qiladi.')}</p>
       <a class="btn btn-main btn-block" href="${url}" target="_blank" rel="noopener" data-track="tg_after_order">${T('Получить подтверждение', 'Tasdiqni olish')}</a>
       <p class="hint">${T('Менеджер свяжется с вами. Написать ему можно прямо из бота.', 'Menejer siz bilan bog‘lanadi. Unga botdan ham yozishingiz mumkin.')}</p></div>`;
     cart = []; save();
     track('tg_redirect');
-    setTimeout(() => { location.href = url; }, 900);
+    setTimeout(() => { const W = window.Telegram?.WebApp; if (TGD && W?.openTelegramLink && url.startsWith('https://t.me/')) W.openTelegramLink(url); else location.href = url; }, 900);
   }
 
   /* ---------- события ---------- */
@@ -497,6 +523,32 @@
   /* ---------- язык ---------- */
   const langBtn = $('#lang-btn');
   langBtn?.addEventListener('click', () => { store.set('ps.lang2', UZ ? 'ru' : 'uz'); track('lang_switch', { to: UZ ? 'ru' : 'uz' }); });
+
+  /* ---------- Telegram: сайт как мини-приложение (только если открыт из Telegram) ---------- */
+  function tgUser() { // имя и @username из подписанных данных Telegram (для подстановки в форму; доверять им нельзя, проверяет воркер)
+    try {
+      const u = JSON.parse(new URLSearchParams(TGD).get('user') || '{}');
+      return { name: [u.first_name, u.last_name].filter(Boolean).join(' ').slice(0, 60), contact: u.username ? `@${u.username}` : '' };
+    } catch { return { name: '', contact: '' }; }
+  }
+  function tgNav() { // системная «Назад»: закрывает корзину, а на внутренних страницах ведёт назад
+    const BB = window.Telegram?.WebApp?.BackButton; if (!BB) return;
+    const home = location.pathname === `${P}/` || location.pathname === P || location.pathname === '/';
+    (drawer?.classList.contains('is-open') || !home) ? BB.show() : BB.hide();
+  }
+  function tgInit() {
+    const W = window.Telegram?.WebApp; if (!W || W.__ps) return; W.__ps = 1;
+    try { W.ready(); W.expand(); W.setHeaderColor?.('#07061a'); W.setBackgroundColor?.('#07061a'); W.disableVerticalSwipes?.(); } catch { /* старый Telegram */ }
+    try {
+      W.BackButton.onClick(() => {
+        if (drawer?.classList.contains('is-open')) closeCart();
+        else if (history.length > 1) history.back();
+        else location.href = `${P}/`;
+      });
+    } catch { /* */ }
+    tgNav(); addEventListener('pageshow', tgNav);
+  }
+  if (TGD) { if (window.Telegram?.WebApp) tgInit(); else document.addEventListener('ps-tg', tgInit, { once: true }); }
 
   /* ---------- посещения (анонимно) -> CRM-таблица ---------- */
   // Один визит = одна строка в таблице «Посетители». Без имён и телефонов: случайный номер посетителя,

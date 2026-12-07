@@ -671,3 +671,10 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }
+
+/* Telegram-мини-приложение: безопасные отступы (в полноэкранном режиме Telegram сам задаёт переменные, иначе они 0) */
+.in-tg { --tg-top: calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px)); --tg-bot: var(--tg-safe-area-inset-bottom, 0px); }
+.in-tg body::before { height: max(env(safe-area-inset-top, 0px), var(--tg-top)); }
+.in-tg .top { top: max(env(safe-area-inset-top, 0px), var(--tg-top)); }
+.in-tg .toast { bottom: calc(22px + max(env(safe-area-inset-bottom, 0px), var(--tg-bot))); }
+.in-tg .foot { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--tg-bot)); }

@@ -165,6 +165,18 @@ def icon(name, cls=''):
 NAV = [('catalog', '/catalog/', 'Каталог'), ('subs', '/subscriptions/', 'Подписки'), ('rent', '/rent/', 'Аренда PS5'), ('install', '/install/', 'Установка'), ('reviews', '/reviews/', 'Отзывы'), ('promos', '/promos/', 'Акции'), ('about', '/about/', 'О нас')]
 
 
+# Telegram-мини-приложение: признак «открыто из Telegram» (initData лежит только в адресе первой страницы, дальше берём из sessionStorage).
+# Обычным посетителям ничего не грузится: скрипт telegram-web-app.js подключается только если initData есть.
+TG_BOOT = ("<script>(function(){try{var h=location.hash,k='ps.tg',d=null,s=sessionStorage;"
+           "if(h.indexOf('tgWebAppData=')>-1){d=new URLSearchParams(h.slice(1)).get('tgWebAppData');"
+           "if(d&&/(^|&)hash=[0-9a-f]{64}(&|$)/.test(d)&&/(^|&)auth_date=\\d+/.test(d))s.setItem(k,d);else d=null}else d=s.getItem(k);"
+           "if(!d)return;window.PS_TG=d;document.documentElement.className+=' in-tg';"
+           "var u=JSON.parse(new URLSearchParams(d).get('user')||'{}'),c=String(u.language_code||'').slice(0,2);"
+           "if(!localStorage.getItem('ps.lang2')&&(c==='ru'||c==='uz'))localStorage.setItem('ps.lang2',JSON.stringify(c));"
+           "var e=document.createElement('script');e.src='https://telegram.org/js/telegram-web-app.js';"
+           "e.onload=function(){document.dispatchEvent(new Event('ps-tg'))};document.head.appendChild(e)}catch(x){}})()</script>")
+
+
 def layout(*, title, desc, body, path, page='', og_image=None, og_type='website', extra_head='', lcp=None):
     og = og_image or f'{SITE_URL}/static/img/og-default.jpg'
     nav = ''.join(f'<a href="{href}"{" aria-current=\"page\"" if key == page else ""}>{label}</a>' for key, href, label in NAV)
@@ -173,6 +185,7 @@ def layout(*, title, desc, body, path, page='', og_image=None, og_type='website'
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+{TG_BOOT}
 <title>{E(title)}</title>
 <meta name="description" content="{E(desc)}">
 <link rel="canonical" href="{SITE_URL}{path}">
