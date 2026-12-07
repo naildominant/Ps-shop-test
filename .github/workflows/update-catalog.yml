@@ -1,14 +1,11 @@
 # Обновляет каталог из Telegram-канала и публикует сайт.
 # Запускается:
-#   - каждые 10 минут сервером Cloudflare (worker/worker.js вызывает workflow_dispatch);
-#   - раз в час по расписанию GitHub (запасной вариант);
+#   - 1 раз в день, в 08:00 по Ташкенту, со СТАЦИОНАРНОГО Мака (tools/catalog_watch.py, workflow_dispatch);
 #   - при любом изменении кода в ветке main.
 name: update-catalog
 
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '23 * * * *'
   push:
     branches: [main]
 
