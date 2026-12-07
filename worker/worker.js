@@ -474,6 +474,9 @@ async function handleOrderBot(req, env, ctx) {
 // после смены статуса приложение показывает ответ сервера (overlay), а запись в списке сравнивается по времени u.
 const OA_IDX = 'oa:idx', OA_TTL = 6 * 3600 * 1000, OA_MAX = 300, DAY_MS = 86400000;
 async function ownerPanel(env, chat, origin) {
+  // кнопка слева от поля ввода: у покупателей «Магазин», у Наиля «Заявки» (ставится при каждом его /start, повтор безвреден)
+  await ordTg(env, 'setChatMenuButton', { menu_button: { type: 'web_app', text: '🎮 Магазин', web_app: { url: 'https://psshop.uz/' } } }).catch(() => {});
+  await ordTg(env, 'setChatMenuButton', { chat_id: chat, menu_button: { type: 'web_app', text: '📋 Заявки', web_app: { url: `${origin}/orderapp` } } }).catch(() => {});
   await ordTg(env, 'sendMessage', { chat_id: chat, text: '📋 Заявки, цифры и задачи Сайтеру — в приложении ниже.',
     reply_markup: { inline_keyboard: [[{ text: '📋 Заявки', web_app: { url: `${origin}/orderapp` } }], [{ text: '🎮 Магазин', web_app: { url: 'https://psshop.uz/ru/' } }]] } });
 }

@@ -43,9 +43,9 @@ def step():
     s = open(F, encoding="utf-8").read()
     n = put(s, d["tasks"])
     if n != s:
-        with open(F + ".tmp", "w", encoding="utf-8") as f:
+        with open(F + ".tmp-sayter", "w", encoding="utf-8") as f:
             f.write(n)
-        os.replace(F + ".tmp", F)
+        os.replace(F + ".tmp-sayter", F)
     call({"taken": [t["id"] for t in d["tasks"]]})  # «взято» — только после записи в файл
     print(time.strftime("%d.%m %H:%M"), "новых задач Сайтеру:", len(d["tasks"]), flush=True)
     return len(d["tasks"])
