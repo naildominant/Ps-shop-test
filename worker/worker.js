@@ -431,6 +431,7 @@ async function handleOrderBot(req, env, ctx) {
     const ck = /^chk:([a-z0-9]{8,32})$/.exec(q.data || '');
     if (ck && q.message?.chat) { await clientStart(env, { chat: q.message.chat, from: q.from }, ck[1]); return ans(''); }
     if (String(q.from?.id) !== owner) return ans('Нет доступа');
+    if (/^mx:/.test(q.data || '')) return maxBtn(env, q, ans);
     const m = /^ord:(\d+):(buy|disc|wait|no)$/.exec(q.data || '');
     if (!m) return ans('');
     const [, n, key] = m;
@@ -450,6 +451,8 @@ async function handleOrderBot(req, env, ctx) {
     if (String(msg.chat.id) !== owner) { await clientHelp(env, msg.chat.id, { lang: /^uz/.test(msg.from?.language_code || '') ? 'uz' : 'ru' }); return new Response('ok'); }
   }
   if (msg && String(msg.chat?.id) === owner && msg.text) {
+    if (/^(\/max(@\w+)?|(🎧\s*)?макс)$/i.test(msg.text.trim())) { await maxPanel(env); return new Response('ok'); }
+    if (await maxReply(env, msg)) return new Response('ok');
     const n = await env.STORE.get('orderbot:await');
     if (n) {
       if (/^(отмена|стоп|cancel)$/i.test(msg.text.trim())) {
@@ -468,6 +471,86 @@ async function handleOrderBot(req, env, ctx) {
   }
   return new Response('ok');
 }
+/* ---------- 🎧 Макс (техподдержка): пульт и черновики в боте заявок, только для Наиля (08.12, до этого было в Маркус-боте) ---------- */
+// Макс работает на СТАЦИОНАРНОМ и ходит сюда: POST /maxq с ключом SAYTER_KEY. Память в KV: max:on|auto|remind|ok и max:d:<номер> (черновик, живёт 2 дня), max:m:<сообщение> → номер.
+// KV не мгновенный, поэтому у каждого переключателя и черновика свой ключ, а кнопка несёт готовое значение, а не «переключи».
+const MAX_TTL = { expirationTtl: 2 * 86400 };
+async function maxCfg(env) { const [on, auto, remind] = await Promise.all(['on', 'auto', 'remind'].map((k) => env.STORE.get(`max:${k}`))); return { on: on !== '0', auto: auto === '1', remind: remind !== '0' }; }
+const maxText = (x) => `🎧 <b>Макс, техподдержка</b>\n\n${x.on ? '✅ Включён, 9:00–14:00' : '⏸ Выключен'}\n✍️ Пишет ${x.auto ? 'сам' : 'после вашего «Отправить»'}\n🔔 Напоминалка: ${x.remind ? 'включена' : 'выключена'}`;
+const maxKb = (x) => ({ inline_keyboard: [
+  [{ text: x.on ? '⏸ Выключить Макса' : '✅ Включить Макса', callback_data: `mx:on:${x.on ? 0 : 1}` }],
+  [{ text: x.auto ? '✋ Спрашивать меня' : '🤖 Пусть пишет сам', callback_data: `mx:auto:${x.auto ? 0 : 1}` }],
+  [{ text: x.remind ? '🔕 Выключить напоминалку' : '🔔 Включить напоминалку', callback_data: `mx:remind:${x.remind ? 0 : 1}` }]] });
+const maxDraftText = (d) => `🎧 <b>Макс → ${esc(d.to)}</b>\nКлиент: ${esc(d.who)}\n\n${esc(d.text)}`;
+async function maxPanel(env) { const x = await maxCfg(env); return ordTg(env, 'sendMessage', { chat_id: env.CHAT_ID, text: maxText(x), parse_mode: 'HTML', reply_markup: maxKb(x) }); }
+async function maxGet(env, id) { try { return JSON.parse(await env.STORE.get(`max:d:${id}`) || 'null'); } catch { return null; } }
+const maxPut = (env, d) => env.STORE.put(`max:d:${d.id}`, JSON.stringify(d), MAX_TTL);
+async function maxCard(env, d) {
+  const r = await ordTg(env, 'sendMessage', { chat_id: env.CHAT_ID, parse_mode: 'HTML', disable_web_page_preview: true, text: maxDraftText(d) + '\n\n<i>Изменить текст: ответьте на это сообщение</i>',
+    reply_markup: { inline_keyboard: [[{ text: '✅ Отправить', callback_data: `mx:y:${d.id}` }, { text: '✖️ Не надо', callback_data: `mx:n:${d.id}` }]] } });
+  if (r.ok) { d.mid = r.result.message_id; await maxPut(env, d); await env.STORE.put(`max:m:${d.mid}`, String(d.id), MAX_TTL); }
+  return !!r.ok;
+}
+const maxEdit = (env, mid, text, kb) => ordTg(env, 'editMessageText', { chat_id: env.CHAT_ID, message_id: mid, text, parse_mode: 'HTML', disable_web_page_preview: true, ...(kb ? { reply_markup: kb } : {}) });
+async function maxBtn(env, q, ans) { // владелец уже проверен
+  const m = /^mx:(show|keep|on|auto|remind|y|n)(?::(\d+))?$/.exec(q.data || ''), mid = q.message?.message_id;
+  if (!m) return ans('');
+  const [, a, v] = m;
+  if (a === 'show') { await maxPanel(env); return ans(''); }
+  if (a === 'keep') { await maxEdit(env, mid, '🎧 Хорошо, Макс и дальше спрашивает вас.'); return ans(''); }
+  if (a === 'y' || a === 'n') {
+    const d = await maxGet(env, v);
+    if (!d || d.st !== 'wait') return ans('Уже решено');
+    if (d.mid !== mid) return ans('Текст изменён, нажмите на новом сообщении', true); // старая карточка
+    d.st = a === 'y' ? 'yes' : 'no'; await maxPut(env, d);
+    await maxEdit(env, mid, maxDraftText(d) + (a === 'y' ? '\n\n✅ Можно, Макс отправит' : '\n\n✖️ Не отправляю'));
+    if (a === 'y') {
+      let ok = []; try { ok = JSON.parse(await env.STORE.get('max:ok') || '[]'); } catch { /* заново */ }
+      if (!ok.includes(d.who)) {
+        ok.push(d.who); await env.STORE.put('max:ok', JSON.stringify(ok.slice(-20)));
+        if (ok.length === 3 && !(await maxCfg(env)).auto) await ordTg(env, 'sendMessage', { chat_id: env.CHAT_ID, text: '🎧 Уже три клиента с вашей проверкой. Пусть Макс дальше пишет сам?', reply_markup: { inline_keyboard: [[{ text: '🤖 Да, сам', callback_data: 'mx:auto:1' }, { text: 'Пока нет', callback_data: 'mx:keep' }]] } });
+      }
+    }
+    return ans(a === 'y' ? 'Отправляю' : 'Не отправлю');
+  }
+  if (v !== '0' && v !== '1') return ans('');
+  await env.STORE.put(`max:${a}`, v);
+  const x = { ...(await maxCfg(env)), [a]: v === '1' };
+  await maxEdit(env, mid, maxText(x), maxKb(x));
+  return ans('');
+}
+async function maxReply(env, msg) { // ответ Наиля на черновик = новый текст; true — сообщение было для Макса
+  const r = msg.reply_to_message, id = r && await env.STORE.get(`max:m:${r.message_id}`);
+  if (!id) return false;
+  const d = await maxGet(env, id);
+  if (!d || d.st !== 'wait') { await ordTg(env, 'sendMessage', { chat_id: env.CHAT_ID, text: 'Это сообщение уже решено.' }); return true; }
+  d.text = msg.text.trim().slice(0, 1000); await maxPut(env, d); await maxCard(env, d);
+  return true;
+}
+async function handleMaxQueue(req, env) {
+  const out = (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers: { 'Content-Type': 'application/json' } });
+  if (!env.SAYTER_KEY || !env.STORE || !sameStr(req.headers.get('x-sayter-key'), env.SAYTER_KEY)) return out({ ok: false }, 403);
+  const b = await req.json().catch(() => ({})), x = await maxCfg(env), c = (v, n) => String(v || '').trim().slice(0, n);
+  if (b.op === 'say') { const t = c(b.text, 3500); return out({ ok: !!t && !!(await ordTg(env, 'sendMessage', { chat_id: env.CHAT_ID, parse_mode: 'HTML', disable_web_page_preview: true, text: '🎧 <b>Макс</b>\n' + esc(t) })).ok }); }
+  if (b.op === 'draft') {
+    const d = { id: Date.now(), who: c(b.who, 60), to: c(b.to, 60), text: c(b.text, 1000), st: x.auto ? 'yes' : 'wait', at: Date.now() };
+    if (!x.on) return out({ ok: false, error: 'Макс выключен' });
+    if (!d.who || !d.to || !d.text) return out({ ok: false, error: 'нужны who, to, text' });
+    if (d.st === 'yes') { await maxPut(env, d); return out({ ok: true, id: d.id, st: d.st }); }
+    return out({ ok: await maxCard(env, d), id: d.id, st: d.st });
+  }
+  if (b.op === 'sent') {
+    const d = await maxGet(env, Number(b.id));
+    if (!d || d.st !== 'yes') return out({ ok: false });
+    d.st = 'sent'; await maxPut(env, d);
+    if (d.mid) await maxEdit(env, d.mid, maxDraftText(d) + '\n\n✅ Отправлено');
+    return out({ ok: true });
+  }
+  if (b.op !== 'get') return out({ ok: false }, 400);
+  const keys = (await env.STORE.list({ prefix: 'max:d:' })).keys.slice(-40);
+  const ds = (await Promise.all(keys.map((k) => maxGet(env, k.name.slice(6))))).filter((d) => d && d.st !== 'sent' && Date.now() - d.at < DAY_MS);
+  return out({ ok: true, ...x, drafts: ds.map(({ id, who, to, text, st, at }) => ({ id, who, to, text, st, мин: Math.round((Date.now() - at) / 6e4) })) });
+}
 /* ---------- Мини-приложение Наиля /orderapp (заявки, цифры, задачи Сайтеру) и очередь Сайтера /sayterq ---------- */
 // Доступ ко всем /orderapp/api: верная подпись initData И user.id == CHAT_ID. Любой другой — 403 без данных.
 // Сводный список заявок хранится одним ключом KV oa:idx (не сотни чтений на открытие); KV не мгновенный, поэтому
@@ -478,7 +561,7 @@ async function ownerPanel(env, chat, origin) {
   await ordTg(env, 'setChatMenuButton', { menu_button: { type: 'web_app', text: '🎮 Магазин', web_app: { url: 'https://psshop.uz/' } } }).catch(() => {});
   await ordTg(env, 'setChatMenuButton', { chat_id: chat, menu_button: { type: 'web_app', text: '📋 Заявки', web_app: { url: `${origin}/orderapp` } } }).catch(() => {});
   await ordTg(env, 'sendMessage', { chat_id: chat, text: '📋 Заявки, цифры и задачи Сайтеру — в приложении ниже.',
-    reply_markup: { inline_keyboard: [[{ text: '📋 Заявки', web_app: { url: `${origin}/orderapp` } }], [{ text: '🎮 Магазин', web_app: { url: 'https://psshop.uz/ru/' } }]] } });
+    reply_markup: { inline_keyboard: [[{ text: '📋 Заявки', web_app: { url: `${origin}/orderapp` } }], [{ text: '🎧 Макс', callback_data: 'mx:show' }], [{ text: '🎮 Магазин', web_app: { url: 'https://psshop.uz/ru/' } }]] } });
 }
 function oaItems(o) {
   if (Array.isArray(o.items) && o.items.length) return o.items.slice(0, 30).map((i) => [String(i.title || ''), String(i.option || ''), Number(i.price) || 0]);
@@ -764,7 +847,7 @@ async function handleTgPost(req, env, ctx) {
   }
   if (action === 'rm') { // «🔔 Напоминалка» передана Максу (08.12): старые кнопки только подсказывают
     const ans = (text, alert) => json({ method: 'answerCallbackQuery', callback_query_id: q.id, text, show_alert: !!alert }, 200);
-    return ans('Напоминалка теперь у Макса: Маркус-бот, кнопка «🎧 Макс»', true);
+    return ans('Напоминалка теперь у Макса: бот заявок @psshop_zayavki_bot, команда /max', true);
   }
   if (action === 'sonly') {
     const gh = await env.STORE.get('tgpost:gh');
@@ -1393,9 +1476,9 @@ async function ownerMessage(env, m) {
     const err = await dispatchAgent(env, { mode: 'news', task: 'Кнопка «📰 Новость»: найди одну свежую интересную новость PlayStation и сделай пост с картинкой (AGENT.md, режим news).' });
     return err ? say(env, chat, `⚠️ Не получилось запустить: ${err}`) : waitMark(env, chat);
   }
-  if (t === BTN_REMIND) { // «🔔 Напоминалка» (владелец 08.12): передана Максу, пульт в Маркус-боте
+  if (t === BTN_REMIND) { // «🔔 Напоминалка» (владелец 08.12): передана Максу, пульт в боте заявок
     await env.STORE.delete('tgpost:find'); await env.STORE.delete('tgpost:genre');
-    return tg(env, 'sendMessage', { chat_id: chat, text: '🔔 Напоминалка теперь у Макса: Маркус-бот, кнопка «🎧 Макс».', reply_markup: MENU });
+    return tg(env, 'sendMessage', { chat_id: chat, text: '🔔 Напоминалка теперь у Макса: бот заявок @psshop_zayavki_bot, команда /max.', reply_markup: MENU });
   }
   if (t === BTN_GENRE) {
     await env.STORE.delete('tgpost:find');
@@ -2011,6 +2094,7 @@ export default {
     if (req.method === 'GET' && pathname === '/orderbot/resend') return handleOrderBotResend(req, env);
     if (req.method === 'GET' && pathname === '/orderapp') return handleOrderAppPage();
     if (req.method === 'POST' && pathname === '/orderapp/api') return handleOrderAppApi(req, env);
+    if (req.method === 'POST' && pathname === '/maxq') return handleMaxQueue(req, env);
     if (req.method === 'POST' && pathname === '/sayterq') return handleSayterQueue(req, env);
     if (req.method === 'POST' && pathname === '/order') return handleOrder(req, env, h, ctx);
     if (req.method === 'POST' && pathname === '/event') return handleEvent(req, env, h);
