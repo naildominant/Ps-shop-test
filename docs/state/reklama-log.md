@@ -94,3 +94,11 @@ Full previous memory text (before compaction) archived below.
 
 ## 2026-11-24 — Маркетолог #2
 - Took over from #1 (23.11 evening): transfer check OK, triggers moved (trig_01T9y8fG2KpiTJUSt8JXyYdb, trig_01MV4HuHdbqNWf3HNzvs9K8R), Мастер notified. No owner messages. 24.11 Менеджер: staff on Sonnet/medium. Daily evolution → #3.
+
+## 2026-12-07 — Маркетолог: доработка и проверка OLX
+- Проверка по публичным страницам (без входа): из 43 объявлений живо 11, 32 отвечают 404/410. По расчёту «обновление + 30 дней» срок вышел у всех 32 (28.11–06.12); ни одно с будущей датой не пропало. Причина вероятная, не доказана.
+- Страница живого объявления содержит точные даты создания, обновления и окончания (validToTime) и признаки платного продвижения. Счётчика просмотров для посетителя нет (проверено и по HTML, и в браузере); -1 в замере 07.12 означало «счётчик не прочитан».
+- Скрипт `reklama/scripts/olx_stats.js` переписан без Playwright: ЖИВО / СНЯТО-ИСТЕКЛО / СБОЙ ПРОВЕРКИ, «нет данных» вместо -1, точные сроки, предупреждение за 3 дня, копия текстов живых в `reklama/texts/live/`. Скрипт и данные (`reklama/`) перенесены из ветки claude/intelligent-clarke-juo1gm в main.
+- Позиции 07.12: аренда ps5 6, аренда playstation 33, ps plus 13, gta 6 ps5 8, игры на ps5 14, o'yinlar ps5 25, установка игр 5 (по нашим объявлениям).
+- Таблица `reklama-ads.md`, план возврата `reklama-vosstanovlenie.md`, тексты флагманов `reklama/texts/flagmany.md`.
+- Память `reklama.md` переписана под правило 32 (Менеджера и СММщика нет); `smm.md` помечен архивом. Спорное — в конце `reklama.md`.

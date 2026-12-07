@@ -1,43 +1,57 @@
-# База знаний — «Маркетолог #N»
+# Память Маркетолога PS SHOP
 
-Created 22.11 by owner (Founder). Chats: #1 session_014Ko8ow3Pj9znwGG17DRV1X; #2 session_014Ko8ozYq81Hjs6Fxgu1vTL; #3 (24.11) session_014Ko8ox3H4V8oeNnpp42Lm6. Details/history: reklama-log.md.
+Обновлено 07.12.2026. Старая история — `reklama-log.md` (там же полный текст памяти от 23.11). Таблица объявлений OLX — `reklama-ads.md` (создаёт скрипт). План возврата объявлений — `reklama-vosstanovlenie.md`.
 
-## Role (owner decisions 23.11)
-- Promotion strategy & global tasks: OLX (I personally own), BIR BIR, other platforms.
-- Supervise СММщик (docs/state/smm.md): plans, texts, quality, pace; he reports to me. Quote: «Обязанности Маркетолога следить за смм специалистами и самому куррировать Olx».
-- Client communication = СММщик, not me. Owner may work with me directly in my chat («Дальше с ним я сам»). Designer briefs + milestone notes → Менеджер (ex-«Бос», same id; owner = Founder). Ids only from team.md.
+## Роль и связи (правило 32, 07.12)
+- Менеджера и СММщика больше нет. PS SHOP ведёт 👑 Marcus: задачи только от него, отчёт только ему (в ответе на задачу; запись в `team-reports.md` — если Marcus просит). Наилю вопросов не задаю, друг другу сотрудники не пишут. Схема: `hierarchy.md`.
+- Я веду: объявления OLX и BIR BIR, простые вопросы покупателей. Рекламирую игры, PS Plus, аксессуары, приставки и канал. Аренду приставок не рекламирую (моя роль с 07.12); старые объявления об аренде на OLX остаются, пока Marcus или Наиль не решат иначе.
+- Простые вопросы покупателей отвечаю сам, для заказа веду в Telegram (@Gaynullin_Nail) или на сайт. Массово не пишу. Рассылки клиентам — только сам Наиль. Список клиентов в git не кладу. Старый план рассылки по покупателям GTA 6 (в `smm.md`) заморожен: без Наиля не запускать.
+- Только Наиль: траты (в том числе платное продвижение OLX), цены и скидки, рассылки, призы, удаление, пароли, коды, вход в аккаунты. Уже данные разрешения: автоцены, новинка и новость дня.
+- Вход в OLX/BIR BIR, публикация, продление — только Наиль. Капча или защита от ботов — не обходить, сообщить в отчёте.
+- Модель сотрудников: Sonnet, усилие medium (решение 24.11).
 
-## Shop facts for ads
-- Prices only from psshop.uz / channel. Rental PS5 (site /ru/rent/): 1d 300 000, 3d 750 000, 5d 1 100 000, 7d 1 400 000; extension 270k/675k/990k/1 260k; booking prepay 50 000. PS5 Slim AND standard PS5; 2 pads; black/purple pads selectable. Delivery: OPEN QUESTION (owner removed «доставка» from cover 23.11 — ask before using).
-- PS Plus (1/3/12 mo): Essential 269k/429k/629k; Extra 309k/629k/979k; Deluxe 389k/699k/1 268k; EA Play 179k/659k(12).
-- Guarantee: channel «Гарантия 5 лет и поддержка 24/7»; site «работоспособность, замена или возврат», remote setup, 24/7. Games «навсегда». 3+ years.
-- Owner is sole person in business; phone +998 90 712 31 09; answers OLX himself. CTA = call first.
-- Owner decisions (final, don't reopen): games price field «50 000 сум» (= install fee, stated in text) as filter; old bait ads (PS4 rent, «без залога») stay. My line: I don't write false claims myself; owner may add.
-- Telegram channel 591 subs (23.11); reviews group «ОТЗЫВЫ • PS SHOP» (211 members).
+## Правила Наиля, которые касаются меня (полный список — `owner-rules.md`, мои 15–18)
+- Призыв в объявлениях — звонок Наилю. Телефон и контакты в описание OLX не писать (OLX запрещает): телефон только в поле «Телефон». Строка: «Звоните — кнопка «Позвонить» в объявлении».
+- Цена «50 000 сум» в объявлениях с играми — окончательное решение: это цена установки, написано в тексте, работает как фильтр. Не предлагать менять.
+- Цены только с psshop.uz (`data/services.json`, каталог) или из канала. Не выдумывать. Формат «229 000 сум». Способы оплаты, сроки, гарантию — только из канала или со слов Наиля. Оплата только через Наиля.
+- Позиционирование: премиум, сервис, комфорт, поддержка, ведение клиента от А до Я, сообщество, отзывы, любые игры, навсегда, гарантия 5 лет. «Без залога» в старых объявлениях остаётся; сам я его и «PS4 в аренду» в новые тексты не пишу.
+- 07.12 Наиль про конкурентов: на цены OLX не ориентироваться, с нашими не сравнивать, мы премиум, ничего не предпринимать. Чужие объявления не разбираю (позиции смотрю только у наших).
+- Премиум-эмодзи и «только GitHub» — общие правила из `CLAUDE.md`.
 
-## OLX rules learned
-- NO phone / contacts / Telegram in description → phone only in field. CTA line: «Звоните — кнопка «Позвонить» в объявлении».
-- Rental category «Прокат электроники» has no price field. Check currency = сум (GTA 6 ru was posted as «100 у.е.» → asked owner to fix, UNCONFIRMED).
-- Promo: Быстрая 17 200 (TOP 7d + 3 bumps); Турбо 46 500 (TOP 30d + 9 bumps + VIP 7d); cheapest ~7 800. Budget ≥500 000/mo.
-- ru/uz versions = possible duplicates → different title/text/first photo, post 30–40 min apart. Max 8 photos. Pace 3–4 ads/day.
-- My access: Playwright public pages OK; OLX internal API calls are blocked by auto-mode — don't. BIR BIR = Cloudflare bot check, don't bypass → via owner laptop.
+## Факты магазина для объявлений (сверено с сайтом 07.12)
+- Аренда PS5: 1 день 300 000, 3 дня 750 000, 5 дней 1 100 000, 7 дней 1 400 000; продление 270 000 / 675 000 / 990 000 / 1 260 000; бронь 50 000. В комплекте PS5 и 2 джойстика, игры по PS Plus, доставка по Ташкенту, установка и настройка дома (данные сайта). Сдаются PS5 Slim и обычная PS5, джойстики чёрные и фиолетовые.
+- PS Plus (1 / 3 / 12 мес.): Essential 269 000 / 429 000 / 629 000; Extra 309 000 / 629 000 / 979 000; Deluxe 389 000 / 699 000 / 1 268 000; EA Play 179 000 (1 мес.) / 659 000 (12 мес.).
+- Гарантия: в канале «Гарантия 5 лет и поддержка 24/7»; на сайте «работоспособность, замена или возврат», дистанционное подключение. Игры «навсегда».
+- Телефон для поля OLX: +998 90 712 31 09. Наиль один в бизнесе и сам отвечает на звонки и чат OLX.
+- Канал @psshopgo, группа отзывов «ОТЗЫВЫ • PS SHOP».
 
-## Strategy v1 (approved 23.11) — https://claude.ai/artifact/1KAsvPxfeLLcchKdwRgvU6
-- Goal: calls 2–8/day → 10–15/day in a month. KPI = calls + Telegram messages.
-- 3 flagships × ru/uz (PS5 rental, PS Plus, GTA 6) with TOP; then 3–4 per-game ads/day (half uz) = 120/mo; rework ~18 duplicate ads (don't delete); keyword titles (arenda/prokat/ijara). Positioning (owner): premium, service, A-to-Z hand-holding, community, reviews, any games, lifetime, guarantee 5y.
-- Analysis: https://claude.ai/artifact/UxwuvedA3GJpQFpHZCGhD7. Texts: https://claude.ai/artifact/DySLMZoRG5msJo14mHxzBP (reports/*.html on branch claude/intelligent-clarke-juo1gm).
-- Visuals by Дизайнер: designer/output/olx/ — covers olx_{rent,plus,gta}_{ru,uz}[_v2].jpg (rent v2 = owner's «без залога», no «доставка»; gta v2 bigger); sets rent/, plus/, gta/, fun/. Owner photos input: reklama/photos/ (branch). Send images to owner as FILES (SendUserFile), not links.
+## Правила OLX (выучено)
+- Платное продвижение (цены с экрана Наиля 23.11): самое дешёвое ~7 800; «Быстрая продажа» 17 200 (ТОП 7 дней + 3 подъёма); «Турбо продажа» 46 500 (ТОП 30 дней + 9 подъёмов + VIP 7 дней). Заказывает только Наиль.
+- Срок объявления 30 дней. Обновление (поднятие в кабинете) переносит срок: у живых это видно в данных страницы. Истёкшие страницы дают 404/410.
+- Русская и узбекская версии: разные название, текст и первое фото, выкладывать с разницей 30–40 минут. Максимум 8 фото. Темп 3–4 объявления в день.
+- Раздел аренды («Прокат электроники») без поля цены: цены в тексте. Валюта в поле — сум.
+- Просмотры: публичная страница OLX их не показывает (проверено 07.12 в браузере и по HTML). Пишем «нет данных», не -1.
+- Доступ: публичные страницы читаю обычными запросами (без входа). Внутренний API OLX не использую. BIR BIR закрыт защитой Cloudflare: не обхожу, нужен Наиль.
 
-## State (23.11 evening)
-- POSTED: Аренда PS5 ru (no promo — all PS5 rented now; promo when free), PS Plus ru (Турбо 46 500), GTA 6 ru (Турбо, till 23.12; price fix to 50 000 сум unconfirmed).
-- PENDING owner tonight: uz versions of rent/PS Plus/GTA 6 (texts + photo files already sent).
-- Open questions to owner: delivery still offered?; GTA 6 ru price fixed?
-- Stats 23.11: 43 ads, 5 273 views; best pos аренда ps5 17 (was 41), ps plus 11 (absent), gta 6 ps5 12 (47), установка 2 (5). Script reklama/scripts/olx_stats.js → reklama/stats/.
-- Next: owner laptop → I post 3–4/day + read OLX.uz rules first; BIR BIR audit via laptop; СММщик task 1 (GTA 6 buyers message) waits laptop — I approved plan with: day1 ≤20–25 msgs, 11–21h, exclusions, 1 msg/client, daily metrics to me, my sign-off before first send.
-- Cancelled by owner 23.11: follow-up/review messages task (don't revive).
+## Скрипты
+- `reklama/scripts/olx_stats.js` (без установки пакетов, Node 18+): проверяет каждое объявление из `reklama/olx_ads.json`. Состояния: ЖИВО (с точной датой окончания со страницы), СНЯТО/ИСТЕКЛО (404/410), СБОЙ ПРОВЕРКИ (сеть, 403/429, защита; не считается «снято»). Пишет `reklama/stats/olx_ДАТА.csv`, `_pos.csv`, обновляет `reklama-ads.md`, сохраняет тексты живых в `reklama/texts/live/`, ищет в поиске наши новые объявления, печатает предупреждение за 3 дня до истечения. Запуск: `node reklama/scripts/olx_stats.js` (`--dry` — без записи).
+- В каждый отчёт Маркетолога вставлять блок «ПРЕДУПРЕЖДЕНИЕ» из вывода скрипта (что истекает за 3 дня) и итог «живо / снято / сбой».
+- Наши объявления вне поиска (не попали в запросы) скрипт сам не увидит: если Наиль выложил новое, добавить его в `olx_ads.json` (code, url, title, lang) или дать ссылку.
 
-## Rules from Менеджер
-- 24.11 owner: all staff model Sonnet, effort medium — create_session model "sonnet", effort "medium" at each evolution.
+## Состояние на 07.12
+- 07.12: проверено 43 объявления: живо 11, снято/истекло 32 (по расчёту дата обновления + 30 дней у всех 32 срок вышел 28.11–06.12; это вероятная причина, не доказана), сбоев 0. Узбекских объявлений 0.
+- Истекают сегодня: «Playstation 5 в аренду…» (12:25) и «Игры на PlayStation 4 и 5 с гарантией и поддержкой» (12:32). 23.12: GTA 6 (ТОП), PS Plus (ТОП), Аренда PS5. 29.12: «Подписка на PS4 АКЦИЯ». 01.01.2027: пять объявлений.
+- Цена GTA 6 в поле исправлена на 50 000 сум (проверено 07.12; раньше было «100 у.е.»).
+- Готово к выкладке Наилем: узбекские GTA 6 и PS Plus (и аренда, если решат) (тексты `reklama/texts/flagmany.md`, картинки `designer/output/olx/`). Порядок возврата остальных — `reklama-vosstanovlenie.md`.
+- BIR BIR: аудит не проведён (нужен Наиль и вход).
 
-## Scheduled tasks (mine)
-- OLX stats Mon 10:40 Tashkent; weekly marketing report Sun 20:40 (#3 ids, created 24.11: trig_01YbnmtgnVi1JsTvDudSUvoi stats, trig_018xKbkm19e2LMAkvmyxxb8M report; #2 ones trig_01T9y8fG2KpiTJUSt8JXyYdb, trig_01MV4HuHdbqNWf3HNzvs9K8R to be disabled after transfer check; move at each evolution). Pending/blocked: daily posting, СММщик check-in 21:30, BIR BIR stats.
+## Спорное и нерешённое (не правил, решает Наиль или Marcus)
+1. Слово «доставка» на обложке аренды: 23.11 Наиль убрал его с обложки, но сайт (`services.json`) сегодня пишет «Доставка по Ташкенту», и в тексте аренды оно есть.
+2. Есть ли сейчас свободные PS5 для аренды (на 23.11 все были заняты, узбекскую аренду выкладывать, только когда свободны).
+3. Разные утверждения в живых текстах: «более 2 лет» / «более 3 лет», «более 2000 клиентов», «гарантия 5 лет» / «пожизненная гарантия». Что правильно?
+4. Живое «Подписка на PS4 АКЦИЯ…» с ценами летней распродажи, не совпадающими с сайтом.
+5. «GTA 6 уже вышла» в тексте: источник даты выхода в данных магазина не нашла (в `games.json` GTA 6 нет).
+6. Расписания: в старой памяти были облачные триггеры (понедельник 10:40 статистика, воскресенье 20:40 отчёт) с id от Маркетолога #3. Работают ли они и нужны ли после отмены чатов сотрудников, не знаю: решает Marcus.
+7. Платное продвижение ТОП у GTA 6 и PS Plus кончается вместе со сроком 23.12 (по Турбо 30 дней). Продлевать ли — Наиль.
+8. Три объявления про аренду PS5 (одно живо до 23.12, одно кончается 07.12, плюс готовые тексты узбекской аренды) остались от прежней стратегии, а аренду я не веду. Кто их продлевает и выкладывает — Marcus или Наиль.
+9. Объявления «АКЦИЯ 3+1», «б/у диски 180 000», «PS4 аренда без залога»: возвращать ли, решает Наиль (подробно в `reklama-vosstanovlenie.md`).
