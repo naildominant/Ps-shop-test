@@ -118,3 +118,4 @@
 - Open owner Qs: post 1319 approved?; delivery offered?; GTA6 ru price 50 000?; uz ads posted?; owner "good example images" 5–10 for Дизайнер via Постик; old queue (see 29.11 block).
 - Near ceiling: Креатор 193k, Сайтер 190k, Дизайнер 184k (engine handles).
 - 06.12 Менеджер #10: Маркетолог weekly: no call data; OLX snapshot Mon 07.12; СММщик GTA6 campaign waits owner OK (text+laptop); open Qs: delivery?, GTA6 ru 50 000?, uz ads posted?. Сайтер #8 deploy «Только в историю» waits owner yes (asked 05.12, no answer).
+- 07.12 Менеджер #10: owner task — replace purple-framed images in all channel game posts with clean 1:1 covers; prompt docs/tasks/fix-purple-frames.md; rule 30. Mac folder «Work» (MacBook-Air-Nail-2) not available to cloud sessions → owner must run prompt in a Claude session on the Mac or fix Remote Control. Постик not yet told (cross-session send blocked from this chat).
