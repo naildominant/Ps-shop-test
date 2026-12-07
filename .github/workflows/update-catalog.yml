@@ -8,7 +8,7 @@ name: update-catalog
 on:
   workflow_dispatch:
   schedule:
-    - cron: '7 * * * *'
+    - cron: '23 * * * *'
   push:
     branches: [main]
 

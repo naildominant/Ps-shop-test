@@ -45,7 +45,7 @@ POST_EXTRA = {
     1225: {'preorder': True, 'release_post': '19.11.2026', 'lang': 'subs', 'players': '1'},
 }
 # Посты, которые не надо показывать (дубли со старой ценой и т. п.)
-SKIP_POSTS = {416, 472}
+SKIP_POSTS = {416, 472, 1319}
 # Пост «Black Friday 11.11 / −50% на топ-50 игр» — источник хитов
 HITS_POST = 1228
 
