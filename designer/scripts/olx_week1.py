@@ -1,4 +1,4 @@
-# OLXIK week 1: covers + "what you get" cards for MK1 (ru), FC 27 (uz), Call of Duty (uz), PS Plus Deluxe (ru). 1200x900.
+# OLXIK week 1: covers + "what you get" cards for MK1, FC 27, co-op, Call of Duty, PS Plus Deluxe, each in ru and uz. 1200x900.
 # Art: covers from the owner's channel @psshopgo (posts 766, 1117, 1103, 332).
 import sys; sys.path.insert(0, "scripts")
 from psfx import *
@@ -40,29 +40,33 @@ def info(name, art, head, rows):
 
 RU, UZ = ("Навсегда", "гарантия 5 лет"), ("Umrbod", "5 yil kafolat")
 IRU = [("Навсегда", "Без ежемесячных платежей"), ("Гарантия 5 лет", "Восстановим, заменим или вернём деньги"), ("Удалённо", "Консоль никуда везти не нужно"), ("Поддержка 24/7", "И после покупки тоже")]
-IUZ = [("Umrbod", "O‘yin umrbod sizniki"), ("5 yil kafolat", "Tiklaymiz, almashtiramiz yoki pulni qaytaramiz"), ("Masofadan", "Konsolni olib borish shart emas"), ("24/7 yordam", "Xariddan keyin ham")]
+IUZ = [("Umrbod", "Oylik to‘lovlarsiz"), ("5 yil kafolat", "Tiklaymiz, almashtiramiz yoki pulni qaytaramiz"), ("Masofadan", "Konsolni olib borish shart emas"), ("24/7 yordam", "Xariddan keyin ham")]
 FIRE, GREEN, COD, BLUE = ((255, 190, 90), (255, 90, 40)), ((190, 220, 255), (110, 140, 255)), ((255, 225, 90), (255, 190, 30)), ((90, 170, 255), (255, 120, 30))
 mk, fc, m4, b7 = C + "mortal-kombat-1.jpg", C + "ea-sports-fc-27.jpg", C + "cod-mw4.jpg", C + "cod-bo7.jpg"
-cover("mk1_cover_ru", mk, [(mk, 600, 905, 460)], FIRE, [("MORTAL", 130, TXT), ("KOMBAT", 130, TXT), ("1", 170, GOLD)], RU, 520, .72)
-info("mk1_info_ru", mk, "Mortal Kombat 1 для PS5", IRU)
-cover("fc27_cover_uz", fc, [(fc, 620, 915, 460)], GREEN, [("FC", 200, TXT), ("27", 200, GOLD)], UZ)
-info("fc27_info_uz", fc, "EA SPORTS FC 27 · PS5", IUZ)
-cover("cod_cover_uz", b7, [(b7, 470, 985, 350, -12, 4), (m4, 500, 850, 545, -12, -4)], COD, [("CALL OF", 130, TXT), ("DUTY", 200, GOLD)], UZ, 500)
-cover("cod_mw4_uz", m4, [(m4, 620, 915, 460)], COD, [("MODERN", 120, TXT), ("WARFARE", 120, TXT), ("4", 180, GOLD)], UZ, 520, .5)
-cover("cod_bo7_uz", b7, [(b7, 620, 915, 460)], BLUE, [("BLACK", 125, TXT), ("OPS", 125, TXT), ("7", 150, GOLD)], UZ, 520)
-info("cod_info_uz", b7, "Call of Duty", IUZ)
+for lg, SM, INF in (("ru", RU, IRU), ("uz", UZ, IUZ)):
+    cover("mk1_cover_" + lg, mk, [(mk, 600, 905, 460)], FIRE, [("MORTAL", 130, TXT), ("KOMBAT", 130, TXT), ("1", 170, GOLD)], SM, 520, .72)
+    info("mk1_info_" + lg, mk, "Mortal Kombat 1 · PS5", INF)
+    cover("fc27_cover_" + lg, fc, [(fc, 620, 915, 460)], GREEN, [("FC", 200, TXT), ("27", 200, GOLD)], SM)
+    info("fc27_info_" + lg, fc, "EA SPORTS FC 27 · PS5", INF)
+    cover("cod_cover_" + lg, b7, [(b7, 470, 985, 350, -12, 4), (m4, 500, 850, 545, -12, -4)], COD, [("CALL OF", 130, TXT), ("DUTY", 200, GOLD)], SM, 500)
+    cover("cod_mw4_" + lg, m4, [(m4, 620, 915, 460)], COD, [("MODERN", 120, TXT), ("WARFARE", 120, TXT), ("4", 180, GOLD)], SM, 520, .5)
+    cover("cod_bo7_" + lg, b7, [(b7, 620, 915, 460)], BLUE, [("BLACK", 125, TXT), ("OPS", 125, TXT), ("7", 150, GOLD)], SM, 520)
+    info("cod_info_" + lg, b7, "Call of Duty", INF)
 
-# PS Plus Deluxe
-def neon(): return neon_bg((W, H), blobs=[((500, -100, 1400, 700), (110, 75, 10), 230), ((-300, 400, 600, 1100), (90, 35, 180), 230)], base=(7, 6, 26))
-bg = neon(); s = 420 * SS; m = Image.new("L", (s, s), 0); d = ImageDraw.Draw(m); t = s * .34
-d.rounded_rectangle(((s - t) / 2, 0, (s + t) / 2, s - 1), s * .08, fill=255); d.rounded_rectangle((0, (s - t) / 2, s - 1, (s + t) / 2), s * .08, fill=255)
-face = grad(Image.new("RGBA", (s, s), (255, 255, 255, 255)), (255, 236, 150), (214, 140, 20), axis=0); face.putalpha(m)
-p = box3d(face, m, Cam(930, 440, yaw=-22, pitch=10, roll=12, focal=1700), (W, H), 60, 420, 420, side=((120, 70, 5), (225, 150, 30)), rim=(255, 245, 200))
-shadow(bg, p, (0, 0), (-20, 40), 36, .9); glow(bg, p, (0, 0), 70, 1, (255, 170, 30)); bg.alpha_composite(p); mark(bg); d = ImageDraw.Draw(bg)
-d.text((50, 225), "PS Plus", font=font("unbounded", 92, "Black"), fill=TXT); d.text((50, 345), "Deluxe", font=font("unbounded", 124, "Black"), fill=GOLD)
-d.text((52, 660), "от 389 000 сум", font=font("unbounded", 54, "Bold"), fill=TXT); d.text((52, 735), "каталог игр", font=font("unbounded", 54, "Bold"), fill=GOLD); save(bg, "deluxe_cover_ru")
-bg = neon(); mark(bg); d = ImageDraw.Draw(bg); d.text((170, 82), "PS Plus Deluxe", font=font("unbounded", 50, "Bold"), fill=TXT, anchor="lm")
-for i, (a, b, hot) in enumerate([("1 месяц", "389 000 сум", 0), ("3 месяца", "699 000 сум", 0), ("12 месяцев", "1 268 000 сум", 1)]):
-    y = 180 + i * 215; l = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(l).rounded_rectangle((50, y, W - 50, y + 185), 30, fill=CARD + (235,), outline=GOLD if hot else (130, 100, 240), width=4 if hot else 2); bg.alpha_composite(l)
-    d = ImageDraw.Draw(bg); d.text((95, y + 92), a, font=font("unbounded", 46, "Bold"), fill=GOLD if hot else TXT, anchor="lm"); d.text((W - 95, y + 92), b, font=font("unbounded", 52, "Bold"), fill=GOLD if hot else TXT, anchor="rm")
-save(bg, "deluxe_price_ru")
+    d3 = "../data/covers-official/"
+    cover("duo_cover_" + lg, d3 + "it-takes-two.jpg", [(d3 + "a-way-out.jpg", 330, 1030, 360, -12, 6), (d3 + "split-fiction.jpg", 350, 930, 450, -12, 1), (d3 + "it-takes-two.jpg", 370, 800, 520, -12, -4)], FIRE, [("ИГРЫ", 130, TXT), ("НА ДВОИХ", 130, GOLD)] if lg == "ru" else [("IKKI", 130, TXT), ("KISHILIK", 130, TXT), ("O‘YINLAR", 130, GOLD)], SM, 470)
+    info("duo_info_" + lg, d3 + "it-takes-two.jpg", "Игры на двоих" if lg == "ru" else "Ikki kishilik o‘yinlar", INF)
+    # PS Plus Deluxe
+    def neon(): return neon_bg((W, H), blobs=[((500, -100, 1400, 700), (110, 75, 10), 230), ((-300, 400, 600, 1100), (90, 35, 180), 230)], base=(7, 6, 26))
+    bg = neon(); s = 420 * SS; m = Image.new("L", (s, s), 0); d = ImageDraw.Draw(m); t = s * .34
+    d.rounded_rectangle(((s - t) / 2, 0, (s + t) / 2, s - 1), s * .08, fill=255); d.rounded_rectangle((0, (s - t) / 2, s - 1, (s + t) / 2), s * .08, fill=255)
+    face = grad(Image.new("RGBA", (s, s), (255, 255, 255, 255)), (255, 236, 150), (214, 140, 20), axis=0); face.putalpha(m)
+    p = box3d(face, m, Cam(930, 440, yaw=-22, pitch=10, roll=12, focal=1700), (W, H), 60, 420, 420, side=((120, 70, 5), (225, 150, 30)), rim=(255, 245, 200))
+    shadow(bg, p, (0, 0), (-20, 40), 36, .9); glow(bg, p, (0, 0), 70, 1, (255, 170, 30)); bg.alpha_composite(p); mark(bg); d = ImageDraw.Draw(bg)
+    d.text((50, 225), "PS Plus", font=font("unbounded", 92, "Black"), fill=TXT); d.text((50, 345), "Deluxe", font=font("unbounded", 124, "Black"), fill=GOLD)
+    d.text((52, 660), ("от 389 000 сум" if lg == "ru" else "389 000 so‘mdan"), font=font("unbounded", 54, "Bold"), fill=TXT); d.text((52, 735), ("каталог игр" if lg == "ru" else "o‘yinlar katalogi"), font=font("unbounded", 54, "Bold"), fill=GOLD); save(bg, "deluxe_cover_" + lg)
+    bg = neon(); mark(bg); d = ImageDraw.Draw(bg); d.text((170, 82), "PS Plus Deluxe", font=font("unbounded", 50, "Bold"), fill=TXT, anchor="lm")
+    for i, (a, b, hot) in enumerate([(("1 месяц" if lg == "ru" else "1 oy"), ("389 000 сум" if lg == "ru" else "389 000 so‘m"), 0), (("3 месяца" if lg == "ru" else "3 oy"), ("699 000 сум" if lg == "ru" else "699 000 so‘m"), 0), (("12 месяцев" if lg == "ru" else "12 oy"), ("1 268 000 сум" if lg == "ru" else "1 268 000 so‘m"), 1)]):
+        y = 180 + i * 215; l = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(l).rounded_rectangle((50, y, W - 50, y + 185), 30, fill=CARD + (235,), outline=GOLD if hot else (130, 100, 240), width=4 if hot else 2); bg.alpha_composite(l)
+        d = ImageDraw.Draw(bg); d.text((95, y + 92), a, font=font("unbounded", 46, "Bold"), fill=GOLD if hot else TXT, anchor="lm"); d.text((W - 95, y + 92), b, font=font("unbounded", 52, "Bold"), fill=GOLD if hot else TXT, anchor="rm")
+    save(bg, "deluxe_price_" + lg)
