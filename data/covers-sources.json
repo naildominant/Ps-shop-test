@@ -5,6 +5,12 @@
   "source": "wikipedia",
   "url": "https://upload.wikimedia.org/wikipedia/en/2/2b/007_First_Light_%282026%29_cover.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
  },
+ "a-plague-tale-requiem": {
+  "appid": 1182900,
+  "match": "A Plague Tale: Requiem",
+  "score": 1.0,
+  "source": "steam"
+ },
  "a-way-out": {
   "appid": 1222700,
   "match": "A Way Out",
@@ -112,6 +118,18 @@
  "assassin-s-creed-shadows": {
   "appid": 3159330,
   "match": "Assassin’s Creed Shadows",
+  "score": 1.0,
+  "source": "steam"
+ },
+ "assassin-s-creed-the-ezio-collection": {
+  "match": "Assassin's Creed II",
+  "score": 0.75,
+  "source": "wikipedia",
+  "url": "https://upload.wikimedia.org/wikipedia/en/7/77/Assassins_Creed_2_Box_Art.JPG?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+ },
+ "assassin-s-creed-unity": {
+  "appid": 289650,
+  "match": "Assassin's Creed® Unity",
   "score": 1.0,
   "source": "steam"
  },
@@ -256,6 +274,12 @@
  "call-of-duty-black-ops-iii": {
   "appid": 311210,
   "match": "Call of Duty®: Black Ops III",
+  "score": 1.0,
+  "source": "steam"
+ },
+ "call-of-duty-infinite-warfare": {
+  "appid": 292730,
+  "match": "Call of Duty®: Infinite Warfare",
   "score": 1.0,
   "source": "steam"
  },
@@ -473,6 +497,12 @@
   "source": "wikipedia",
   "url": "https://upload.wikimedia.org/wikipedia/en/6/6d/Dying_Light_2_cover_art.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
  },
+ "dying-light-the-beast": {
+  "appid": 3008130,
+  "match": "Dying Light: The Beast",
+  "score": 1.0,
+  "source": "steam"
+ },
  "ea-sports-fc-27": {
   "match": "EA Sports FC 27",
   "score": 1.0,
@@ -528,6 +558,12 @@
  "far-cry-4-far-cry-primal": {
   "source": "channel",
   "why": "набор из нескольких игр"
+ },
+ "far-cry-5": {
+  "appid": 552520,
+  "match": "Far Cry® 5",
+  "score": 1.0,
+  "source": "steam"
  },
  "far-cry-5-far-cry-new-dawn": {
   "source": "channel",
@@ -668,6 +704,12 @@
  "gta-vi-vyshla": {
   "source": "channel",
   "why": "не найдено"
+ },
+ "hades": {
+  "appid": 1145360,
+  "match": "Hades",
+  "score": 1.0,
+  "source": "steam"
  },
  "hades-ii": {
   "appid": 1145350,
@@ -926,6 +968,12 @@
  "monopoly": {
   "source": "channel",
   "why": "оставлена картинка из канала"
+ },
+ "monster-hunter-rise-sunbreak": {
+  "match": "Monster Hunter Rise",
+  "score": 0.81,
+  "source": "wikipedia",
+  "url": "https://upload.wikimedia.org/wikipedia/en/4/41/Monster_hunter_rise_cover.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
  },
  "mortal-kombat-1": {
   "match": "Mortal Kombat 1",
@@ -1612,6 +1660,12 @@
  "unravel-1-2-yarnny-bundle": {
   "source": "channel",
   "why": "оставлена картинка из канала"
+ },
+ "valheim": {
+  "appid": 892970,
+  "match": "Valheim",
+  "score": 1.0,
+  "source": "steam"
  },
  "ved-mak-3-dikaya-ohota": {
   "source": "channel",
