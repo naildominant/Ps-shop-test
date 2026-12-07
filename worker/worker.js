@@ -205,15 +205,30 @@ async function handleOrder(req, env, h, ctx) {
   const row = orderRow({ ...o, name, contact }, n);
   const mid = await sendTelegram(env, html, n ? { reply_markup: ordKb(n) } : {});
   const code = /^[a-z0-9]{8,32}$/.test(o.code || '') ? o.code : '';
+  // Мини-приложение Telegram: заказ пришёл с подписанными данными (initData). Подпись верна → сами связываем заявку с покупателем.
+  // Подпись неверна, устарела или данных нет → обычный путь (покупатель откроет бота по ссылке с кодом), заказ не ломается.
+  const tgu = typeof o.initData === 'string' && o.initData ? await tgVerify(env.BOT_TOKEN, o.initData).catch(() => null) : null;
+  let linked = false;
   if (n && env.STORE) {
     const keep = { expirationTtl: 60 * 60 * 24 * 180 };
     const lang = o.lang === 'uz' ? 'uz' : 'ru';
     const items = (o.items || []).slice(0, 30).map((i) => ({ title: String(i.title || '').slice(0, 120), option: String(i.option || '').slice(0, 40), price: Number(i.price) || 0 }));
-    await env.STORE.put(`order:${n}`, JSON.stringify({ html, row, mid, lang, items, total: Number(o.total) || 0, console: o.console, name, contact }), keep);
+    const rec = { html, row, mid, lang, items, total: Number(o.total) || 0, console: o.console, name, contact };
+    await env.STORE.put(`order:${n}`, JSON.stringify(rec), keep);
     if (code) await env.STORE.put(`ordc:${code}`, String(n), keep);
+    if (tgu && mid) {
+      const r = await ordTg(env, 'sendMessage', { chat_id: tgu.id, text: clientConfirm(rec, n), reply_markup: { inline_keyboard: [[{ text: L(rec, 'write'), url: `${MANAGER}?text=${encodeURIComponent(managerText(rec, n))}` }]] } });
+      if (r.ok) { // покупатель уже общался с ботом: подтверждение дошло
+        rec.client = tgu.id;
+        rec.clientName = tgu.username ? `@${tgu.username}` : [tgu.first_name, tgu.last_name].filter(Boolean).join(' ');
+        await env.STORE.put(`order:${n}`, JSON.stringify(rec), keep);
+        await ordRender(env, n, rec);
+        linked = true;
+      }
+    }
   }
   if (ctx) ctx.waitUntil(toSheet(env, row));
-  return json({ ok: !!mid, n }, mid ? 200 : 502, h);
+  return json({ ok: !!mid, n, linked }, mid ? 200 : 502, h);
 }
 
 async function handleEvent(req, env, h) {
@@ -278,6 +293,23 @@ const ORD_ST = {
   wait: { label: 'В обработке', icon: '⏳' },
   no: { label: 'Отказался', icon: '❌' },
 };
+// Проверка подписи Telegram Mini App (initData): HMAC-SHA256 с ключом от токена бота, не старше суток. Возвращает user или null.
+const sameStr = (a, b) => { a = String(a || ''); b = String(b || ''); if (!a || a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return !d; };
+async function tgVerify(token, initData, now = Date.now(), maxAge = 86400) {
+  if (!token || typeof initData !== 'string' || !initData || initData.length > 4096) return null;
+  const p = new URLSearchParams(initData), hash = p.get('hash');
+  if (!/^[0-9a-f]{64}$/.test(hash || '')) return null;
+  p.delete('hash');
+  const dcs = [...p.entries()].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)).map(([k, v]) => `${k}=${v}`).join('\n');
+  const enc = new TextEncoder();
+  const key = (k) => crypto.subtle.importKey('raw', k, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const secret = await crypto.subtle.sign('HMAC', await key(enc.encode('WebAppData')), enc.encode(token));
+  const sig = new Uint8Array(await crypto.subtle.sign('HMAC', await key(secret), enc.encode(dcs)));
+  if (!sameStr([...sig].map((b) => b.toString(16).padStart(2, '0')).join(''), hash)) return null;
+  const age = now / 1000 - (Number(p.get('auth_date')) || 0);
+  if (!(age <= maxAge) || age < -300) return null;
+  try { const u = JSON.parse(p.get('user') || 'null'); return u && Number.isFinite(Number(u.id)) ? u : null; } catch { return null; }
+}
 async function ordTg(env, method, body) {
   const r = await fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/${method}`, {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
@@ -368,7 +400,7 @@ async function clientHelp(env, chat, o) {
   await ordTg(env, 'sendMessage', { chat_id: chat,
     text: uz ? 'Bu PS SHOP buyurtmalar boti. Bu yerga saytdagi buyurtmangiz tasdig‘i va holati keladi. Savollar bo‘lsa, menejerga yozing.'
       : 'Это бот заказов PS SHOP. Сюда приходит подтверждение и статус вашей заявки с сайта. По любым вопросам напишите менеджеру.',
-    reply_markup: { inline_keyboard: [[{ text: L(o, 'write'), url: MANAGER }], [{ text: L(o, 'site'), url: uz ? 'https://psshop.uz/' : 'https://psshop.uz/ru/' }]] } });
+    reply_markup: { inline_keyboard: [[{ text: uz ? '🎮 Do‘kon' : '🎮 Магазин', web_app: { url: uz ? 'https://psshop.uz/' : 'https://psshop.uz/ru/' } }], [{ text: L(o, 'write'), url: MANAGER }], [{ text: L(o, 'site'), url: uz ? 'https://psshop.uz/' : 'https://psshop.uz/ru/' }]] } });
 }
 async function setOrderStatus(env, n, key, paid) {
   const raw = await env.STORE.get(`order:${n}`);
@@ -378,6 +410,7 @@ async function setOrderStatus(env, n, key, paid) {
   const sum = key === 'buy' ? Number(o.row[5]) || 0 : key === 'disc' ? paid : '';
   o.row[7] = st.label; o.row[11] = sum; o.row[12] = Date.now(); o.status = key;
   await env.STORE.put(`order:${n}`, JSON.stringify(o), { expirationTtl: 60 * 60 * 24 * 180 });
+  await oaTouch(env, n, o).catch(() => {}); // сводный список для /orderapp (не должен ломать смену статуса)
   await ordRender(env, n, o);
   await toSheet(env, o.row);
   if (o.client && !o.quiet && o.notified !== key && CLIENT_MSG[key]) {
@@ -385,7 +418,7 @@ async function setOrderStatus(env, n, key, paid) {
     const r = await ordTg(env, 'sendMessage', { chat_id: o.client, text: t, reply_markup: { inline_keyboard: [[{ text: L(o, 'write'), url: MANAGER }]] } });
     if (r.ok) { o.notified = key; await env.STORE.put(`order:${n}`, JSON.stringify(o), { expirationTtl: 60 * 60 * 24 * 180 }); }
   }
-  return { ok: true, text: `${st.icon} ${st.label}${o.client ? '' : ' (клиент не в боте, ему не пришло)'}` };
+  return { ok: true, text: `${st.icon} ${st.label}${o.client ? '' : ' (клиент не в боте, ему не пришло)'}`, o };
 }
 async function handleOrderBot(req, env, ctx) {
   const secret = env.STORE && await env.STORE.get('orderbot:secret');
@@ -412,6 +445,7 @@ async function handleOrderBot(req, env, ctx) {
   const msg = u.message;
   if (msg && msg.chat?.type === 'private') {
     const st = /^\/start(?:\s+(\S+))?/.exec(msg.text || '');
+    if (String(msg.chat.id) === owner && (/^\/orderapp(?:@\w+)?\s*$/.test(msg.text || '') || (st && !st[1]))) { await ownerPanel(env, msg.chat.id, new URL(req.url).origin); return new Response('ok'); }
     if (st) { await clientStart(env, msg, st[1]); return new Response('ok'); }
     if (String(msg.chat.id) !== owner) { await clientHelp(env, msg.chat.id, { lang: /^uz/.test(msg.from?.language_code || '') ? 'uz' : 'ru' }); return new Response('ok'); }
   }
@@ -434,6 +468,140 @@ async function handleOrderBot(req, env, ctx) {
   }
   return new Response('ok');
 }
+/* ---------- Мини-приложение Наиля /orderapp (заявки, цифры, задачи Сайтеру) и очередь Сайтера /sayterq ---------- */
+// Доступ ко всем /orderapp/api: верная подпись initData И user.id == CHAT_ID. Любой другой — 403 без данных.
+// Сводный список заявок хранится одним ключом KV oa:idx (не сотни чтений на открытие); KV не мгновенный, поэтому
+// после смены статуса приложение показывает ответ сервера (overlay), а запись в списке сравнивается по времени u.
+const OA_IDX = 'oa:idx', OA_TTL = 6 * 3600 * 1000, OA_MAX = 300, DAY_MS = 86400000;
+async function ownerPanel(env, chat, origin) {
+  await ordTg(env, 'sendMessage', { chat_id: chat, text: '📋 Заявки, цифры и задачи Сайтеру — в приложении ниже.',
+    reply_markup: { inline_keyboard: [[{ text: '📋 Заявки', web_app: { url: `${origin}/orderapp` } }], [{ text: '🎮 Магазин', web_app: { url: 'https://psshop.uz/ru/' } }]] } });
+}
+function oaItems(o) {
+  if (Array.isArray(o.items) && o.items.length) return o.items.slice(0, 30).map((i) => [String(i.title || ''), String(i.option || ''), Number(i.price) || 0]);
+  return String((o.row || [])[4] || '').split('\n').filter(Boolean).slice(0, 30).map((l) => { const m = /^(.*) \((.*)\) — [\d\s]+ uzs$/.exec(l); return m ? [m[1], m[2], 0] : [l, '', 0]; });
+}
+function oaEntry(n, o) {
+  const row = o.row || [];
+  return { n: Number(n), no: ON(n), t: Number(row[0]) || 0, name: String(o.name || row[1] || ''), contact: String(o.contact || row[2] || ''), console: String(o.console || row[3] || ''),
+    items: oaItems(o), total: Number(o.total) || Number(row[5]) || 0, st: o.status || '', paid: Number(row[11]) || 0, cl: o.client ? 1 : 0, u: Number(row[12]) || 0 };
+}
+const oaPaid = (e) => (e.st === 'disc' ? e.paid : e.st === 'buy' ? (e.paid || e.total) : 0);
+async function oaTouch(env, n, o) { // обновить запись в сводном списке (если она там уже есть)
+  if (!env.STORE) return;
+  let idx; try { idx = JSON.parse(await env.STORE.get(OA_IDX) || 'null'); } catch { idx = null; }
+  if (!idx || idx.v !== 1) return;
+  const i = idx.list.findIndex((e) => e.n === Number(n));
+  if (i < 0) return;
+  idx.list[i] = oaEntry(n, o);
+  await env.STORE.put(OA_IDX, JSON.stringify(idx));
+}
+// Список заявок: обычно 2 чтения (seq + список). Новые заявки дочитываются по одной; полная пересборка — раз в 6 часов или по кнопке.
+async function oaLoad(env, force, now = Date.now()) {
+  const seq = Number(await env.STORE.get('order:seq')) || 14;
+  let idx = null; try { idx = JSON.parse(await env.STORE.get(OA_IDX) || 'null'); } catch { /* пересоберём */ }
+  if (idx && idx.v !== 1) idx = null;
+  const full = !idx || now - idx.ts > OA_TTL || (force && now - idx.ts > 20000);
+  const from = full ? Math.max(15, seq - OA_MAX + 1) : idx.seq + 1;
+  const got = new Map(); let firstMissing = 0;
+  for (let a = from; a <= seq; a += 25) {
+    const ns = []; for (let n = a; n < Math.min(a + 25, seq + 1); n++) ns.push(n);
+    const raws = await Promise.all(ns.map((n) => env.STORE.get(`order:${n}`)));
+    raws.forEach((raw, k) => { if (!raw) { if (!firstMissing) firstMissing = ns[k]; return; } try { got.set(ns[k], oaEntry(ns[k], JSON.parse(raw))); } catch { /* битая запись */ } });
+  }
+  const map = new Map();
+  if (!full) for (const e of idx.list) map.set(e.n, e);
+  for (const [n, e] of got) { const old = idx && idx.list.find((x) => x.n === n); map.set(n, old && old.u > e.u ? old : e); } // свежее по времени смены статуса
+  const list = [...map.values()].sort((a, b) => a.n - b.n);
+  // заявка могла быть записана чуть позже счётчика: недавние пропуски перечитаем в следующий раз
+  const newSeq = firstMissing && seq - firstMissing < 10 ? firstMissing - 1 : seq;
+  const next = { v: 1, ts: full ? now : idx.ts, seq: newSeq, list };
+  if (full || got.size || newSeq !== idx.seq) await env.STORE.put(OA_IDX, JSON.stringify(next));
+  return list;
+}
+function oaStats(list, nowMs = Date.now()) {
+  const p = tashkentParts(nowMs), day0 = fromTashkent(p.y, p.mo, p.d, 0, 0);
+  const win = { today: day0, d7: day0 - 6 * DAY_MS, d30: day0 - 29 * DAY_MS };
+  const out = {};
+  for (const k of Object.keys(win)) {
+    const xs = list.filter((e) => e.t >= win[k] && e.t <= nowMs + 3600000);
+    const sold = xs.filter((e) => e.st === 'buy' || e.st === 'disc');
+    out[k] = { orders: xs.length, bought: sold.length, refused: xs.filter((e) => e.st === 'no').length, sum: sold.reduce((s, e) => s + oaPaid(e), 0) };
+  }
+  const top = (since) => {
+    const c = new Map();
+    for (const e of list) if (e.t >= since) for (const t of new Set(e.items.map((i) => i[0].trim()).filter(Boolean))) c.set(t, (c.get(t) || 0) + 1);
+    return [...c.entries()].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).slice(0, 10);
+  };
+  out.top = { 7: top(win.d7), 30: top(win.d30), all: top(0) };
+  return out;
+}
+async function oaAuth(env, initData) { // → user владельца или null
+  const u = await tgVerify(env.BOT_TOKEN, initData).catch(() => null);
+  return u && env.CHAT_ID && String(u.id) === String(env.CHAT_ID) ? u : null;
+}
+const oaBusy = new Set(); // защита от двойного нажатия внутри одного узла
+async function handleOrderAppApi(req, env) {
+  const deny = () => new Response('{"ok":false}', { status: 403, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+  if (!env.STORE) return deny();
+  const raw = await req.text().catch(() => ''); if (raw.length > 12000) return deny();
+  let b; try { b = JSON.parse(raw); } catch { return deny(); }
+  if (!(await oaAuth(env, b && b.initData))) return deny();
+  const out = (d, st = 200) => new Response(JSON.stringify(d), { status: st, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+  const op = b.op;
+  if (op === 'list') {
+    const now = Date.now(), list = await oaLoad(env, !!b.force, now);
+    return out({ ok: true, now, orders: list.slice().reverse(), stats: oaStats(list, now) });
+  }
+  if (op === 'status') {
+    const n = Number(b.n), key = String(b.key);
+    if (!Number.isInteger(n) || n < 1 || !ORD_ST[key]) return out({ ok: false, text: 'Не понял' }, 400);
+    let paid = 0;
+    if (key === 'disc') { paid = parseSum(b.sum); if (!paid) return out({ ok: false, text: 'Не понял сумму' }); }
+    if (oaBusy.has(n)) return out({ ok: false, text: 'Уже обрабатываю, подождите' });
+    oaBusy.add(n);
+    try {
+      const rawo = await env.STORE.get(`order:${n}`);
+      if (!rawo) return out({ ok: false, text: `Заявка №${ON(n)} не найдена` });
+      const cur = JSON.parse(rawo);
+      if (cur.status === key && (key !== 'disc' || Number(cur.row[11]) === paid)) return out({ ok: true, text: 'Этот статус уже стоит', order: oaEntry(n, cur) });
+      const r = await setOrderStatus(env, n, key, paid);
+      return out({ ok: r.ok, text: r.text, order: r.o ? oaEntry(n, r.o) : undefined });
+    } finally { oaBusy.delete(n); }
+  }
+  if (op === 'tasks') return out({ ok: true, tasks: (await sqLoad(env)).list.slice().reverse() });
+  if (op === 'taskAdd') {
+    const text = String(b.text || '').trim();
+    if (!text || text.length > 2000) return out({ ok: false, text: 'Напишите задачу (до 2000 знаков)' });
+    const q = await sqLoad(env);
+    if (q.list.filter((t) => t.st === 'new').length >= 30) return out({ ok: false, text: 'Слишком много невзятых задач' });
+    q.seq += 1; q.list.push({ id: q.seq, text, st: 'new', ts: Date.now() });
+    await sqSave(env, q);
+    return out({ ok: true, tasks: q.list.slice().reverse() });
+  }
+  return out({ ok: false }, 400);
+}
+// Очередь задач Сайтеру: приложение → KV sq:q → Мак забирает через POST /sayterq (ключ SAYTER_KEY). По образцу /brain Маркус-бота.
+async function sqLoad(env) { let q; try { q = JSON.parse(await env.STORE.get('sq:q') || 'null'); } catch { q = null; } return q && Array.isArray(q.list) ? q : { seq: 0, list: [] }; }
+async function sqSave(env, q) { q.list = q.list.slice(-100); await env.STORE.put('sq:q', JSON.stringify(q)); }
+async function handleSayterQueue(req, env) {
+  const no = () => new Response('{"ok":false}', { status: 403, headers: { 'Content-Type': 'application/json' } });
+  if (!env.SAYTER_KEY || !env.STORE || !sameStr(req.headers.get('x-sayter-key'), env.SAYTER_KEY)) return no();
+  const b = await req.json().catch(() => ({}));
+  const q = await sqLoad(env), ids = (a) => (Array.isArray(a) ? a : []).map((i) => q.list.find((t) => t.id === Number(i))).filter(Boolean);
+  let changed = false; const finished = [];
+  for (const t of ids(b.taken)) if (t.st === 'new') { t.st = 'taken'; t.tk = Date.now(); changed = true; }
+  for (const t of ids(b.done)) if (t.st === 'taken') { t.st = 'done'; t.dn = Date.now(); changed = true; finished.push(t); }
+  if (changed) await sqSave(env, q);
+  for (const t of finished) await ordTg(env, 'sendMessage', { chat_id: env.CHAT_ID, text: `✅ Сайтер сделал: ${t.text.slice(0, 300)}` });
+  return new Response(JSON.stringify({ ok: true, tasks: q.list.filter((t) => t.st === 'new').map((t) => ({ id: t.id, text: t.text })) }), { headers: { 'Content-Type': 'application/json' } });
+}
+const ORDERAPP_HTML = /*ORDERAPP_HTML*/"<!doctype html>\n<html lang=\"ru\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no\">\n<meta name=\"robots\" content=\"noindex\">\n<title>PS SHOP: заявки</title>\n<script src=\"https://telegram.org/js/telegram-web-app.js\"></script>\n<style>\n:root { --bg:#0b0a18; --card:#16152b; --card2:#1d1c38; --line:#2b2a4d; --text:#f2f1ff; --mute:#9d9bc4; --acc:#8b7bff; --ok:#3ddc97; --warn:#ffb84d; --bad:#ff6b7a; --top:var(--tg-content-safe-area-inset-top,0px); }\n* { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }\nhtml, body { margin:0; background:var(--bg); color:var(--text); font:17px/1.4 -apple-system, \"SF Pro Text\", system-ui, sans-serif; }\nbody { padding:calc(12px + var(--top)) 14px calc(96px + env(safe-area-inset-bottom,0px)); max-width:640px; margin:0 auto; }\nh1 { font-size:24px; margin:4px 0 12px; }\n.tabs { position:fixed; left:0; right:0; bottom:0; z-index:20; display:flex; gap:8px; padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px)); background:rgba(11,10,24,.96); border-top:1px solid var(--line); max-width:640px; margin:0 auto; }\n.tabs button { flex:1; min-height:56px; border:0; border-radius:16px; background:var(--card); color:var(--mute); font-weight:600; font-size:16px; line-height:1.1; font-family:inherit; }\n.tabs button b { display:block; font-size:22px; margin-bottom:2px; }\n.tabs button.on { background:var(--acc); color:#fff; }\n.chips { display:flex; gap:8px; overflow-x:auto; padding:2px 0 12px; margin:0 -14px; padding-left:14px; padding-right:14px; scrollbar-width:none; }\n.chips::-webkit-scrollbar { display:none; }\n.chip { flex:none; min-height:44px; padding:0 16px; border-radius:22px; border:1px solid var(--line); background:var(--card); color:var(--text); font-weight:600; font-size:16px; font-family:inherit; }\n.chip.on { background:var(--acc); border-color:var(--acc); }\n.chip i { font-style:normal; color:var(--mute); margin-left:6px; }\n.chip.on i { color:#e4e0ff; }\n.card { background:var(--card); border:1px solid var(--line); border-radius:20px; padding:16px; margin-bottom:12px; }\n.row { display:flex; justify-content:space-between; align-items:center; gap:10px; }\n.no { font-size:22px; font-weight:700; }\n.date { color:var(--mute); font-size:15px; }\n.badge { display:inline-block; padding:5px 12px; border-radius:14px; font-size:15px; font-weight:600; background:var(--card2); }\n.b-buy, .b-disc { color:var(--ok); } .b-wait { color:var(--warn); } .b-no { color:var(--bad); } .b-new { color:var(--acc); }\n.games { margin:10px 0; padding:0; list-style:none; }\n.games li { padding:3px 0; font-size:17px; }\n.games small { color:var(--mute); }\n.sum { font-size:22px; font-weight:700; margin:6px 0 4px; }\n.who { color:var(--mute); font-size:16px; margin-bottom:10px; word-break:break-word; }\n.btn { display:flex; align-items:center; justify-content:center; gap:6px; min-height:52px; width:100%; border:0; border-radius:16px; background:var(--acc); color:#fff; font-weight:700; font-size:17px; font-family:inherit; text-decoration:none; }\n.btn.ghost { background:var(--card2); }\n.btn[disabled] { opacity:.5; }\n.grid2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; }\n.st { min-height:52px; border:1px solid var(--line); border-radius:16px; background:var(--card2); color:var(--text); font-weight:600; font-size:16px; font-family:inherit; }\n.st.cur { border-color:var(--acc); box-shadow:inset 0 0 0 2px var(--acc); }\n.st[disabled] { opacity:.5; }\n.empty, .hint { color:var(--mute); text-align:center; padding:28px 8px; }\n.hint { padding:10px 4px; font-size:15px; text-align:left; }\n.stat3 { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:12px; }\n.stat3 .card { margin:0; padding:12px 10px; text-align:center; }\n.stat3 small { color:var(--mute); display:block; font-size:14px; }\n.stat3 b { font-size:26px; display:block; margin:4px 0; }\n.stat3 span { font-size:14px; color:var(--mute); }\n.big { font-size:20px; font-weight:700; }\n.top-row { display:flex; justify-content:space-between; gap:10px; padding:8px 0; border-bottom:1px solid var(--line); }\n.top-row:last-child { border:0; }\ntextarea { width:100%; min-height:120px; padding:14px; border-radius:16px; border:1px solid var(--line); background:var(--card2); color:var(--text); font-size:17px; line-height:1.4; font-family:inherit; resize:vertical; }\ninput.sumin { width:100%; min-height:54px; padding:0 14px; border-radius:16px; border:1px solid var(--line); background:var(--card2); color:var(--text); font-size:20px; font-family:inherit; margin:10px 0; }\n.sheet-bg { position:fixed; inset:0; z-index:50; background:rgba(0,0,0,.6); display:flex; align-items:flex-end; justify-content:center; }\n.sheet { width:100%; max-width:640px; background:var(--card); border-radius:24px 24px 0 0; padding:20px 16px calc(20px + env(safe-area-inset-bottom,0px)); }\n.sheet h3 { margin:0 0 8px; font-size:21px; }\n.sheet p { margin:0 0 12px; color:var(--mute); }\n.sheet .grid2 { margin-top:6px; }\n.toast { position:fixed; left:50%; bottom:calc(92px + env(safe-area-inset-bottom,0px)); transform:translateX(-50%); z-index:60; background:#fff; color:#111; padding:12px 18px; border-radius:16px; font-weight:600; max-width:90%; text-align:center; }\n.toast.err { background:var(--bad); color:#fff; }\n.upd { color:var(--mute); font-size:14px; text-align:center; margin:4px 0 10px; }\n.link { background:none; border:0; color:var(--acc); font-weight:600; font-size:16px; font-family:inherit; padding:8px; }\n</style>\n</head>\n<body>\n<h1 id=\"ttl\">Заявки</h1>\n<div id=\"view\"><div class=\"empty\">Загружаю…</div></div>\n<nav class=\"tabs\" id=\"tabs\">\n  <button data-t=\"orders\" class=\"on\"><b>📋</b>Заявки</button>\n  <button data-t=\"stats\"><b>📊</b>Цифры</button>\n  <button data-t=\"sayter\"><b>🛠</b>Сайтеру</button>\n</nav>\n<script>\n(function () {\n  'use strict';\n  var tg = window.Telegram && window.Telegram.WebApp;\n  var ID = (tg && tg.initData) || '';\n  try { if (tg) { tg.ready(); tg.expand(); tg.setHeaderColor('#0b0a18'); tg.setBackgroundColor('#0b0a18'); } } catch (e) {}\n  var view = document.getElementById('view'), ttl = document.getElementById('ttl');\n  var S = { tab: 'orders', orders: null, stats: null, filter: 'all', top: '30', tasks: null, over: {}, upd: 0, busy: {}, sending: false };\n  var ST = { buy: ['✅', 'Купил'], disc: ['💸', 'Купил со скидкой'], wait: ['⏳', 'В обработке'], no: ['❌', 'Отказался'] };\n\n  function esc(s) { return String(s == null ? '' : s).replace(/[&<>\"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' }[c]; }); }\n  function money(n) { return Number(n || 0).toLocaleString('ru-RU').replace(/\\s/g, ' '); }\n  function pad(n) { return (n < 10 ? '0' : '') + n; }\n  function when(ms) { var d = new Date(Number(ms) + 5 * 3600000); return pad(d.getUTCDate()) + '.' + pad(d.getUTCMonth() + 1) + ', ' + pad(d.getUTCHours()) + ':' + pad(d.getUTCMinutes()); }\n  function toast(t, err) { var e = document.createElement('div'); e.className = 'toast' + (err ? ' err' : ''); e.textContent = t; document.body.appendChild(e); setTimeout(function () { e.remove(); }, 2600); }\n\n  function api(op, extra) {\n    return fetch('/orderapp/api', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ initData: ID, op: op }, extra || {})) })\n      .then(function (r) { if (r.status === 403) throw new Error('403'); return r.json(); });\n  }\n  function fail(e) {\n    if (e && e.message === '403') view.innerHTML = '<div class=\"empty\">Нет доступа.<br>Откройте это приложение из бота PS SHOP на своём телефоне. Если уже так открыли и видите это, закройте и откройте заново.</div>';\n    else toast('Нет связи. Попробуйте ещё раз', true);\n  }\n\n  // что видно сейчас: данные сервера + свежие ваши изменения (KV сервера обновляется не мгновенно)\n  function merged() {\n    return (S.orders || []).map(function (o) { var v = S.over[o.n]; return v && v.u >= o.u ? v : o; });\n  }\n  function link(o) {\n    var c = String(o.contact || '').trim(), m = c.match(/^@?([a-zA-Z][a-zA-Z0-9_]{4,31})$/), ph = c.replace(/[^\\d+]/g, '');\n    if (m) return { href: 'https://t.me/' + m[1], text: '✍️ Написать в Telegram', tg: true };\n    if (ph.length >= 9) return { href: 'https://t.me/' + (ph[0] === '+' ? ph : '+' + ph), text: '✍️ Написать', tg: true, tel: 'tel:' + ph };\n    return null;\n  }\n  function badge(o) { var k = o.st; return k && ST[k] ? '<span class=\"badge b-' + k + '\">' + ST[k][0] + ' ' + ST[k][1] + (k === 'disc' && o.paid ? ' · ' + money(o.paid) : '') + '</span>' : '<span class=\"badge b-new\">🆕 Новая</span>'; }\n\n  function renderOrders() {\n    ttl.textContent = 'Заявки';\n    if (!S.orders) { view.innerHTML = '<div class=\"empty\">Загружаю…</div>'; return; }\n    var all = merged().slice().sort(function (a, b) { return b.n - a.n; });\n    var F = [['all', 'Все', function () { return true; }], ['new', 'Новые', function (o) { return !o.st; }], ['wait', 'В обработке', function (o) { return o.st === 'wait'; }], ['buy', 'Купил', function (o) { return o.st === 'buy'; }], ['disc', 'Со скидкой', function (o) { return o.st === 'disc'; }], ['no', 'Отказ', function (o) { return o.st === 'no'; }]];\n    var cur = F.filter(function (f) { return f[0] === S.filter; })[0] || F[0];\n    var html = '<div class=\"chips\">' + F.map(function (f) { return '<button class=\"chip' + (f[0] === S.filter ? ' on' : '') + '\" data-f=\"' + f[0] + '\">' + f[1] + '<i>' + all.filter(f[2]).length + '</i></button>'; }).join('') + '</div>';\n    var list = all.filter(cur[2]);\n    html += '<div class=\"upd\">Обновлено ' + (S.upd ? when(S.upd) : '') + ' · <button class=\"link\" data-act=\"reload\">Обновить</button></div>';\n    if (!list.length) html += '<div class=\"empty\">Тут пока пусто</div>';\n    html += list.map(function (o) {\n      var l = link(o), b = S.busy[o.n];\n      return '<div class=\"card\" data-n=\"' + o.n + '\"><div class=\"row\"><span class=\"no\">№' + o.no + '</span><span class=\"date\">' + when(o.t) + '</span></div>'\n        + '<div style=\"margin-top:8px\">' + badge(o) + (o.cl ? ' <span class=\"date\">· клиент в боте</span>' : '') + '</div>'\n        + '<ul class=\"games\">' + (o.items || []).map(function (i) { return '<li>🎮 ' + esc(i[0]) + ' <small>' + esc(i[1]) + '</small></li>'; }).join('') + '</ul>'\n        + '<div class=\"sum\">' + money(o.total) + ' сум</div>'\n        + '<div class=\"who\">' + esc(o.name) + ' · ' + esc(o.contact) + ' · ' + esc(o.console) + '</div>'\n        + (l ? '<div class=\"grid2\" style=\"margin:0 0 4px;grid-template-columns:' + (l.tel ? '1fr 1fr' : '1fr') + '\"><a class=\"btn ghost\" href=\"' + esc(l.href) + '\" data-tg=\"1\">' + l.text + '</a>' + (l.tel ? '<a class=\"btn ghost\" href=\"' + esc(l.tel) + '\">📞 Позвонить</a>' : '') + '</div>' : '')\n        + '<div class=\"grid2\">' + ['buy', 'disc', 'wait', 'no'].map(function (k) { return '<button class=\"st' + (o.st === k ? ' cur' : '') + '\" data-n=\"' + o.n + '\" data-k=\"' + k + '\"' + (b ? ' disabled' : '') + '>' + ST[k][0] + ' ' + ST[k][1] + '</button>'; }).join('') + '</div></div>';\n    }).join('');\n    view.innerHTML = html;\n  }\n\n  function renderStats() {\n    ttl.textContent = 'Цифры';\n    var s = S.stats; if (!s) { view.innerHTML = '<div class=\"empty\">Загружаю…</div>'; return; }\n    var names = { today: 'Сегодня', d7: '7 дней', d30: '30 дней' };\n    var html = '<div class=\"stat3\">' + ['today', 'd7', 'd30'].map(function (k) { var p = s[k]; return '<div class=\"card\"><small>' + names[k] + '</small><b>' + p.orders + '</b><span>заявок</span><div class=\"big\" style=\"margin-top:8px\">' + p.bought + '</div><span>купили</span></div>'; }).join('') + '</div>';\n    html += '<div class=\"card\"><div class=\"row\"><span>Продажи сегодня</span><span class=\"big\">' + money(s.today.sum) + '</span></div><div class=\"row\" style=\"margin-top:8px\"><span>За 7 дней</span><span class=\"big\">' + money(s.d7.sum) + '</span></div><div class=\"row\" style=\"margin-top:8px\"><span>За 30 дней</span><span class=\"big\">' + money(s.d30.sum) + '</span></div><div class=\"hint\" style=\"padding:8px 0 0\">В сумах. Считаю заявки со статусом «Купил» и «Купил со скидкой», по дате заявки.</div></div>';\n    html += '<div class=\"chips\" style=\"padding-top:6px\">' + [['7', '7 дней'], ['30', '30 дней'], ['all', 'Всё время']].map(function (x) { return '<button class=\"chip' + (S.top === x[0] ? ' on' : '') + '\" data-top=\"' + x[0] + '\">' + x[1] + '</button>'; }).join('') + '</div>';\n    var top = (s.top && s.top[S.top]) || [];\n    html += '<div class=\"card\"><div class=\"big\" style=\"margin-bottom:6px\">Что чаще заказывают</div>' + (top.length ? top.map(function (t, i) { return '<div class=\"top-row\"><span>' + (i + 1) + '. ' + esc(t[0]) + '</span><b>' + t[1] + '</b></div>'; }).join('') : '<div class=\"empty\" style=\"padding:12px\">Пока нет заявок</div>') + '</div>';\n    html += '<div class=\"hint\">Посетители сайта здесь не показаны: они пишутся в таблицу CRM, лист «Посетители».</div>';\n    view.innerHTML = html;\n  }\n\n  var TN = { new: ['🕒', 'В очереди', 'b-wait'], taken: ['🛠', 'Сайтер взял', 'b-new'], done: ['✅', 'Сделано', 'b-buy'] };\n  function renderSayter() {\n    ttl.textContent = 'Задача Сайтеру';\n    var html = '<div class=\"card\"><textarea id=\"tt\" maxlength=\"2000\" placeholder=\"Что сделать на сайте? Пишите как есть, своими словами.\"></textarea><button class=\"btn\" id=\"tsend\" style=\"margin-top:10px\"' + (S.sending ? ' disabled' : '') + '>Отправить задачу</button></div>';\n    if (!S.tasks) html += '<div class=\"empty\">Загружаю…</div>';\n    else if (!S.tasks.length) html += '<div class=\"empty\">Задач пока нет</div>';\n    else html += S.tasks.map(function (t) { var x = TN[t.st] || TN.new; return '<div class=\"card\"><div class=\"row\"><span class=\"no\">С' + t.id + '</span><span class=\"badge ' + x[2] + '\">' + x[0] + ' ' + x[1] + '</span></div><div style=\"margin:8px 0 4px;white-space:pre-wrap;word-break:break-word\">' + esc(t.text) + '</div><div class=\"date\">Отправлено ' + when(t.ts) + (t.dn ? ' · сделано ' + when(t.dn) : t.tk ? ' · взято ' + when(t.tk) : '') + '</div></div>'; }).join('');\n    var keep = document.getElementById('tt'); var val = keep ? keep.value : '';\n    view.innerHTML = html; var n = document.getElementById('tt'); if (n) n.value = val;\n  }\n\n  function render() { ({ orders: renderOrders, stats: renderStats, sayter: renderSayter })[S.tab](); }\n\n  function loadOrders(force) {\n    return api('list', { force: force ? 1 : 0 }).then(function (r) {\n      if (!r.ok) throw new Error('bad');\n      S.orders = r.orders; S.stats = r.stats; S.upd = r.now;\n      Object.keys(S.over).forEach(function (n) { var s = r.orders.filter(function (o) { return o.n == n; })[0]; if (s && s.u >= S.over[n].u) delete S.over[n]; });\n      if (S.tab !== 'sayter') render();\n    }).catch(fail);\n  }\n  function loadTasks() { return api('tasks').then(function (r) { if (r.ok) { S.tasks = r.tasks; if (S.tab === 'sayter') render(); } }).catch(fail); }\n\n  function sheet(title, text, extra, okText, onOk) {\n    var bg = document.createElement('div'); bg.className = 'sheet-bg';\n    bg.innerHTML = '<div class=\"sheet\"><h3>' + esc(title) + '</h3><p>' + esc(text) + '</p>' + (extra || '') + '<div class=\"grid2\"><button class=\"btn ghost\" data-x=\"no\">Отмена</button><button class=\"btn\" data-x=\"ok\">' + esc(okText) + '</button></div></div>';\n    document.body.appendChild(bg);\n    var inp = bg.querySelector('input'); if (inp) setTimeout(function () { inp.focus(); }, 80);\n    bg.addEventListener('click', function (e) {\n      var x = e.target.closest('[data-x]');\n      if (e.target === bg || (x && x.dataset.x === 'no')) { bg.remove(); return; }\n      if (x && x.dataset.x === 'ok') { var v = inp ? inp.value : ''; if (onOk(v, bg) !== false) bg.remove(); }\n    });\n  }\n  function setStatus(n, k, sumText) {\n    if (S.busy[n]) return; S.busy[n] = 1; render();\n    api('status', { n: n, key: k, sum: sumText || '' }).then(function (r) {\n      delete S.busy[n];\n      if (r.ok && r.order) { S.over[n] = r.order; var i = S.orders.map(function (o) { return o.n; }).indexOf(n); if (i >= 0 && S.orders[i].u <= r.order.u) S.orders[i] = r.order; toast(r.text || 'Готово'); }\n      else toast(r.text || 'Не получилось', true);\n      render();\n    }).catch(function (e) { delete S.busy[n]; render(); fail(e); });\n  }\n  function askStatus(n, k) {\n    var o = merged().filter(function (x) { return x.n === n; })[0]; if (!o) return;\n    var what = ST[k][0] + ' «' + ST[k][1] + '»';\n    var note = (k === 'buy' || k === 'disc') ? (o.cl ? 'Клиенту в боте придёт «Спасибо за покупку».' : 'Клиент не в боте, ему ничего не придёт.')\n      : k === 'wait' ? (o.cl ? 'Клиенту в боте придёт «Заявка в работе».' : 'Клиент не в боте, ему ничего не придёт.') : 'Клиенту ничего не отправляется.';\n    if (o.st === k && k !== 'disc') { toast('Уже стоит этот статус'); return; }\n    if (k === 'disc') {\n      sheet('Заявка №' + o.no, 'За сколько купили со скидкой? ' + note, '<input class=\"sumin\" inputmode=\"numeric\" placeholder=\"Например 950000 или 950к\" value=\"' + (o.paid || '') + '\">', 'Записать', function (v, bg) {\n        if (!/\\d/.test(v)) { toast('Напишите сумму цифрами', true); return false; }\n        setStatus(n, k, v);\n      });\n    } else sheet('Заявка №' + o.no, 'Поставить ' + what + '? ' + note, '', 'Да, поставить', function () { setStatus(n, k); });\n  }\n\n  function open(tab) {\n    S.tab = tab;\n    [].forEach.call(document.querySelectorAll('#tabs button'), function (b) { b.classList.toggle('on', b.dataset.t === tab); });\n    render();\n    if (tab === 'sayter') loadTasks(); else if (!S.orders) loadOrders();\n  }\n\n  document.addEventListener('click', function (e) {\n    var t;\n    if ((t = e.target.closest('#tabs button'))) return open(t.dataset.t);\n    if ((t = e.target.closest('[data-f]'))) { S.filter = t.dataset.f; return render(); }\n    if ((t = e.target.closest('[data-top]'))) { S.top = t.dataset.top; return render(); }\n    if ((t = e.target.closest('[data-act=\"reload\"]'))) { toast('Обновляю…'); return loadOrders(true); }\n    if ((t = e.target.closest('.st'))) return askStatus(Number(t.dataset.n), t.dataset.k);\n    if ((t = e.target.closest('a[data-tg]'))) { if (tg && tg.openTelegramLink) { e.preventDefault(); tg.openTelegramLink(t.getAttribute('href')); } return; }\n    if (e.target.closest('#tsend')) {\n      if (S.sending) return; var v = document.getElementById('tt').value.trim(); if (!v) return toast('Напишите, что сделать', true);\n      S.sending = true; render();\n      api('taskAdd', { text: v }).then(function (r) { S.sending = false; if (r.ok) { S.tasks = r.tasks; toast('Задача отправлена'); document.getElementById('tt') && (document.getElementById('tt').value = ''); } else toast(r.text || 'Не отправилось', true); render(); var n = document.getElementById('tt'); if (n && !r.ok) n.value = v; })\n        .catch(function (er) { S.sending = false; render(); fail(er); });\n    }\n  });\n\n  if (!ID) { view.innerHTML = '<div class=\"empty\">Это приложение открывается из бота PS SHOP в Telegram.</div>'; return; }\n  loadOrders();\n  setInterval(function () { if (!document.hidden && S.tab === 'orders' && !Object.keys(S.busy).length && !document.querySelector('.sheet-bg')) loadOrders(); }, 60000);\n})();\n</script>\n</body>\n</html>\n"/*END_ORDERAPP_HTML*/;
+function handleOrderAppPage() {
+  return new Response(ORDERAPP_HTML, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer',
+    'Content-Security-Policy': "default-src 'none'; script-src 'unsafe-inline' https://telegram.org; style-src 'unsafe-inline'; connect-src 'self'; img-src data:" } });
+}
+
 // T2 23.11: GET /orderbot/resend?key=<секрет>&from=1&to=17 — заново шлёт владельцу старые заявки с кнопками статуса.
 // Клиентам при отметке старой заявки ничего не уходит (quiet).
 async function handleOrderBotResend(req, env) {
@@ -1838,6 +2006,9 @@ export default {
     if (req.method === 'POST' && pathname === '/orderbot') return handleOrderBot(req, env, ctx);
     if (req.method === 'GET' && pathname === '/orderbot/setup') return handleOrderBotSetup(req, env);
     if (req.method === 'GET' && pathname === '/orderbot/resend') return handleOrderBotResend(req, env);
+    if (req.method === 'GET' && pathname === '/orderapp') return handleOrderAppPage();
+    if (req.method === 'POST' && pathname === '/orderapp/api') return handleOrderAppApi(req, env);
+    if (req.method === 'POST' && pathname === '/sayterq') return handleSayterQueue(req, env);
     if (req.method === 'POST' && pathname === '/order') return handleOrder(req, env, h, ctx);
     if (req.method === 'POST' && pathname === '/event') return handleEvent(req, env, h);
     if (req.method === 'POST' && pathname === '/visit') return handleVisit(req, env, h, ctx);
