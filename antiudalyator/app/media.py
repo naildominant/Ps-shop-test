@@ -2,6 +2,7 @@
 import asyncio
 import logging
 import re
+import shutil
 from datetime import datetime
 from html import escape
 from pathlib import Path
@@ -99,13 +100,17 @@ def extract(m: Message) -> tuple[dict, int | None, str]:
     return rec, (media[3] if media else None), (media[4] if media else "")
 
 
-async def download(bot: Bot, rec: dict, size: int | None, ext: str) -> str | None:
+async def download(bot: Bot, rec: dict, size: int | None, ext: str, folder: Path | None = None,
+                   min_free: int = 0) -> str | None:
     """Скачать медиа до лимита на диск. Ошибка — не страшно, останется file_id."""
     if not rec["file_id"] or (size or 0) > settings.max_download_bytes:
         return None
-    settings.media_dir.mkdir(parents=True, exist_ok=True)
+    folder = folder or settings.media_dir
+    folder.mkdir(parents=True, exist_ok=True)
+    if min_free and shutil.disk_usage(folder).free < min_free:
+        return None
     safe_ext = re.sub(r"[^A-Za-z0-9.]", "", ext)[:10]
-    path = settings.media_dir / f"{rec['chat_id']}_{rec['message_id']}_{rec['file_unique_id']}{safe_ext}"
+    path = folder / f"{rec['chat_id']}_{rec['message_id']}_{rec['file_unique_id']}{safe_ext}"
     try:
         await bot.download(rec["file_id"], destination=path)
         return str(path)
@@ -175,21 +180,23 @@ async def _call(fn, **kw):
     raise RuntimeError("flood limit")
 
 
-async def send_text(bot: Bot, html: str, reply_to: int | None = None, reply_markup=None) -> Message | None:
+async def send_text(bot: Bot, html: str, reply_to: int | None = None, reply_markup=None,
+                    chat_id: int | None = None) -> Message | None:
     try:
         return await _call(
             bot.send_message,
-            chat_id=settings.owner_id,
+            chat_id=chat_id or settings.owner_id,
             text=html,
             reply_parameters=ReplyParameters(message_id=reply_to) if reply_to else None,
             reply_markup=reply_markup,
         )
     except (TelegramBadRequest, TelegramForbiddenError) as exc:
-        log.error("cannot message owner: %s (напишите боту /start)", type(exc).__name__)
+        log.error("cannot message %s: %s (нужно написать боту /start)",
+                  "client" if chat_id and chat_id != settings.owner_id else "owner", type(exc).__name__)
         return None
 
 
-async def send_with_media(bot: Bot, rec: dict, caption: str) -> None:
+async def send_with_media(bot: Bot, rec: dict, caption: str, chat_id: int | None = None) -> None:
     """Отправить медиа тем же типом с подписью; если нельзя подписать — текст + медиа ответом."""
     mt = rec["media_type"]
     sources = []
@@ -201,13 +208,13 @@ async def send_with_media(bot: Bot, rec: dict, caption: str) -> None:
     head_id = None
     cap = caption
     if mt in NO_CAPTION or len(strip(caption)) > CAPTION_LIMIT:
-        head = await send_text(bot, caption)
+        head = await send_text(bot, caption, chat_id=chat_id)
         head_id = head.message_id if head else None
         cap = None
 
     method = getattr(bot, f"send_{mt}")
     for src in sources:
-        kw = {"chat_id": settings.owner_id, mt: src}
+        kw = {"chat_id": chat_id or settings.owner_id, mt: src}
         if cap:
             kw["caption"] = cap
         if head_id:
@@ -220,6 +227,6 @@ async def send_with_media(bot: Bot, rec: dict, caption: str) -> None:
 
     note = "\n<i>(медиа не удалось восстановить)</i>"
     if head_id:
-        await send_text(bot, note.strip(), reply_to=head_id)
+        await send_text(bot, note.strip(), reply_to=head_id, chat_id=chat_id)
     else:
-        await send_text(bot, caption + note)
+        await send_text(bot, caption + note, chat_id=chat_id)
