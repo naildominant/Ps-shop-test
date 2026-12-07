@@ -1,6 +1,6 @@
 # OLXIK: тексты на первую неделю (7 объявлений, по одному в день, 05:31)
 
-Подготовлено 07.12.2026. Ничего не опубликовано, кабинет OLX не открывался.
+Подготовлено 07.12.2026. Тексты и фото одобрены Наилем 08.12.2026 (оплата ещё НЕ одобрена). Ничего не опубликовано, кабинет OLX не открывался.
 Общее: телефона, ссылок и Telegram в тексте нет, призыв — кнопка «Позвонить». Цена в поле — в сумах. Игры: 50 000 сум — цена установки (правило 15), цены игр в тексте не пишем. PS Plus: цены из `data/services.json`. Гарантия 5 лет, поддержка 24/7, «навсегда» — из памяти OLXIK и flagmany.md.
 Пути картинок — от папки `~/Work/PS-Shop/Ps-shop-test/`. Все пути проверены, файлы есть.
 Категория везде: раздел «Игры для приставок» (как у живых объявлений). В кабинете сверить название раздела.
@@ -43,14 +43,12 @@ Qo‘ng‘iroq qiling — e’londagi «Qo‘ng‘iroq qilish» tugmasi. Javob b
 **Заголовок:** PS Plus Toshkent | Essential Extra Deluxe | obuna PS4 PS5
 **Категория:** Игры для приставок (как у живого русского PS Plus)
 **Цена в поле:** 269 000 so‘m
-**Картинки по порядку (7, все есть):**
+**Картинки по порядку (5, все есть):**
 1. designer/output/olx/olx_plus_uz.jpg
 2. designer/output/olx/plus/A1_review_uz.jpg
 3. designer/output/olx/plus/A2_review_uz.jpg
 4. designer/output/olx/plus/A3_review_uz.jpg
-5. designer/output/olx/plus/B1_screenshot.jpg
-6. designer/output/olx/plus/B2_screenshot.jpg
-7. designer/output/olx/plus/C_tariffs_uz.jpg
+5. designer/output/olx/plus/C_tariffs_uz.jpg
 
 **Описание:**
 ```
@@ -69,15 +67,17 @@ Nega PS SHOP:
 Qo‘ng‘iroq qiling — e’londagi «Qo‘ng‘iroq qilish» tugmasi. Javob beramiz va hammasini tushuntiramiz.
 ```
 Проверка: текст слово в слово из `flagmany.md`; все цены совпадают с `data/services.json`; картинка C_tariffs_uz с теми же ценами (просмотрена). Оговорки: 1) на фото 5 и 6 (B1, B2) внутри скриншотов отзывов виден Telegram-ник @Gaynullin_Nail. В тексте его нет, но OLX может заметить; при отклонении убрать эти два фото. 2) «3 yildan ortiq» против «2 года» в других текстах — открытый вопрос 3.
+Фото: Фото B1, B2 с ником убраны 08.12; прежняя оговорка про них снята.
 
 ## День 3 — Mortal Kombat 1, русский
 **Заголовок:** Mortal Kombat 1 для PS5 в Ташкенте | установка, навсегда, гарантия
 **Категория:** Игры для приставок
 **Цена в поле:** 50 000 сум
-**Картинки по порядку (3, все есть):**
-1. data/covers-official/mortal-kombat-1.jpg (обложка игры, 288x346, маленькая)
-2. designer/output/olx/fun/mk1_ru.jpg
-3. designer/output/olx/fun/mk1_select.jpg
+**Картинки по порядку (4, все есть):**
+1. designer/output/olx/week1/mk1_cover_ru.jpg
+2. designer/output/olx/week1/mk1_info_ru.jpg
+3. designer/output/olx/fun/mk1_ru.jpg
+4. designer/output/olx/fun/mk1_select.jpg
 
 **Описание:**
 ```
@@ -93,14 +93,15 @@ Mortal Kombat 1 — культовый файтинг для PlayStation 5: яр
 Звоните — кнопка «Позвонить» в объявлении. Проверим наличие и всё подскажем.
 ```
 Проверка: игра есть в `data/games.json` (только PS5, 1–2 игрока, поэтому «для двоих» верно).
+Фото: Обложка перерисована 08.12 (1200x900).
 
 ## День 4 — EA SPORTS FC 27, узбекский
 **Заголовок:** EA SPORTS FC 27 PS5 Toshkent | o‘rnatish, kafolat, 24/7 yordam
 **Категория:** Игры для приставок
 **Цена в поле:** 50 000 so‘m
 **Картинки по порядку (2, все есть):**
-1. data/covers-official/ea-sports-fc-27.jpg (обложка, 316x316, маленькая)
-2. designer/output/olx/fun/fc_uz.jpg
+1. designer/output/olx/week1/fc27_cover_uz.jpg
+2. designer/output/olx/week1/fc27_info_uz.jpg
 
 **Описание:**
 ```
@@ -116,6 +117,7 @@ Nimalarga ega bo‘lasiz:
 Qo‘ng‘iroq qiling — e’londagi «Qo‘ng‘iroq qilish» tugmasi. Mavjudligini tekshirib, hammasini tushuntiramiz.
 ```
 Проверка: FC 27 есть в `data/games.json` (PS5, 1–4 игрока). Живое русское «FC 27» (ID4u7C4) другого языка, с другим заголовком, текстом и фото.
+Фото: Обложка перерисована 08.12; fun/fc_uz.jpg убрано: на экране eFootball, а не FC 27.
 
 ## День 5 — Игры на двоих, русский
 **Заголовок:** Игры на двоих PS4 PS5 | It Takes Two, Split Fiction, A Way Out
@@ -148,9 +150,11 @@ Qo‘ng‘iroq qiling — e’londagi «Qo‘ng‘iroq qilish» tugmasi. Mavjudl
 **Заголовок:** Call of Duty PS4 PS5 Toshkent | Modern Warfare 4, Black Ops 7
 **Категория:** Игры для приставок
 **Цена в поле:** 50 000 so‘m
-**Картинки по порядку (2, все есть; брендированных картинок под CoD нет):**
-1. data/covers-official/call-of-duty-modern-warfare-4.jpg (286x350, маленькая)
-2. data/covers-official/call-of-duty-black-ops-7.jpg (285x350, маленькая)
+**Картинки по порядку (4, все есть):**
+1. designer/output/olx/week1/cod_cover_uz.jpg
+2. designer/output/olx/week1/cod_mw4_uz.jpg
+3. designer/output/olx/week1/cod_bo7_uz.jpg
+4. designer/output/olx/week1/cod_info_uz.jpg
 
 **Описание:**
 ```
@@ -168,16 +172,15 @@ Qaysi qism sizning PS4 yoki PS5 ingizga mos kelishini aytib beramiz va boshidan 
 Qo‘ng‘iroq qiling — e’londagi «Qo‘ng‘iroq qilish» tugmasi. Mavjudligini tekshirib, hammasini tushuntiramiz.
 ```
 Проверка: MW4 (только PS5), Black Ops 7 (PS4 и PS5), Black Ops 6, Vanguard, Cold War, старые MW есть в `data/games.json`. Старое «Call of Duty Modern Warfare 4» (ID4wIrD) снято, текст другой. Узбекский текст составлен мной по образцу одобренных, носителю языка стоит быстро глянуть.
+Фото: Фото перерисованы 08.12. Узбекский текст носителем не проверен.
 
 ## День 7 — PS Plus Deluxe, русский
 **Заголовок:** PS Plus Deluxe от 1 месяца | PS4 PS5 Ташкент | каталог игр
 **Категория:** Игры для приставок (как у живого PS Plus)
 **Цена в поле:** 389 000 сум (Deluxe, 1 месяц — самая низкая цена тарифа)
-**Картинки по порядку (4, все есть):**
-1. designer/output/olx/plus/A1_review_ru.jpg (отзыв про Deluxe на 12 месяцев; у живого PS Plus первое фото другое)
-2. designer/output/olx/plus/A2_review_ru.jpg
-3. designer/output/olx/plus/A3_review_ru.jpg
-4. designer/output/olx/plus/C_tariffs_ru.jpg
+**Картинки по порядку (2, все есть):**
+1. designer/output/olx/week1/deluxe_cover_ru.jpg
+2. designer/output/olx/week1/deluxe_price_ru.jpg
 
 **Описание:**
 ```
@@ -199,3 +202,5 @@ PS Plus Deluxe — самый полный тариф подписки для PS
 Звоните — кнопка «Позвонить» в объявлении. Ответим и всё подскажем.
 ```
 Проверка: цены и описание Deluxe — из `data/services.json`. Риск: тема пересекается с живым «PS Plus Ташкент | Essential Extra Deluxe» (ID4vBpM) и картинки A1–A3, C — те же, что у него. Заголовок и текст другие, но если OLX отклонит как дубль, заменить фото 2–4 или перенести объявление после снятия живого.
+Фото: Фото заменены 08.12 на новые, дублей с живым PS Plus нет; прежний риск по фото снят.
+
