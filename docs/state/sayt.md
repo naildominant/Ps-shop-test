@@ -97,3 +97,4 @@
 - Тесты: `node --test worker/test/`. Выкладку делает Marcus после слова Наиля (правило 14).
 - 08.12 Наиль: каталог 1 раз в день (08:00, launchd uz.psshop.catalog; расписание GitHub снято). Строка ниже устарела.
 - 08.12 каталог каждые 10 минут: launchd uz.psshop.catalog на СТАЦИОНАРНОМ → tools/catalog_watch.py (новое в канале или >50 мин → workflow_dispatch). Причина поломки: у воркера нет привязки GH_TOKEN, runCatalogUpdate молча выходит.
+- 08.12 owner screenshot: iPhone/Telegram browser auto-translated uz page → «Смертельная Комбат 1», «399 000 грн». Not our text. Fix live (6db6b74): <html translate="no"> + meta google notranslate on all pages (scripts/build.py). Our uz/ru texts audit running.
