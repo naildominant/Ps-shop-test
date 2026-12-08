@@ -181,9 +181,10 @@ def layout(*, title, desc, body, path, page='', og_image=None, og_type='website'
     og = og_image or f'{SITE_URL}/static/img/og-default.jpg'
     nav = ''.join(f'<a href="{href}"{" aria-current=\"page\"" if key == page else ""}>{label}</a>' for key, href, label in NAV)
     return f'''<!doctype html>
-<html lang="ru">
+<html lang="ru" translate="no">
 <head>
 <meta charset="utf-8">
+<meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 {TG_BOOT}
 <title>{E(title)}</title>
@@ -870,7 +871,7 @@ def to_uz(page):
     page = page.replace('от 200&nbsp;000<small>uzs / сутки</small>', '200&nbsp;000<small>uzs dan / sutka</small>')
     page = re.sub(r'>([^<>]+)<', lambda m: '>' + i18n_uz.tr(m.group(1)) + '<', page)
     page = re.sub(r'((?:aria-label|placeholder|content|alt|title)=")([^"]*)(")', lambda m: m.group(1) + E(i18n_uz.tr(html.unescape(m.group(2)))) + m.group(3), page)
-    page = page.replace('<html lang="ru">', '<html lang="uz">').replace('content="ru_RU"', 'content="uz_UZ"')
+    page = page.replace('<html lang="ru" translate="no">', '<html lang="uz" translate="no">').replace('content="ru_RU"', 'content="uz_UZ"')
     page = re.sub(r'<a class="icon-btn lang-btn" id="lang-btn" href="[^"]*" data-alt="([^"]*)" hreflang="uz" aria-label="[^"]*">UZ</a>',
                   r'<a class="icon-btn lang-btn" id="lang-btn" href="/ru\1" hreflang="ru" aria-label="Русский">RU</a>', page)
     for k, v in keep.items():
@@ -892,7 +893,7 @@ def to_ru(page):
 
 def redirect_stub(target):
     """Старые адреса /uz/... перекидывают на новые (узбекский теперь в корне)."""
-    return (f'<!doctype html><html lang="uz"><head><meta charset="utf-8"><title>PS SHOP</title>'
+    return (f'<!doctype html><html lang="uz" translate="no"><head><meta name="google" content="notranslate"><meta charset="utf-8"><title>PS SHOP</title>'
             f'<link rel="canonical" href="{SITE_URL}{target}"><meta http-equiv="refresh" content="0; url={target}">'
             f'<meta name="robots" content="noindex"></head><body><a href="{target}">PS SHOP</a></body></html>')
 
