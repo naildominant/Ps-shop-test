@@ -118,6 +118,10 @@ def load():
         g['new'] = bool(rel and TODAY - dt.timedelta(days=365) <= rel <= TODAY)
         g['vr'] = 'vr' in g.get('notes', [])
         g['hit'] = bool(g.get('hit')) or g['id'] in popular  # топ-50 из канала + чаще всего кладут в корзину
+        pl = (g.get('players') or '').strip()
+        if pl.upper() == 'ОДИН ИГРОК':
+            pl = '1'
+        g['players'] = pl if re.match(r'^\d', pl) else None  # «УТОЧНЯЕТСЯ», случайный текст из поста -> по умолчанию
         g['coop'] = bool(g.get('players') and re.search(r'[–-]\s*\d', g['players']))
         out.append(g)
     return out
@@ -869,6 +873,8 @@ def to_uz(page):
     page = re.sub(r'<span class="from">от</span>((?:<s>[^<]*</s>)?[^<]*)<small>uzs</small>', r'\1<small>uzs dan</small>', page)
     page = re.sub(r'<span class="num">от ([^<]+)</span> <small style="display:inline">uzs</small>', r'<span class="num">\1</span> <small style="display:inline">uzs dan</small>', page)
     page = page.replace('от 200&nbsp;000<small>uzs / сутки</small>', '200&nbsp;000<small>uzs dan / sutka</small>')
+    for ru_t, uz_t in i18n_uz.TITLES.items():
+        page = page.replace(ru_t, uz_t).replace(E(ru_t), E(uz_t))
     page = re.sub(r'>([^<>]+)<', lambda m: '>' + i18n_uz.tr(m.group(1)) + '<', page)
     page = re.sub(r'((?:aria-label|placeholder|content|alt|title)=")([^"]*)(")', lambda m: m.group(1) + E(i18n_uz.tr(html.unescape(m.group(2)))) + m.group(3), page)
     page = page.replace('<html lang="ru" translate="no">', '<html lang="uz" translate="no">').replace('content="ru_RU"', 'content="uz_UZ"')

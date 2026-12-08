@@ -135,8 +135,8 @@ UZ = {
     'В корзину': 'Savatga',
     'В корзине': 'Savatda',
     'Выгоднее всего': 'Eng foydali',
-    'Всё из Essential и каталог из сотен игр для PS4 и PS5.': 'Essential dagi hammasi va PS4, PS5 uchun yuzlab o‘yinlar katalogi.',
-    'Всё из Extra, классические игры и пробные версии новинок.': 'Extra dagi hammasi, klassik o‘yinlar va yangiliklarning sinov versiyalari.',
+    'Всё из Essential и каталог из сотен игр для PS4 и PS5.': 'Essential’dagi hammasi va PS4, PS5 uchun yuzlab o‘yinlar katalogi.',
+    'Всё из Extra, классические игры и пробные версии новинок.': 'Extra’dagi hammasi, klassik o‘yinlar va yangiliklarning sinov versiyalari.',
     'Что входит': 'Nimalar kiradi',
     'Большая коллекция игр EA: спорт, гонки, экшен и кооператив.': 'EA o‘yinlarining katta to‘plami: sport, poyga, ekshn va kooperativ.',
     'Полный список на сайте EA': 'To‘liq ro‘yxat EA saytida',
@@ -147,7 +147,7 @@ UZ = {
     # аренда
     'Аренда PS5 в Ташкенте — PS SHOP': 'Toshkentda PS5 ijarasi — PS SHOP',
     'Привезём PlayStation 5, установим и настроим у вас дома. Отлично для вечера с друзьями или турнира в FC.':
-        'PlayStation 5 ni olib kelamiz, uyingizda o‘rnatib, sozlab beramiz. Do‘stlar bilan kechaga yoki FC turniriga zo‘r.',
+        'PlayStation 5 ni olib kelamiz, uyingizda o‘rnatib, sozlab beramiz. Do‘stlar bilan kecha yoki FC turniri uchun ajoyib.',
     'Забронировать в Telegram': 'Telegramda band qilish',
     'Группа аренды @psshop_arenda': 'Ijara guruhi @psshop_arenda',
     'PlayStation 5 и 2 джойстика: играйте вдвоём': 'PlayStation 5 va 2 ta joystik: ikki kishi o‘ynang',
@@ -172,18 +172,18 @@ UZ = {
         'To‘lovdan keyin o‘yinli akkauntning login va parolini, yana batafsil yo‘riqnoma yuboramiz.',
     'Добавляете нового пользователя': 'Yangi foydalanuvchi qo‘shasiz',
     'На PlayStation выберите «Добавить пользователя» и войдите с нашими данными. Ваш аккаунт остаётся на месте: на одной консоли помещается до 16 аккаунтов.':
-        'PlayStation da «Foydalanuvchi qo‘shish» ni tanlang va bizning ma’lumotlar bilan kiring. Akkauntingiz joyida qoladi: bitta konsolda 16 tagacha akkaunt sig‘adi.',
+        'PlayStation’da «Foydalanuvchi qo‘shish»ni tanlang va bizning ma’lumotlar bilan kiring. Akkauntingiz joyida qoladi: bitta konsolda 16 tagacha akkaunt sig‘adi.',
     'Открываете Библиотеку': 'Kutubxonani ochasiz',
-    'Войдите в новый профиль и откройте «Библиотеку». Игра уже ждёт там.': 'Yangi profilga kiring va «Kutubxona» ni oching. O‘yin o‘sha yerda kutyapti.',
+    'Войдите в новый профиль и откройте «Библиотеку». Игра уже ждёт там.': 'Yangi profilga kiring va «Kutubxona»ni oching. O‘yin o‘sha yerda kutyapti.',
     'Устанавливаете и играете': 'O‘rnatasiz va o‘ynaysiz',
-    'Нажмите «Загрузить», дождитесь окончания установки и запускайте игру.': '«Yuklab olish» ni bosing, o‘rnatish tugashini kuting va o‘yinni ishga tushiring.',
+    'Нажмите «Загрузить», дождитесь окончания установки и запускайте игру.': '«Yuklab olish»ni bosing, o‘rnatish tugashini kuting va o‘yinni ishga tushiring.',
     'Мы рядом на каждом шаге': 'Har bir qadamda yoningizdamiz',
     'Если что-то непонятно, пишите в Telegram: подскажем по шагам или подключим дистанционно. Всё под ключ.':
         'Biror narsa tushunarsiz bo‘lsa, Telegramga yozing: qadam-baqadam tushuntiramiz yoki masofadan ulab beramiz. Hammasi tayyor holda.',
     'Выбрать игру': 'O‘yin tanlash',
     'Задать вопрос в Telegram': 'Telegramda savol berish',
     'Как установить игру из PS SHOP на PS4 или PS5: пять простых шагов, инструкция и поддержка 24/7.':
-        'PS SHOP dan o‘yinni PS4 yoki PS5 ga qanday o‘rnatish: beshta oddiy qadam, yo‘riqnoma va 24/7 yordam.',
+        'PS SHOP’dan o‘yinni PS4 yoki PS5’ga qanday o‘rnatish: beshta oddiy qadam, yo‘riqnoma va 24/7 yordam.',
     # отзывы
     'Отзывы клиентов — PS SHOP': 'Mijozlar fikrlari — PS SHOP',
     'Что пишут наши клиенты. Ещё сотни отзывов — в нашей группе в Telegram.': 'Mijozlarimiz nima yozishadi. Yana yuzlab fikrlar — Telegramdagi guruhimizda.',
@@ -197,7 +197,7 @@ UZ = {
     'Мы работаем уже более 3 лет. За это время через нас прошли сотни игр и подписок, и за каждой стоит конкретный человек: кто-то собирал друзей на вечер FC, кто-то покупал первую игру ребёнку, кто-то наконец добрался до игры, о которой давно мечтал. Для нас нет «маленьких» заказов — мы ценим каждого клиента и помним, что вы выбрали нас.':
         'Biz 3 yildan ortiq ishlayapmiz. Shu vaqt ichida qo‘limizdan yuzlab o‘yin va obunalar o‘tdi, har birining ortida aniq bir inson turibdi: kimdir do‘stlarini FC kechasiga yig‘gan, kimdir farzandiga birinchi o‘yinini olgan, kimdir nihoyat uzoq orzu qilgan o‘yiniga yetgan. Biz uchun «kichik» buyurtma yo‘q — har bir mijozni qadrlaymiz va bizni tanlaganingizni unutmaymiz.',
     'Мы на связи 24/7 и не пропадаем после оплаты: поможем с установкой, подскажем, решим любой вопрос. А если у вас есть идея, как сделать PS SHOP лучше, — пишите, мы всегда открыты к предложениям.':
-        'Biz 24/7 aloqadamiz va to‘lovdan keyin yo‘qolib qolmaymiz: o‘rnatishda yordam beramiz, maslahat beramiz, har qanday savolni hal qilamiz. PS SHOP ni yanada yaxshi qilish bo‘yicha g‘oyangiz bo‘lsa — yozing, takliflarga doim ochiqmiz.',
+        'Biz 24/7 aloqadamiz va to‘lovdan keyin yo‘qolib qolmaymiz: o‘rnatishda yordam beramiz, maslahat beramiz, har qanday savolni hal qilamiz. PS SHOP’ni yanada yaxshi qilish bo‘yicha g‘oyangiz bo‘lsa — yozing, takliflarga doim ochiqmiz.',
     'Спасибо, что вы с нами. Увидимся в игре!': 'Biz bilan ekaningiz uchun rahmat. O‘yinda ko‘rishamiz!',
     'Основатель и CEO — Наиль Гайнуллин': 'Asoschi va CEO — Nail Gaynullin',
     'Написать нам': 'Bizga yozish',
@@ -210,7 +210,7 @@ UZ = {
         'Telegram-kanalimizdagi chegirmalar. Aksiya tugagach, yana odatiy narx amal qiladi.',
     'Акция завершилась': 'Aksiya tugadi',
     'Пост в канале': 'Kanaldagi post',
-    'Скидки и акции на игры для PlayStation 4 и 5 в PS SHOP.': 'PS SHOP da PlayStation 4 va 5 o‘yinlariga chegirma va aksiyalar.',
+    'Скидки и акции на игры для PlayStation 4 и 5 в PS SHOP.': 'PS SHOP’da PlayStation 4 va 5 o‘yinlariga chegirma va aksiyalar.',
     'Сейчас акций нет': 'Hozir aksiyalar yo‘q',
     'Следите за каналом: скидки появляются там первыми.': 'Kanalni kuzatib boring: chegirmalar birinchi bo‘lib o‘sha yerda chiqadi.',
     # 404
@@ -236,6 +236,8 @@ UZ = {
 
 # Шаблоны: (регулярное выражение по русскому тексту, замена)
 PATTERNS = [
+    (r'^(\S+) \(онлайн\)$', r'\1 (onlayn)'),
+    (r'^(\d+) \(онлайн до (\d+)\)$', r'\1 (onlayn, \2 gacha)'),
     (r'^В корзину: (.+)$', r'Savatga: \1'),
     (r'^сейчас ([\d\s]+) uzs$', r'hozir \1 uzs'),
     (r'^Экономия ([\d\s]+) uzs$', r'\1 uzs tejaysiz'),
@@ -252,6 +254,16 @@ PATTERNS = [
     (r'^(\d+) игр для PlayStation 4 и 5 с ценами в сумах\. Поиск, фильтры, предзаказы и хиты\.$',
      r'PlayStation 4 va 5 uchun \1 ta o‘yin, narxlar so‘mda. Qidiruv, filtrlar, oldindan buyurtmalar va xitlar.'),
 ]
+
+
+# Названия игр, записанные в канале по-русски: на узбекской версии — оригинальное название.
+TITLES = {
+    'Черепашки Ниндзя: The Cowabunga Collection': 'Teenage Mutant Ninja Turtles: The Cowabunga Collection',
+    'ТАЧКИ 3: ГОНКИ': 'CARS 3: DRIVEN TO WIN',
+    'ВЕДЬМАК 3: ДИКАЯ ОХОТА': 'THE WITCHER 3: WILD HUNT',
+    'RESIDENT EVIL REMAKE TRILOGY (4 ЧАСТИ СРАЗУ)': 'RESIDENT EVIL REMAKE TRILOGY (4 QISM BIRGA)',
+    'RESIDENT EVIL RACCOON CITY EDITION (3 ИГРЫ)': 'RESIDENT EVIL RACCOON CITY EDITION (3 O‘YIN)',
+}
 
 
 def tr(text):
