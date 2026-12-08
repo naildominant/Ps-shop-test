@@ -429,6 +429,12 @@
   "score": 1.0,
   "source": "steam"
  },
+ "devil-may-cry-5-vergil": {
+  "match": "Devil May Cry (video game)",
+  "score": 0.74,
+  "source": "wikipedia",
+  "url": "https://upload.wikimedia.org/wikipedia/en/1/1e/DMC1FrontCover.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+ },
  "diablo-2": {
   "source": "channel",
   "why": "оставлена картинка из канала"
@@ -921,6 +927,12 @@
   "score": 0.96,
   "source": "steam"
  },
+ "marvel-s-spider-man": {
+  "appid": 1817070,
+  "match": "Marvel’s Spider-Man Remastered",
+  "score": 1.0,
+  "source": "steam"
+ },
  "marvel-s-wolverine-deluxe": {
   "match": "Marvel's Wolverine",
   "score": 1.0,
@@ -980,6 +992,12 @@
   "score": 0.81,
   "source": "wikipedia",
   "url": "https://upload.wikimedia.org/wikipedia/en/4/41/Monster_hunter_rise_cover.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+ },
+ "monster-hunter-wilds": {
+  "appid": 2246340,
+  "match": "Monster Hunter Wilds",
+  "score": 1.0,
+  "source": "steam"
  },
  "mortal-kombat-1": {
   "match": "Mortal Kombat 1",
