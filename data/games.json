@@ -1,5 +1,37 @@
 [
  {
+  "title": "YAKUZA 0",
+  "post": 1370,
+  "date": "2026-12-09",
+  "ps4": null,
+  "ps5": 499000,
+  "editions": null,
+  "preorder": false,
+  "release_post": null,
+  "lang": "subs",
+  "edition": "DIRECTOR’S CUT",
+  "players": "1",
+  "notes": [],
+  "gameplay": "https://www.youtube.com/watch?v=my7gzzvdPP0",
+  "id": "yakuza-0"
+ },
+ {
+  "title": "UNCHARTED: LEGACY OF THIEVES COLLECTION",
+  "post": 1369,
+  "date": "2026-12-09",
+  "ps4": null,
+  "ps5": 249000,
+  "editions": null,
+  "preorder": false,
+  "release_post": null,
+  "lang": "voice",
+  "edition": "Standard",
+  "players": "1",
+  "notes": [],
+  "gameplay": "https://www.youtube.com/watch?v=Ui5rkQmnNi8",
+  "id": "uncharted-legacy-of-thieves-collection"
+ },
+ {
   "title": "DEVIL MAY CRY 5 + VERGIL",
   "post": 1367,
   "date": "2026-12-08",
@@ -3044,7 +3076,7 @@
   "release_post": null,
   "lang": "subs",
   "edition": "Standard",
-  "players": null,
+  "players": "1",
   "notes": [],
   "gameplay": "https://youtu.be/funVHnukv8M?si=5sbHZ-9_-Zp4yEXr",
   "id": "robocop-rogue-city"
@@ -3060,7 +3092,7 @@
   "release_post": null,
   "lang": "subs",
   "edition": "Standard",
-  "players": null,
+  "players": "1-2",
   "notes": [],
   "gameplay": "https://youtu.be/s84h5tCRulc?si=3aWq-0hduFykE0UU",
   "id": "lego-marvel-super-heroes-2"
@@ -3092,7 +3124,7 @@
   "release_post": null,
   "lang": "subs",
   "edition": "Standard",
-  "players": null,
+  "players": "1-4 (онлайн)",
   "notes": [],
   "gameplay": "https://youtu.be/W5NsUk83JWk?si=Cw2VXBBTRbA-tuXR",
   "id": "expeditions-a-mudrunner-game"
@@ -3108,7 +3140,7 @@
   "release_post": null,
   "lang": "voice",
   "edition": "Standard",
-  "players": null,
+  "players": "1-4",
   "notes": [],
   "gameplay": "https://youtu.be/it9gbQl-z3Q?si=GdW_tegfYX3L25t6",
   "id": "sackboy-a-big-adventure"

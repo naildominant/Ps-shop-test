@@ -1675,6 +1675,12 @@
   "score": 1.0,
   "source": "steam"
  },
+ "uncharted-legacy-of-thieves-collection": {
+  "appid": 1659420,
+  "match": "UNCHARTED™: Legacy of Thieves Collection",
+  "score": 1.0,
+  "source": "steam"
+ },
  "undisputed": {
   "appid": 1451190,
   "match": "Undisputed",
@@ -1740,5 +1746,11 @@
   "match": "WWE 2K25",
   "score": 1.0,
   "source": "steam"
+ },
+ "yakuza-0": {
+  "match": "Yakuza (video game)",
+  "score": 0.86,
+  "source": "wikipedia",
+  "url": "https://upload.wikimedia.org/wikipedia/en/e/e4/Yakuza-sega.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
  }
 }
