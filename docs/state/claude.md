@@ -207,3 +207,4 @@
 - 2026-12-06 15:44 UTC engine: none (all chats <200k tokens, no waiting handover, triggers OK)
 - 2026-12-07 23:44 UTC engine: no evolution (max used 198.8k Менеджер #10, no waiting handovers, triggers OK). Model mismatch noted, left as is (user_switched_model): Менеджер #10, Сайтер #8, Аналитик #1 run opus-5-5 (expected sonnet-5-5)
 - 2026-12-08 23:50 UTC engine: no evolution needed (max tokens: Менеджер #10 198809, Сайтер #8 195397; no waiting handovers). Model mismatch noted: Менеджер #10, Сайтер #8 run opus-5-5 (expected sonnet-5-5).
+- 2026-12-09 23:44 UTC engine: no evolution needed (max tokens 198809 Менеджер #10, all idle/<200k, no waiting handovers). Model mismatch: Менеджер #10 and Сайтер #8 served on claude-opus-5-5 (expected sonnet-5-5).
