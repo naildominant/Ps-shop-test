@@ -81,6 +81,12 @@
   "score": 1.0,
   "source": "steam"
  },
+ "armored-core-vi-fires-of-rubicon": {
+  "appid": 1888160,
+  "match": "ARMORED CORE™ VI FIRES OF RUBICON™",
+  "score": 1.0,
+  "source": "steam"
+ },
  "assassin-s-creed-black-flag-resynced": {
   "appid": 242050,
   "match": "Assassin’s Creed® IV Black Flag™",
@@ -1538,6 +1544,12 @@
  "stray": {
   "appid": 1332010,
   "match": "Stray",
+  "score": 1.0,
+  "source": "steam"
+ },
+ "street-fighter-6": {
+  "appid": 1364780,
+  "match": "Street Fighter™ 6",
   "score": 1.0,
   "source": "steam"
  },
