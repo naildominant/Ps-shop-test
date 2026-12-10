@@ -203,7 +203,7 @@ async function handleOrder(req, env, h, ctx) {
   const n = await nextOrderNo(env);
   const html = orderMessage({ ...o, name, contact }, n);
   const row = orderRow({ ...o, name, contact }, n);
-  const mid = await sendTelegram(env, html, n ? { reply_markup: ordKb(n) } : {});
+  const mid = await sendTelegram(env, html, n ? { reply_markup: ordKb(n, undefined, contact) } : {});
   const code = /^[a-z0-9]{8,32}$/.test(o.code || '') ? o.code : '';
   // Мини-приложение Telegram: заказ пришёл с подписанными данными (initData). Подпись верна → сами связываем заявку с покупателем.
   // Подпись неверна, устарела или данных нет → обычный путь (покупатель откроет бота по ссылке с кодом), заказ не ломается.
@@ -322,9 +322,19 @@ async function nextOrderNo(env) {
   await env.STORE.put('order:seq', String(n));
   return n;
 }
-function ordKb(n, cur) {
+// Ссылка «Написать клиенту»: @username -> t.me/username; телефон -> t.me/+цифры (9 цифр = узбекский без кода, добавляем 998). Иначе ''.
+function writeUrl(contact) {
+  const c = String(contact || '').trim();
+  const m = c.match(/^@?([a-zA-Z][a-zA-Z0-9_]{4,31})$/);
+  if (m) return `https://t.me/${m[1]}`;
+  let d = c.replace(/\D/g, '');
+  if (d.length === 9) d = '998' + d;
+  return d.length >= 11 && d.length <= 15 ? `https://t.me/+${d}` : '';
+}
+function ordKb(n, cur, contact) {
   const b = (k) => ({ text: `${cur === k ? '• ' : ''}${ORD_ST[k].icon} ${ORD_ST[k].label}`, callback_data: `ord:${n}:${k}` });
-  return { inline_keyboard: [[b('buy'), b('disc')], [b('wait'), b('no')]] };
+  const url = writeUrl(contact);
+  return { inline_keyboard: [...(url ? [[{ text: '✍️ Написать клиенту', url }]] : []), [b('buy'), b('disc')], [b('wait'), b('no')]] };
 }
 const parseSum = (t) => {
   const s = String(t || '').toLowerCase().replace(/сум|uzs|so'm|сўм/g, '').trim();
@@ -373,7 +383,7 @@ async function ordRender(env, n, o) {
   const lines = [o.html];
   if (o.client) lines.push('', `📲 Клиент подтвердил в боте${o.clientName ? ` (${esc(o.clientName)})` : ''}, статусы ему приходят`);
   if (st) lines.push('', `<b>Статус: ${st.icon} ${st.label}</b>${sum ? ` — ${money(sum)} uzs` : ''}`);
-  await ordTg(env, 'editMessageText', { chat_id: env.CHAT_ID, message_id: o.mid, text: lines.join('\n'), parse_mode: 'HTML', disable_web_page_preview: true, reply_markup: ordKb(n, o.status) });
+  await ordTg(env, 'editMessageText', { chat_id: env.CHAT_ID, message_id: o.mid, text: lines.join('\n'), parse_mode: 'HTML', disable_web_page_preview: true, reply_markup: ordKb(n, o.status, o.contact || o.row?.[2]) });
 }
 async function clientStart(env, msg, code) {
   const chat = msg.chat.id;
@@ -704,7 +714,7 @@ async function handleOrderBotResend(req, env) {
     const st = o.status && ORD_ST[o.status];
     const head = `📂 <b>Старая заявка, отметьте: купил или нет</b>\n\n`;
     const html = head + o.html + (st ? `\n\n<b>Статус: ${st.icon} ${st.label}</b>${o.row[11] ? ` — ${money(o.row[11])} uzs` : ''}` : '');
-    const mid = await sendTelegram(env, html, { reply_markup: ordKb(n, o.status) });
+    const mid = await sendTelegram(env, html, { reply_markup: ordKb(n, o.status, o.contact || o.row?.[2]) });
     if (mid) { o.mid = mid; o.quiet = 1; await env.STORE.put(`order:${n}`, JSON.stringify(o), { expirationTtl: 60 * 60 * 24 * 180 }); }
     out.push(`${n}: ${mid ? 'ok' : 'ошибка'}`);
     await new Promise((r) => setTimeout(r, 1200));
