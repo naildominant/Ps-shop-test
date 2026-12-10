@@ -1034,8 +1034,19 @@ const MENU = { keyboard: [[{ text: BTN_FIND }, { text: BTN_GENRE }, { text: BTN_
 // Индексы в KV: tgpost:chindex [{id,t}] (посты канала с ценой), tgpost:supindex [название] (каталог поставщика).
 const ROMAN = { i: '1', ii: '2', iii: '3', iv: '4', v: '5', vi: '6', vii: '7', viii: '8', ix: '9', x: '10' };
 const STOP = new Set(['ea', 'sports', 'the', 'marvels', 'marvel', 'tom', 'clancys', 'sid', 'meiers', 'edition', 'standard', 'game', 'of', 'and', 'игра', 'издание']);
-const gnorm = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').normalize('NFC').toLowerCase().replace(/ё/g, 'е').replace(/[’'`ʼ]/g, '').replace(/grand theft auto/g, 'gta').replace(/\bfifa\b/g, 'fc').replace(/[^a-z0-9а-я]+/g, ' ').trim()
+// Русские, разговорные и короткие названия → как в объявлениях (А36, 10.12): «ГТА 5» = «GTA 5», «Человек-паук 2» = «Spider-Man 2», «RDR 2» = «Red Dead Redemption 2».
+const ALIAS = [['человек паук', 'spider man'], ['спайдер мен', 'spider man'], ['спайдермен', 'spider man'], ['майлз моралес', 'miles morales'], ['гта', 'gta'], ['гтa', 'gta'],
+  ['рдр', 'red dead redemption'], ['rdr', 'red dead redemption'], ['ред дед редемпшн', 'red dead redemption'], ['бог войны', 'god war'], ['год оф вар', 'god war'], ['годофвар', 'god war'], ['gow', 'god war'],
+  ['рагнарек', 'ragnarok'], ['фифа', 'fc'], ['фк', 'fc'], ['мафия', 'mafia'], ['анчартед', 'uncharted'], ['анчартэд', 'uncharted'], ['ведьмак', 'witcher'], ['дикая охота', 'wild hunt'],
+  ['одни из нас', 'last us'], ['ласт оф ас', 'last us'], ['tlou', 'last us'], ['призрак цусимы', 'ghost tsushima'], ['элден ринг', 'elden ring'], ['киберпанк', 'cyberpunk'],
+  ['резидент эвил', 'resident evil'], ['резидент', 'resident evil'], ['мортал комбат', 'mortal kombat'], ['колда', 'call duty'], ['кол оф дьюти', 'call duty'], ['ит тейкс ту', 'it takes two'],
+  ['хогвартс', 'hogwarts'], ['гран туризмо', 'gran turismo'], ['форза', 'forza'], ['детройт', 'detroit'], ['стеллар блейд', 'stellar blade'], ['ассасин', 'assassins'], ['ассасинс', 'assassins'],
+  ['сплит фикшн', 'split fiction'], ['хеллдайверс', 'helldivers']];
+const aliasRu = (s) => { let t = ` ${s} `; for (const [a, b] of ALIAS) t = t.split(` ${a} `).join(` ${b} `); return t.trim(); };
+const gnorm = (s) => aliasRu(String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').normalize('NFC').toLowerCase().replace(/ё/g, 'е').replace(/[’'`ʼ]/g, '').replace(/grand theft auto/g, 'gta').replace(/\bfifa\b/g, 'fc').replace(/(^|[^a-zа-я])(gta|rdr|gow|fc|tlou|гта|рдр|фифа|фк)(\d)/g, '$1$2 $3').replace(/[^a-z0-9а-я]+/g, ' ').trim())
   .split(' ').map((w) => ROMAN[w] || w).filter((w) => w && !STOP.has(w)).join(' ');
+// Ключ для точного совпадения: без изданий и года («God of War 2018» = «God of War», «Resident Evil 4 Remake» = «Resident Evil 4»).
+const coreKey = (s) => gnorm(s).split(' ').filter((w) => w && !EDITION.has(w) && !/^(19|20)\d{2}$/.test(w)).join(' ');
 function bigrams(s) { const a = []; for (let i = 0; i < s.length - 1; i++) a.push(s.slice(i, i + 2)); return a; }
 function dice(a, b) {
   const x = bigrams(a), y = bigrams(b);
@@ -1077,10 +1088,11 @@ async function llmJson(env, prompt, maxTokens = 900) {
 }
 const HINTS = 'Русские и разговорные названия: Ведьмак = The Witcher, Человек-паук = Spider-Man, Майлз Моралес = Spider-Man Miles Morales, ГТА = GTA (Grand Theft Auto), РДР = Red Dead Redemption, Одни из нас = The Last of Us, Бог войны = God of War, Призрак Цусимы = Ghost of Tsushima, Фифа/ФК = EA Sports FC / FIFA, Эф один/Формула 1 = F1 (гонки, НЕ FC), Призрак Ётэй/Ёотэй/Йотей = Ghost of Yōtei (НЕ Tsushima), Стеллар блейд = Stellar Blade, Год оф вар/Годофвар = God of War, Рагнарёк = Ragnarök, Элден ринг = Elden Ring, Анчартед = Uncharted, Детройт = Detroit: Become Human, Гран туризмо = Gran Turismo, Форза = Forza Horizon, Ратчет = Ratchet & Clank, Колда/Кол оф дьюти = Call of Duty, Мортал комбат = Mortal Kombat, Ассасин = Assassin\'s Creed, Хогвартс = Hogwarts Legacy, Киберпанк = Cyberpunk 2077, Резидент = Resident Evil, Ласт оф ас = The Last of Us. Числа словами = цифры («пять» = 5, «шесть» = 6, «два» = 2). Текст мог быть распознан из голоса с ошибками — угадывай по звучанию.';
 
-// Каталог: одно объявление на название (самое свежее).
+// Каталог: одно объявление на название (самое свежее). Новости, попавшие в индекс («Сегодня GTA исполнилось 29 лет», «Топ-5 …»), — не объявления.
+const NOT_GAME = /исполнил|сегодня|^топ[- ]?\d|\bлет\b|новост|подборк/i;
 function uniqueCatalog(idx) {
   const best = new Map();
-  for (const x of idx) { const k = gnorm(x.t); if (k && (!best.has(k) || x.id > best.get(k).id)) best.set(k, x); }
+  for (const x of idx) { const k = gnorm(x.t); if (k && !NOT_GAME.test(x.t) && (!best.has(k) || x.id > best.get(k).id)) best.set(k, x); }
   return [...best.values()];
 }
 
@@ -1129,6 +1141,25 @@ function pickMain(it, posts) {
   return out;
 }
 
+// Точное совпадение (без изданий и года): первым — официальное название, потом русское, потом как сказал. Свежий пост первым.
+function exactPosts(idx, names) {
+  for (const n of names) {
+    const k = n && coreKey(n);
+    if (!k) continue;
+    const hit = idx.filter((x) => coreKey(x.t) === k).sort((a, b) => b.id - a.id);
+    if (hit.length) return hit;
+  }
+  return [];
+}
+// Несколько похожих объявлений → список на выбор: издания одной игры схлопнуты, ближе к запросу — выше, потом свежее.
+function variants(it, posts) {
+  const q = it.official || it.asked;
+  const words = (t) => coreKey(t).split(' ').filter(Boolean);
+  const sorted = [...posts].sort((a, b) => extraWords(q, a.t) - extraWords(q, b.t) || isBundle(a.t) - isBundle(b.t) || b.id - a.id);
+  const out = [];
+  for (const p of sorted) if (!out.some((x) => coreKey(x.t) === coreKey(p.t) || (words(x.t).join(' ') === words(p.t).join(' ')))) out.push(p);
+  return out;
+}
 async function resolveGames(env, text) {
   const idx = uniqueCatalog(JSON.parse(await env.STORE.get('tgpost:chindex') || '[]'));
   const sup = JSON.parse(await env.STORE.get('tgpost:supindex') || '[]');
@@ -1153,12 +1184,16 @@ ${HINTS}
       if (it.posts.length || !q) continue;
       it.posts = matchTitles(q, idx.map((x) => x.t), { strict: true }).map((i) => idx[i].id);
     }
-    if (!it.series) it.posts = it.posts.filter((id) => partOk(it.official, byId.get(id).t)); // без номера — как серия (pickMain)
-    it.posts = pickMain(it, it.posts.map((id) => byId.get(id))).map((x) => x.id);
+    if (!it.series) it.posts = it.posts.filter((id) => partOk(it.official, byId.get(id).t)); // без номера — как серия
+    // А36 (10.12): точное название выше частичного. «God of War» → только «God of War (2018)», не Ragnarok; «Spider-Man» → не «Spider-Man 2».
+    const exact = exactPosts(idx, [it.official, it.ru, it.asked]);
+    if (exact.length) { it.posts = [exact[0].id]; it.exact = true; continue; }
+    const list = variants(it, it.posts.map((id) => byId.get(id)));
+    if (list.length > 1) { it.choices = list.slice(0, 8); it.posts = []; } else it.posts = list.map((x) => x.id);
   }
   // нет в канале → каталог поставщика: кандидаты по буквам, выбор — нейросетью
   for (const it of items) {
-    if (it.posts.length) continue;
+    if (it.posts.length || it.choices) continue;
     const cand = new Set();
     for (const q of [it.official, it.asked, it.official.replace(/\b(19|20)\d{2}\b/g, '')]) for (const i of matchTitles(q, sup)) cand.add(sup[i]);
     const qs = gnorm(it.official).replace(/ /g, '');
@@ -1274,6 +1309,11 @@ async function findGames(env, chat, text, opts = {}) {
         const r = await tg(env, 'forwardMessage', { chat_id: chat, from_chat_id: ch, message_id: x.id });
         if (r.ok) sent++;
       }
+    } else if (it.choices) { // несколько похожих — список на выбор, пересылаю выбранное (кнопка как в «🎯 Подбор»)
+      const key = String(Date.now()).slice(-9) + Math.floor(Math.random() * 90 + 10);
+      await env.STORE.put(`tgpost:gp:${key}`, JSON.stringify(it.choices.map(({ t, id }) => ({ t, id }))), { expirationTtl: 60 * 60 * 24 * 3 });
+      await tg(env, 'sendMessage', { chat_id: chat, text: `🔎 «${it.asked}»: в канале несколько игр. Какую переслать?`,
+        reply_markup: kb(it.choices.map((x, i) => [{ text: `${x.s ? '🕒' : '📨'} ${x.t}${x.p ? ' — ' + x.p : ''}`.slice(0, 60), callback_data: `gp:${key}:${i}` }])) });
     } else if (it.supplier) make.push(it); else none.push(it);
   }
   const notes = [], pcOnly = [], absent = [];
@@ -1346,12 +1386,13 @@ async function genrePick(env, chat, genre) {
 async function handleFindTest(req, env) {
   const u = new URL(req.url);
   const key = await env.STORE.get('tgpost:testkey');
-  if (!key || u.searchParams.get('key') !== key) return json({ ok: false }, 403);
+  if ((!key || u.searchParams.get('key') !== key) && !(await agentAuth(req, env))) return json({ ok: false }, 403); // ключ проверки или ключ агента (GitHub)
   if (u.searchParams.get('intent')) return json({ find: await isFindRequest(env, u.searchParams.get('q') || '') }, 200);
   if (u.searchParams.get('genre')) { try { return json({ list: await genreSelect(env, u.searchParams.get('genre')) }, 200); } catch (e) { return json({ error: String(e?.stack || e) }, 200); } }
   const items = await resolveGames(env, u.searchParams.get('q') || '');
   const out = [];
-  for (const x of items) out.push({ asked: x.asked, official: x.official, ask: doubtful(x.asked, x.official) || undefined, posts: x.posts.map((p) => `${p.id}: ${p.t}${p.s ? ' [отложен ' + p.s + ']' : ''}`), supplier: x.supplier ?? null,
+  for (const x of items) out.push({ asked: x.asked, official: x.official, ask: doubtful(x.asked, x.official) || undefined, exact: x.exact || undefined, posts: x.posts.map((p) => `${p.id}: ${p.t}${p.s ? ' [отложен ' + p.s + ']' : ''}`),
+    choices: x.choices?.map((p) => `${p.id}: ${p.t}`), supplier: x.supplier ?? null,
     platform: !x.posts.length && !x.supplier ? await platformCheck(env, [x.official, x.asked], u.searchParams.get('dbg') ? (x.dbg = []) : null) : undefined, dbg: x.dbg });
   return json(out, 200);
 }
