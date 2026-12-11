@@ -31,6 +31,7 @@ GTA_RELEASE = '2026-11-19T00:00:00+05:00'
 CONTACTS = {
     'manager': 'https://t.me/Gaynullin_Nail',
     'channel': 'https://t.me/psshopgo',
+    'channel_site': 'https://t.me/+rNkD8pOCzKg5YWQy',  # ссылка-приглашение для сайта (счёт подписчиков с сайта); sameAs и ссылки на посты остаются на постоянном адресе
     'reviews': 'https://t.me/xpsshopotziv',
     'community': 'https://t.me/psshopchatgo',
     'rent': 'https://t.me/psshop_arenda',
@@ -272,7 +273,7 @@ def footer():
       <h3>Связь</h3>
       <ul>
         <li><a href="{c['manager']}" target="_blank" rel="noopener">По всем вопросам</a></li>
-        <li><a href="{c['channel']}" target="_blank" rel="noopener">Telegram-канал</a></li>
+        <li><a href="{c['channel_site']}" target="_blank" rel="noopener">Telegram-канал</a></li>
         <li><a href="{c['reviews']}" target="_blank" rel="noopener">Отзывы</a></li>
         <li><a href="{c['community']}" target="_blank" rel="noopener">Сообщество игроков</a></li>
         <li><a href="{c['instagram']}" target="_blank" rel="noopener">Instagram</a></li>
