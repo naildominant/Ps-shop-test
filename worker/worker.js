@@ -198,6 +198,9 @@ async function handleOrder(req, env, h, ctx) {
       || !Array.isArray(o.items) || !o.items.length) {
     return json({ ok: false, error: 'invalid' }, 400, h);
   }
+  // Повтор той же заявки (сайт повторяет отправку, если не дождался ответа): второй раз не создаём.
+  const dup = env.STORE && /^[a-z0-9]{8,32}$/.test(o.code || '') ? await env.STORE.get(`ordc:${o.code}`) : null;
+  if (dup) return json({ ok: true, n: Number(dup), linked: false, dup: true }, 200, h);
   const ip = req.headers.get('CF-Connecting-IP') || 'unknown';
   if (await tooMany(env, ip)) return json({ ok: false, error: 'too many' }, 429, h);
   const n = await nextOrderNo(env);

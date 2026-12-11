@@ -111,8 +111,9 @@ test('/orderapp отдаёт страницу без данных клиенто
   const t = await r.text(); assert.match(t, /telegram-web-app\.js/); assert.ok(!/@test_user|Тест Тестов/.test(t));
   assert.equal((await fx(get('/orderapp/api'), env)).status, 404);
 });
+let seedNo = 0; // у каждой заявки свой код: одинаковый код сервер считает повтором
 async function seed(env, k = 3) {
-  for (let i = 0; i < k; i++) await fx(post('/order', ORDER({ name: `Клиент ${i}<b>`, code: `code${i}abcdefgh`, items: [{ title: i === 0 ? 'Игра Один' : 'Игра Два', option: 'PS5', price: 100000 }], total: 100000 + i }), hdr), env);
+  for (let i = 0; i < k; i++) await fx(post('/order', ORDER({ name: `Клиент ${i}<b>`, code: `code${seedNo++}abcdefgh`, items: [{ title: i === 0 ? 'Игра Один' : 'Игра Два', option: 'PS5', price: 100000 }], total: 100000 + i }), hdr), env);
 }
 test('список: новые сверху, мало чтений KV, новые заявки подхватываются, статус виден сразу', async () => {
   const tg = mockTelegram(); const env = makeEnv(); const owner = signInit(user(OWNER));
@@ -182,5 +183,16 @@ test('/sayterq: нет секрета или неверный ключ — 403; 
     await sq(env, { done: [1] }); await sq(env, { done: [1] });
     assert.equal(tg.sent(OWNER).length, 1, 'Наилю одно «сделано»');
     const l = await j(await api(env, { op: 'tasks', initData: owner })); assert.deepEqual(l.tasks.map((t) => [t.id, t.st]), [[2, 'new'], [1, 'done']]);
+  } finally { tg.restore(); }
+});
+
+test('повтор той же заявки (тот же код) не создаёт вторую', async () => {
+  const tg = mockTelegram(); const env = makeEnv();
+  try {
+    const a = await j(await fx(post('/order', ORDER({ code: 'povtor12345678' })), env));
+    const b = await j(await fx(post('/order', ORDER({ code: 'povtor12345678' })), env));
+    assert.equal(a.ok, true); assert.equal(b.ok, true); assert.equal(b.n, a.n); assert.equal(b.dup, true);
+    const c = await j(await fx(post('/order', ORDER({ code: 'drugaya1234567' })), env));
+    assert.equal(c.n, a.n + 1, 'другая заявка получает новый номер');
   } finally { tg.restore(); }
 });

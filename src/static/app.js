@@ -226,6 +226,7 @@
     const code = Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => 'abcdefghijklmnopqrstuvwxyz0123456789'[b % 36]).join('');
     let url = `${PS.manager}?text=${encodeURIComponent(text)}`;
     let linked = false; // true: сервер проверил подпись Telegram и сам прислал подтверждение в бота
+    let viaManager = false; // true: сервер не ответил, заказ уходит менеджеру текстом
     if (PS.api) {
       url = `${PS.bot}?start=${code}`;
       const payload = { name: d.name, contact: d.contact, console: d.console, items, total: total(), page: location.pathname, lang: UZ ? 'uz' : 'ru', vid: store.get('ps.vid', ''), code, website: d.website };
@@ -239,10 +240,20 @@
         } catch { /* старый путь: бот по ссылке */ }
         sending = false;
       } else {
-        try {
-          fetch(`${PS.api}/order`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true, body: JSON.stringify(payload) })
-            .catch(() => {});
-        } catch { /* */ }
+        // 05.12: заявка потерялась — запрос «в фоне» не дошёл, а сайт показал «принята». Теперь ждём ответа сервера:
+        // text/plain (без предварительного запроса браузера), до 2 попыток, потом sendBeacon. Сервер не принял → отправляем к менеджеру с текстом заказа.
+        if (sending) return; sending = true;
+        const btn = $('button[type=submit]', f); if (btn) btn.disabled = true;
+        const body = JSON.stringify(payload);
+        const send = () => fetch(`${PS.api}/order`, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, keepalive: true, signal: AbortSignal.timeout ? AbortSignal.timeout(10000) : undefined, body })
+          .then((r) => r.json().then((j) => !!(j && j.ok)).catch(() => r.ok)).catch(() => false);
+        let ok = await send();
+        if (!ok) ok = await send();
+        if (!ok) {
+          try { navigator.sendBeacon?.(`${PS.api}/order`, new Blob([body], { type: 'text/plain;charset=utf-8' })); } catch { /* */ }
+          url = `${PS.manager}?text=${encodeURIComponent(text)}`; viaManager = true; track('order_fail');
+        }
+        sending = false; if (btn) btn.disabled = false;
       }
     }
     try { navigator.clipboard?.writeText(text).catch(() => {}); } catch { /* */ }
@@ -253,6 +264,14 @@
       cart = []; save(); track('tg_linked');
       const W = window.Telegram?.WebApp; const back = () => { try { W.close(); } catch { location.href = PS.bot; } };
       $('#tg-close')?.addEventListener('click', back); setTimeout(back, 3500);
+      return;
+    }
+    if (viaManager) {
+      $('#cart-body').innerHTML = `<div class="done"><h3>${T('Отправьте заказ менеджеру', 'Buyurtmani menejerga yuboring')}</h3>
+        <p>${T('Сейчас откроется чат с менеджером в Telegram, текст заказа уже вставлен. Нажмите «Отправить».', 'Hozir Telegramda menejer bilan chat ochiladi, buyurtma matni tayyor. «Yuborish» tugmasini bosing.')}</p>
+        <a class="btn btn-main btn-block" href="${url}" target="_blank" rel="noopener" data-track="tg_after_order">${T('Написать менеджеру', 'Menejerga yozish')}</a></div>`;
+      cart = []; save();
+      setTimeout(() => { location.href = url; }, 900);
       return;
     }
     $('#cart-body').innerHTML = `<div class="done"><h3>${T('Заявка принята', 'Ariza qabul qilindi')}</h3>
