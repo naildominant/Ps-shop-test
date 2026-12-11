@@ -34,7 +34,7 @@ CONTACTS = {
     'reviews': 'https://t.me/xpsshopotziv',
     'community': 'https://t.me/psshopchatgo',
     'rent': 'https://t.me/psshop_arenda',
-    'instagram': 'https://instagram.com/psshop.go',
+    'instagram': 'https://www.instagram.com/psshop.uz/',
     'olx': 'https://m.olx.uz/list/user/6lj3A/',
 }
 LANG_RU = {'voice': 'Русская озвучка', 'subs': 'Русские субтитры', 'en': 'Английский язык', '': 'Уточните у менеджера'}
