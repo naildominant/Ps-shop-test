@@ -209,3 +209,4 @@
 - 2026-12-08 23:50 UTC engine: no evolution needed (max tokens: Менеджер #10 198809, Сайтер #8 195397; no waiting handovers). Model mismatch noted: Менеджер #10, Сайтер #8 run opus-5-5 (expected sonnet-5-5).
 - 2026-12-09 23:44 UTC engine: no evolution needed (max tokens 198809 Менеджер #10, all idle/<200k, no waiting handovers). Model mismatch: Менеджер #10 and Сайтер #8 served on claude-opus-5-5 (expected sonnet-5-5).
 - 2026-12-10 23:44 UTC engine: no evolutions needed (max used_tokens 198809 Менеджер #10, none waiting); model mismatch noted: Менеджер #10 and Сайтер #8 run claude-opus-5-5 (configured sonnet-5-5)
+- 2026-12-11 23:50 UTC engine: no evolution needed (max tokens: Маркетолог #3 183k, others <101k). Model mismatch noted: Менеджер #10, Сайтер #8, Аналитик #1 run claude-opus-5-5 (expected sonnet-5-5); Маркетолог #3 configured «sonnet» alias.
