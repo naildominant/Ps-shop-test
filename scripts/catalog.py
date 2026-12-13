@@ -45,7 +45,8 @@ POST_EXTRA = {
     1225: {'preorder': True, 'release_post': '19.11.2026', 'lang': 'subs', 'players': '1'},
 }
 # Посты, которые не надо показывать (дубли со старой ценой и т. п.)
-SKIP_POSTS = {416, 472, 1319}
+# 197 — старая карточка SPIDER-MAN: то же, что MARVEL’S SPIDER-MAN (пост 1366); старый адрес ведёт на новый через data/redirects.json
+SKIP_POSTS = {416, 472, 1319, 197}
 # Пост «Black Friday 11.11 / −50% на топ-50 игр» — источник хитов
 HITS_POST = 1228
 
@@ -205,8 +206,7 @@ def hits_from(posts):
     return [n.strip() for n, _ in re.findall(r'\n([^\n━]+)\n\s*([\d ]+) сум ➜', p['text'])]
 
 
-HIT_ALIAS = {'gtav': 'gta5', 'codmodernwarfare2019': 'callofdutymodernwarfare1', 'marvelsspiderman': 'spiderman',
-             'codblackopsiii': 'callofdutyblackopsiii', 'thelastofusparti': 'thelastofuspart1', 'marvelsspiderman2': 'spiderman2',
+HIT_ALIAS = {'gtav': 'gta5', 'codmodernwarfare2019': 'callofdutymodernwarfare1', 'codblackopsiii': 'callofdutyblackopsiii', 'thelastofusparti': 'thelastofuspart1', 'marvelsspiderman2': 'spiderman2',
              'eafc26': 'fc26', 'thelastofuspartiiremastered': 'thelastofuspart2remastered', 'godofwarragnarök': 'godofwarragnarok',
              'codblackopscoldwar': 'callofdutyblackopscoldwar', 'codwwii': 'callofdutywwii', 'codblackops6': 'callofdutyblackops6',
              'ghostofyōtei': 'ghostofyotei', 'skyrim': 'theelderscrollsvskyrim', 'acvalhalla': 'assassinscreedvalhalla',

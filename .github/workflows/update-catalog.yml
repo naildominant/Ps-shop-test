@@ -49,7 +49,10 @@ jobs:
             echo "Каталог не изменился"
           else
             git commit -m "Каталог обновлён из канала"
-            git push
+            for i in 1 2 3; do
+              git pull --rebase && git push && break
+              echo "push не прошёл, попытка $i"; sleep 5
+            done
           fi
 
       - name: Build site

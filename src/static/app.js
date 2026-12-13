@@ -6,6 +6,7 @@
   const UZ = document.documentElement.lang === 'uz'; // узбекская версия сайта
   const P = B + (UZ ? '' : '/ru'); // узбекский — в корне сайта, русский — в /ru/
   const T = (ru, uz) => (UZ ? uz : ru);
+  const CUR = UZ ? 'so‘m' : 'сум'; // валюта на экране (в JSON-LD остаётся UZS)
   const TGD = typeof window.PS_TG === 'string' ? window.PS_TG : ''; // initData, только если сайт открыт внутри Telegram (см. TG_BOOT в build.py)
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -151,12 +152,12 @@
       const x = info(i);
       return `<div class="line"><a href="${x.href}">${x.cover ? `<img src="${x.cover}" alt="" width="54" height="72" loading="lazy">` : '<span class="ph">PS+</span>'}</a>
         <div><b>${esc(x.title)}</b><span>${esc(x.opt)}</span><br><button class="line-rm" data-rm="${esc(keyOf(i))}">${T('Убрать', 'Olib tashlash')}</button></div>
-        <div class="line-price">${money(x.price)} uzs</div></div>`;
+        <div class="line-price">${money(x.price)} ${CUR}</div></div>`;
     }).join('');
     const plats = cart.map((i) => info(i).opt).filter((o) => o === 'PS4' || o === 'PS5');
     const guess = me.console || (plats.length && plats.every((o) => o === 'PS4') ? 'PS4' : plats.some((o) => o === 'PS4') ? '' : plats.length ? 'PS5' : '');
     body.innerHTML = `${lines}
-      <div class="total"><span>${T('Итого', 'Jami')}</span><b class="num">${money(total())} uzs</b></div>
+      <div class="total"><span>${T('Итого', 'Jami')}</span><b class="num">${money(total())} ${CUR}</b></div>
       <form class="form" id="order" novalidate>
         <div class="field"><label for="o-name">${T('Имя', 'Ism')}</label><input id="o-name" name="name" autocomplete="given-name" required value="${esc(me.name || '')}"></div>
         <div class="field"><label for="o-contact">${T('Телефон или Telegram', 'Telefon yoki Telegram')}</label><input id="o-contact" name="contact" autocomplete="tel" placeholder="+998 90 123 45 67 ${T('или', 'yoki')} @username" required value="${esc(me.contact || '')}"></div>
@@ -167,7 +168,7 @@
         <div class="hp" aria-hidden="true"><label for="o-site">Сайт</label><input id="o-site" name="website" tabindex="-1" autocomplete="off"></div>
         <p class="err" id="o-err" hidden></p>
         <button class="btn btn-main btn-block" type="submit">${T('Оформить заказ', 'Buyurtma berish')}</button>
-        <p class="hint">${T('Заявка сразу придёт нам, а наш Telegram-бот пришлёт вам подтверждение. Менеджер свяжется с вами, оплату обсудим с ним.', 'Ariza darhol bizga keladi, Telegram-botimiz esa sizga tasdiq yuboradi. Menejer siz bilan bog‘lanadi, to‘lovni u bilan kelishamiz.')}</p>
+        <p class="hint">${T('Заявка сразу придёт нам, а наш Telegram-бот пришлёт вам подтверждение. Мы свяжемся с вами и обсудим оплату.', 'Ariza darhol bizga keladi, Telegram-botimiz esa sizga tasdiq yuboradi. Biz siz bilan bog‘lanamiz va to‘lovni kelishib olamiz.')}</p>
       </form>`;
     stagger(body);
     const f = $('#order');
@@ -175,8 +176,8 @@
   }
 
   function orderText(d) {
-    const lines = cart.map((i, n) => { const x = info(i); return `${n + 1}. ${x.title} (${x.opt}) — ${money(x.price)} uzs`; });
-    return [T('Здравствуйте! Хочу оформить заказ с сайта PS SHOP:', 'Assalomu alaykum! PS SHOP saytidan buyurtma bermoqchiman:'), '', ...lines, '', `${T('Итого', 'Jami')}: ${money(total())} uzs`,
+    const lines = cart.map((i, n) => { const x = info(i); return `${n + 1}. ${x.title} (${x.opt}) — ${money(x.price)} ${CUR}`; });
+    return [T('Здравствуйте! Хочу оформить заказ с сайта PS SHOP:', 'Assalomu alaykum! PS SHOP saytidan buyurtma bermoqchiman:'), '', ...lines, '', `${T('Итого', 'Jami')}: ${money(total())} ${CUR}`,
       `${T('Консоль', 'Konsol')}: ${d.console}`, `${T('Имя', 'Ism')}: ${d.name}`, `${T('Контакт', 'Aloqa')}: ${d.contact}`].join('\n');
   }
   // Контакт: Telegram @username или телефон. Узбекский номер: +998 и ровно 9 цифр (можно без +998 или с 8 в начале).
@@ -259,7 +260,7 @@
     try { navigator.clipboard?.writeText(text).catch(() => {}); } catch { /* */ }
     if (linked) {
       $('#cart-body').innerHTML = `<div class="done"><h3>${T('Заявка принята', 'Ariza qabul qilindi')}</h3>
-        <p>${T('Подтверждение уже пришло вам в бота. Менеджер свяжется с вами.', 'Tasdiq botga yuborildi. Menejer siz bilan bog‘lanadi.')}</p>
+        <p>${T('Подтверждение уже пришло вам в бота. Мы свяжемся с вами.', 'Tasdiq botga yuborildi. Biz siz bilan bog‘lanamiz.')}</p>
         <button class="btn btn-main btn-block" type="button" id="tg-close">${T('Вернуться в бот', 'Botga qaytish')}</button></div>`;
       cart = []; save(); track('tg_linked');
       const W = window.Telegram?.WebApp; const back = () => { try { W.close(); } catch { location.href = PS.bot; } };
@@ -277,7 +278,7 @@
     $('#cart-body').innerHTML = `<div class="done"><h3>${T('Заявка принята', 'Ariza qabul qilindi')}</h3>
       <p>${T('Сейчас откроется наш Telegram-бот. Нажмите в нём «Старт»: бот пришлёт подтверждение заказа, а потом сообщит, когда заказ выполнен.', 'Hozir Telegram-botimiz ochiladi. Unda «Start» tugmasini bosing: bot buyurtma tasdig‘ini yuboradi, keyin buyurtma bajarilganini xabar qiladi.')}</p>
       <a class="btn btn-main btn-block" href="${url}" target="_blank" rel="noopener" data-track="tg_after_order">${T('Получить подтверждение', 'Tasdiqni olish')}</a>
-      <p class="hint">${T('Менеджер свяжется с вами. Написать ему можно прямо из бота.', 'Menejer siz bilan bog‘lanadi. Unga botdan ham yozishingiz mumkin.')}</p></div>`;
+      <p class="hint">${T('Мы свяжемся с вами. Написать нам можно прямо из бота.', 'Biz siz bilan bog‘lanamiz. Botdan ham yozishingiz mumkin.')}</p></div>`;
     cart = []; save();
     track('tg_redirect');
     setTimeout(() => { const W = window.Telegram?.WebApp; if (TGD && W?.openTelegramLink && url.startsWith('https://t.me/')) W.openTelegramLink(url); else location.href = url; }, 900);
@@ -293,7 +294,7 @@
     else if (t.matches('[data-close-cart]')) closeCart();
     else if (t.matches('.opt')) {
       $$('.opt').forEach((b) => b.setAttribute('aria-checked', String(b === t)));
-      $('#buy-price').innerHTML = `${t.dataset.old ? `<s>${money(t.dataset.old)}</s>` : ''}<span class="grad-text">${money(t.dataset.price)}</span><small>uzs</small>`;
+      $('#buy-price').innerHTML = `${t.dataset.old ? `<s>${money(t.dataset.old)}</s>` : ''}<span class="grad-text">${money(t.dataset.price)}</span><small>${CUR}</small>`;
       $$('.buy [data-opt]').forEach((b) => { b.dataset.opt = t.dataset.key; if (b.dataset.add) syncBtn(b); });
     } else if (t.matches('[data-track]')) track(t.dataset.track);
   });
@@ -418,7 +419,7 @@
       return `<article class="card"><div class="card-media"><a class="card-img" href="${P}/game/${g.id}/"><img src="${B}/static/covers/sm/${g.id}.webp" alt="${esc(g.t)}" width="300" height="400" loading="lazy" decoding="async"></a>
         <div class="card-tags">${tags}</div><button class="card-add" data-add="${g.id}" data-opt="${esc(o[0])}" aria-label="${T('В корзину', 'Savatga')}: ${esc(g.t)}"></button></div>
         <div class="card-body"><span class="card-meta">${g.pl.join(' / ')}</span><a class="card-title" href="${P}/game/${g.id}/">${esc(g.t)}</a>
-        <div class="price">${from}${g.od && g.od[o[0]] ? `<s>${money(g.od[o[0]])}</s>` : ''}${money(g.m)}<small>uzs${multi && UZ ? ' dan' : ''}</small></div></div></article>`;
+        <div class="price">${from}${g.od && g.od[o[0]] ? `<s>${money(g.od[o[0]])}</s>` : ''}${money(g.m)}<small>${CUR}${multi && UZ ? ' dan' : ''}</small></div></div></article>`;
     };
     const FILTER = { '': () => true, ps5: (g) => g.pl.includes('PS5'), ps4: (g) => g.pl.includes('PS4') };
     function render() {
@@ -486,7 +487,7 @@
     const mini = (g) => {
       const o = g.o.reduce((b, x) => (x[1] <= b[1] ? x : b), g.o[0]);
       return `<div class="mini"><a href="${P}/game/${g.id}/"><img src="${B}/static/covers/sm/${g.id}.webp" alt="" width="46" height="61"></a>
-        <div><b>${esc(g.t)}</b><span>${g.o.map((x) => `${esc(x[0])}: ${money(x[1])} uzs`).join(' · ')}</span></div>
+        <div><b>${esc(g.t)}</b><span>${g.o.map((x) => `${esc(x[0])}: ${money(x[1])} ${CUR}`).join(' · ')}</span></div>
         <button class="btn btn-main" data-add="${g.id}" data-opt="${esc(o[0])}" data-label="${T('В корзину', 'Savatga')}">${T('В корзину', 'Savatga')}</button></div>`;
     };
     const answer = async (raw) => {
@@ -509,10 +510,10 @@
         return bot(T(`Оплату обсудим в Telegram при оформлении заказа: ${tgA('Здравствуйте! Подскажите, как оплатить заказ?', 'спросить про оплату')}`, `To‘lovni buyurtma paytida Telegramda kelishamiz: ${tgA('Assalomu alaykum! Buyurtmani qanday to‘lasam bo‘ladi?', 'to‘lov haqida so‘rash')}`));
       }
       if (has('аренд', 'прокат', 'напрокат', 'арендовать', 'ijara', 'ijaraga', 'prokat')) {
-        return bot(T(`Аренда PS5 в Ташкенте: от 200 000 uzs в сутки при аренде на 7 дней, сутки — 300 000 uzs. Привезём, установим и настроим.\n<a href="${P}/rent/">Все цены на аренду</a> · ${tgA('Здравствуйте! Хочу арендовать PS5.', 'забронировать')}`, `Toshkentda PS5 ijarasi: 7 kunlik ijarada sutkasiga 200 000 uzs dan, 1 sutka — 300 000 uzs. Olib kelamiz, o‘rnatib, sozlab beramiz.\n<a href="${P}/rent/">Ijaraning barcha narxlari</a> · ${tgA('Assalomu alaykum! PS5 ijaraga olmoqchiman.', 'band qilish')}`));
+        return bot(T(`Аренда PS5 в Ташкенте: от 200 000 ${CUR} в сутки при аренде на 7 дней, сутки — 300 000 ${CUR}. Привезём, установим и настроим.\n<a href="${P}/rent/">Все цены на аренду</a> · ${tgA('Здравствуйте! Хочу арендовать PS5.', 'забронировать')}`, `Toshkentda PS5 ijarasi: 7 kunlik ijarada sutkasiga 200 000 ${CUR} dan, 1 sutka — 300 000 ${CUR}. Olib kelamiz, o‘rnatib, sozlab beramiz.\n<a href="${P}/rent/">Ijaraning barcha narxlari</a> · ${tgA('Assalomu alaykum! PS5 ijaraga olmoqchiman.', 'band qilish')}`));
       }
       if (has('ps plus', 'psplus', 'пс плюс', 'плюс', 'подписк', 'ea play', 'еа плей', 'essential', 'extra', 'deluxe', 'premium', 'obuna', 'plus')) {
-        return bot(T(`PS Plus на 12 месяцев: Essential — 629 000, Extra — 979 000, Deluxe (Premium) — 1 268 000 uzs. Есть варианты на 1 и 3 месяца и EA Play.\n<a href="${P}/subscriptions/">Выбрать подписку</a>`, `12 oylik PS Plus: Essential — 629 000, Extra — 979 000, Deluxe (Premium) — 1 268 000 uzs. 1 va 3 oylik variantlar hamda EA Play ham bor.\n<a href="${P}/subscriptions/">Obunani tanlash</a>`));
+        return bot(T(`PS Plus на 12 месяцев: Essential — 629 000, Extra — 979 000, Deluxe (Premium) — 1 268 000 ${CUR}. Есть варианты на 1 и 3 месяца и EA Play.\n<a href="${P}/subscriptions/">Выбрать подписку</a>`, `12 oylik PS Plus: Essential — 629 000, Extra — 979 000, Deluxe (Premium) — 1 268 000 ${CUR}. 1 va 3 oylik variantlar hamda EA Play ham bor.\n<a href="${P}/subscriptions/">Obunani tanlash</a>`));
       }
       if (has('чистк', 'почист', 'аксессуар', 'джойстик', 'геймпад', 'гарнитур', 'tozala', 'aksessuar', 'joystik', 'geympad')) {
         return bot(T(`Чистку консоли и аксессуары подберём индивидуально: ${tgA('Здравствуйте! Интересует чистка консоли или аксессуары.', 'узнать цену в Telegram')}`, `Konsolni tozalash va aksessuarlarni alohida kelishamiz: ${tgA('Assalomu alaykum! Konsolni tozalash yoki aksessuarlar qiziqtiradi.', 'narxini Telegramda bilish')}`));

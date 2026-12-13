@@ -86,6 +86,8 @@ def load_promos():
 
 def load():
     games = json.load(open(os.path.join(ROOT, 'data', 'games.json'), encoding='utf-8'))
+    for g in games:
+        g['title'] = g['title'].upper()  # на сайте все названия ЗАГЛАВНЫМИ (в канале регистр разный)
     active = {}
     for p in load_promos():
         if p['active']:
@@ -170,6 +172,9 @@ def icon(name, cls=''):
 NAV = [('catalog', '/catalog/', 'Каталог'), ('subs', '/subscriptions/', 'Подписки'), ('rent', '/rent/', 'Аренда PS5'), ('install', '/install/', 'Установка'), ('reviews', '/reviews/', 'Отзывы'), ('promos', '/promos/', 'Акции'), ('about', '/about/', 'О нас')]
 
 
+PROMO_ACTIVE = any(p['active'] for p in load_promos())  # нет действующих акций — ссылку «Акции» в меню не показываем
+
+
 # Telegram-мини-приложение: признак «открыто из Telegram» (initData лежит только в адресе первой страницы, дальше берём из sessionStorage).
 # Обычным посетителям ничего не грузится: скрипт telegram-web-app.js подключается только если initData есть.
 TG_BOOT = ("<script>(function(){try{var h=location.hash,k='ps.tg',d=null,s=sessionStorage;"
@@ -184,7 +189,7 @@ TG_BOOT = ("<script>(function(){try{var h=location.hash,k='ps.tg',d=null,s=sessi
 
 def layout(*, title, desc, body, path, page='', og_image=None, og_type='website', extra_head='', lcp=None):
     og = og_image or f'{SITE_URL}/static/img/og-default.jpg'
-    nav = ''.join(f'<a href="{href}"{" aria-current=\"page\"" if key == page else ""}>{label}</a>' for key, href, label in NAV)
+    nav = ''.join(f'<a href="{href}"{" aria-current=\"page\"" if key == page else ""}>{label}</a>' for key, href, label in NAV if key != 'promos' or PROMO_ACTIVE or page == 'promos')
     return f'''<!doctype html>
 <html lang="ru" translate="no">
 <head>
@@ -315,7 +320,7 @@ def price_html(g, from_=True):
     frm = '<span class="from">от</span>' if from_ and len(g['opts']) > 1 and len({o['price'] for o in g['opts']}) > 1 else ''
     o = best_opt(g)
     old = f'<s>{money(o["old"])}</s>' if o.get('old') else ''
-    return f'<div class="price{" is-sale" if old else ""}">{frm}{old}{money(g["min"])}<small>uzs</small></div>'
+    return f'<div class="price{" is-sale" if old else ""}">{frm}{old}{money(g["min"])}<small>сум</small></div>'
 
 
 def tags(g, limit=2):
@@ -460,9 +465,9 @@ def page_promos(games):
             g = by_id.get(it['id'])
             if not g:
                 continue
-            now = '' if p['active'] else f'<span class="muted">сейчас {money(g["min"])} uzs</span>'
+            now = '' if p['active'] else f'<span class="muted">сейчас {money(g["min"])} сум</span>'
             rows += f'''<a class="pr-row" href="/game/{g['id']}/"><img src="/static/covers/sm/{g['id']}.webp" alt="" width="44" height="58" loading="lazy">
-  <b>{E(g['title'])}</b><span class="pr-prices{'' if p['active'] else ' is-over'}"><s>{money(it['old'])}</s> {money(it['new'])} uzs</span>{now}</a>'''
+  <b>{E(g['title'])}</b><span class="pr-prices{'' if p['active'] else ' is-over'}"><s>{money(it['old'])}</s> {money(it['new'])} сум</span>{now}</a>'''
         if not rows:
             continue
         blocks += f'''<section class="promo-post glass{' is-over' if not p['active'] else ''}">
@@ -482,6 +487,7 @@ def page_promos(games):
 
 # ---------- страницы ----------
 def page_home(games):
+    rent_day = next(x['price'] for x in load_services()['rent']['rental'] if x['days'] == 1)
     gta = next((g for g in games if g['id'] == 'grand-theft-auto-vi'), None)
     hits = [g for g in games if g.get('hit') and not g['pre']]
     pre = [g for g in games if g['pre']]
@@ -494,16 +500,17 @@ def page_home(games):
     ult = max(gta.get('editions') or [{'name': 'Standard', 'price': gta['min']}], key=lambda e: (e['name'].lower() == 'ultimate', e['price'])) if gta else None
     if gta:
         o = best_opt(gta)
-        hero_top = ('        <div class="hero-tags"><span class="tag tag-pre">Предзаказ</span><span class="tag">PS5</span><span class="tag">Выход 19 ноября</span></div>\n        <h1>GTA VI</h1>\n        <p class="hero-sub">Джейсон, Люсия и Вайс-Сити. Оформите заранее, и в день релиза игра уже будет на вашей консоли.</p>\n        <div class="timer" id="timer" data-to="{GTA_RELEASE}" role="timer" aria-label="До выхода GTA 6">\n          <div class="timer-cell glass"><b data-u="d">--</b><span>дней</span></div>\n          <div class="timer-cell glass"><b data-u="h">--</b><span>часов</span></div>\n          <div class="timer-cell glass"><b data-u="m">--</b><span>минут</span></div>\n          <div class="timer-cell glass"><b data-u="s">--</b><span>секунд</span></div>\n        </div>\n        <p class="timer-done" id="timer-done" hidden>GTA 6 уже вышла</p>\n' if gta['pre'] else '        <div class="hero-tags"><span class="tag tag-hit">Уже вышла</span><span class="tag">PS5</span><span class="tag tag-sale">Количество ограничено</span></div>\n        <h1>GTA VI</h1>\n        <p class="hero-sub">Джейсон, Люсия и Вайс-Сити. GTA 6 уже вышла. Количество ограничено, успейте оформить.</p>\n').replace('{GTA_RELEASE}', GTA_RELEASE)
+        hero_top = ('        <div class="hero-tags"><span class="tag tag-pre">Предзаказ</span><span class="tag">PS5</span><span class="tag">Выход 19 ноября</span></div>\n        <h2>GTA VI</h2>\n        <p class="hero-sub">Джейсон, Люсия и Вайс-Сити. Оформите заранее, и в день релиза игра уже будет на вашей консоли.</p>\n        <div class="timer" id="timer" data-to="{GTA_RELEASE}" role="timer" aria-label="До выхода GTA 6">\n          <div class="timer-cell glass"><b data-u="d">--</b><span>дней</span></div>\n          <div class="timer-cell glass"><b data-u="h">--</b><span>часов</span></div>\n          <div class="timer-cell glass"><b data-u="m">--</b><span>минут</span></div>\n          <div class="timer-cell glass"><b data-u="s">--</b><span>секунд</span></div>\n        </div>\n        <p class="timer-done" id="timer-done" hidden>GTA 6 уже вышла</p>\n' if gta['pre'] else '        <div class="hero-tags"><span class="tag tag-hit">Уже вышла</span><span class="tag">PS5</span><span class="tag tag-sale">Количество ограничено</span></div>\n        <h2>GTA VI</h2>\n        <p class="hero-sub">Джейсон, Люсия и Вайс-Сити. GTA 6 уже вышла. Количество ограничено, успейте оформить.</p>\n').replace('{GTA_RELEASE}', GTA_RELEASE)
         hero_note = '        <p class="hero-note">Наши клиенты заходят в игру 18 ноября в 23:30.</p>\n' if gta['pre'] else ''
         hero = f'''<section class="wrap">
+  <h1 class="home-h1">Игры для PS4 и PS5 в Ташкенте</h1>
   <div class="hero" id="gta">
     <div class="hero-bg" style="background-image:url('/static/covers/{gta['id']}.webp')"></div>
     <div class="hero-in">
       <div>
 {hero_top}        <div class="hero-buy">
           <button class="btn btn-main" type="button" data-order="{gta['id']}" data-opt="{ult['name']}">Оформить</button>
-          <div class="hero-price"><small>{ult['name']} Edition</small><span class="num">{money(ult['price'])}</span> <small style="display:inline">uzs</small></div>
+          <div class="hero-price"><small>{ult['name']} Edition</small><span class="num">{money(ult['price'])}</span> <small style="display:inline">сум</small></div>
         </div>
 {hero_note}      </div>
       <div class="hero-art">
@@ -525,13 +532,13 @@ def page_home(games):
   <a class="promo-card glass" href="/subscriptions/">
     <h3 class="with-plus">PS Plus Essential{PLUS_ICON}</h3>
     <p>Сотни игр по подписке, онлайн с друзьями и облачные сохранения. Есть EA Play.</p>
-    <div class="big-num grad-text">269&nbsp;000<small>uzs / месяц</small></div>
+    <div class="big-num grad-text">269&nbsp;000<small>сум / месяц</small></div>
     <span class="btn btn-sm">Выбрать подписку</span>
   </a>
   <a class="promo-card glass is-blue" href="/rent/">
     <h3>Аренда PS5</h3>
     <p>Привезём консоль с двумя джойстиками, установим и настроим у вас дома в Ташкенте.</p>
-    <div class="big-num grad-text">от 200&nbsp;000<small>uzs / сутки</small></div>
+    <div class="big-num grad-text">{money(rent_day).replace(" ", "&nbsp;")}<small>сум / сутки</small></div>
     <span class="btn btn-sm">Смотреть цены</span>
   </a>
 </section>'''
@@ -539,7 +546,7 @@ def page_home(games):
     sale = [g for g in games if g.get('promo_until')]
     body = hero + perks + shelf('Акции', sale, '/promos/', eager=3) + shelf('Предзаказы', pre, '/catalog/?f=pre', eager=3) + shelf('Хиты', hits, '/catalog/?f=hit') \
         + shelf('Новинки', new, '/catalog/?f=new') + promo + shelf('Играть вместе', coop, '/catalog/?f=coop') \
-        + shelf('До 200 000 uzs', cheap, '/catalog/?sort=price') + reviews_block(load_reviews()) + shelf('Для VR', vr, '/catalog/?f=vr') + extra_services_block() + guarantees_block()
+        + shelf('До 200 000 сум', cheap, '/catalog/?sort=price') + reviews_block(load_reviews()) + shelf('Для VR', vr, '/catalog/?f=vr') + extra_services_block() + guarantees_block()
     # JSON-LD главной: только то, что уже есть на сайте (название, адрес, логотип, ссылки на Telegram, город Ташкент)
     ld = [{'@context': 'https://schema.org', '@type': 'Organization', 'name': 'PS SHOP', 'url': f'{SITE_URL}/', 'logo': f'{SITE_URL}/static/img/icon-512.png',
            'description': 'Цифровые игры и подписки для PS4 и PS5, аренда PS5 в Ташкенте',
@@ -554,6 +561,8 @@ def page_home(games):
 def page_catalog(games):
     chips = [('', 'Все'), ('ps5', 'PS5'), ('ps4', 'PS4'), ('pre', 'Предзаказ'), ('hit', 'Хиты'), ('voice', 'Русская озвучка'),
              ('ru', 'На русском'), ('coop', 'Для компании'), ('vr', 'VR'), ('new', 'Новинки')]
+    if not any(g['pre'] for g in games):  # предзаказов нет — фильтр не показываем
+        chips = [c for c in chips if c[0] != 'pre']
     chip_html = ''.join(f'<button class="chip" data-f="{k}" aria-pressed="{"true" if not k else "false"}">{l}</button>' for k, l in chips)
     first = ''.join(card(g, lazy=i >= 6) for i, g in enumerate(games[:24]))
     body = f'''<div class="wrap">
@@ -630,7 +639,7 @@ def similar_games(g, games, n=12):
 
 def page_game(g, games):
     o = default_opt(g)
-    opts = ''.join(f'<button class="opt" role="radio" aria-checked="{"true" if x is o else "false"}" data-key="{E(x["key"])}" data-price="{x["price"]}" data-old="{x.get("old", "")}"><b>{E(x["label"])}</b><span>{f"<s>{money(x['old'])}</s> " if x.get("old") else ""}{money(x["price"])} uzs</span></button>' for x in g['opts'])
+    opts = ''.join(f'<button class="opt" role="radio" aria-checked="{"true" if x is o else "false"}" data-key="{E(x["key"])}" data-price="{x["price"]}" data-old="{x.get("old", "")}"><b>{E(x["label"])}</b><span>{f"<s>{money(x['old'])}</s> " if x.get("old") else ""}{money(x["price"])} сум</span></button>' for x in g['opts'])
     facts = [('Язык', LANG_RU.get(g.get('lang', ''), '')), ('Издание', ' / '.join(e['name'] for e in g['editions']) if g.get('editions') else (g.get('edition') or 'Standard')),
              ('Игроков', g.get('players') or '1'), ('Дата выхода' if g['rel'] else 'Платформа', g['rel'].strftime('%d.%m.%Y') if g['rel'] else ' / '.join(g['plats']))]
     notes = []
@@ -650,7 +659,7 @@ def page_game(g, games):
       <h1>{E(g['title'])}</h1>
       <div class="opts" role="radiogroup" aria-label="{'Издание' if g.get('editions') else 'Платформа'}">{opts}</div>
       <div class="buy glass" data-game="{g['id']}">
-        <div class="buy-price" id="buy-price">{f'<s>{money(o["old"])}</s>' if o.get('old') else ''}<span class="grad-text">{money(o['price'])}</span><small>uzs</small></div>
+        <div class="buy-price" id="buy-price">{f'<s>{money(o["old"])}</s>' if o.get('old') else ''}<span class="grad-text">{money(o['price'])}</span><small>сум</small></div>
         {f'<p class="sale-note">Акция до {g["promo_until"].strftime("%d.%m")}</p>' if g.get('promo_until') else ''}
         <p class="buy-note">{'Предзаказ: игра станет доступна в день выхода.' if g['pre'] else 'Цифровая версия. Подключим дистанционно.'}</p>
         <div class="buy-actions">
@@ -666,12 +675,17 @@ def page_game(g, games):
 </div>
 {shelf('Похожие игры', same)}'''
     plat = ' и '.join(g['plats'])
-    desc = f'{g["title"]} для {plat}: {"от " if len(g["opts"]) > 1 else ""}{money(g["min"])} uzs. {LANG_RU.get(g.get("lang", ""), "")}. Подключим дистанционно, гарантия, на связи 24/7.'
+    desc = f'{g["title"]} для {plat}: {"от " if len(g["opts"]) > 1 else ""}{money(g["min"])} сум. {LANG_RU.get(g.get("lang", ""), "")}. Подключим дистанционно, гарантия, на связи 24/7.'
     ld = {'@context': 'https://schema.org', '@type': 'Product', 'name': g['title'], 'image': f'{SITE_URL}/static/covers/{g["id"]}.webp',
           'offers': {'@type': 'AggregateOffer', 'priceCurrency': 'UZS', 'lowPrice': g['min'], 'highPrice': max(x['price'] for x in g['opts']),
                      'availability': 'https://schema.org/PreOrder' if g['pre'] else 'https://schema.org/InStock'}}
     head = f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>\n'
-    return layout(title=f'{g["title"]} — {money(g["min"])} uzs для {plat} | PS SHOP', desc=desc, path=f'/game/{g["id"]}/',
+    ttl = f'{g["title"]} — {money(g["min"])} сум для {plat} | PS SHOP'
+    if len(ttl) > 65:  # длинное название: убираем «для PS4 и PS5», чтобы заголовок не обрезался в поиске
+        ttl = f'{g["title"]} — {money(g["min"])} сум | PS SHOP'
+        if len(ttl) > 70:
+            ttl = f'{g["title"]} — {money(g["min"])} сум'
+    return layout(title=ttl, desc=desc, path=f'/game/{g["id"]}/',
                   page='game', og_image=f'{SITE_URL}/static/covers/{g["id"]}.webp', og_type='product', body=body, extra_head=head,
                   lcp=f'/static/covers/{g["id"]}.webp')
 
@@ -710,7 +724,7 @@ def page_subs(sv):
             best = m == '12'
             rows += f'''<div class="sub-row{' is-best' if best else ''}">
   <div><b>{months(m)}</b>{'<span class="best-pill">Выгоднее всего</span>' if best else ''}</div>
-  <div class="sub-price num">{money(price)}<small>uzs</small></div>
+  <div class="sub-price num">{money(price)}<small>сум</small></div>
   <button class="btn btn-sm{' btn-main' if best else ''}" data-add="{p['id']}" data-opt="{months(m)}" data-label="В корзину">В корзину</button>
 </div>'''
         about = f'<p>{E(p["about"])}</p>' if p.get('about') else ''
@@ -743,9 +757,9 @@ def page_rent(sv):
         out = ''
         for x in rows:
             save = base * x['days'] - x['price']
-            right = '' if x['days'] == 1 else f'''<div class="rent-save"><span class="save-pill">Экономия {money(save)} uzs</span><span class="muted num">{money(x['price'] // x['days'])} uzs/сутки</span></div>'''
+            right = '' if x['days'] == 1 else f'''<div class="rent-save"><span class="save-pill">Экономия {money(save)} сум</span><span class="muted num">{money(x['price'] // x['days'])} сум/сутки</span></div>'''
             out += f'''<div class="rent-row glass"><div class="rent-days"><b class="grad-text">{x['days']}</b><span>{days_word(x['days'])}</span></div>
-  <div class="rent-price num">{money(x['price'])}<small>uzs</small></div>{right}</div>'''
+  <div class="rent-price num">{money(x['price'])}<small>сум</small></div>{right}</div>'''
         return f'<section class="sec"><div class="sec-head"><h2>{title}</h2></div><div class="rent-list">{out}</div></section>'
     tg = f'{CONTACTS["manager"]}?text=' + urllib.parse.quote('Здравствуйте! Хочу арендовать PS5.')
     body = f'''<div class="wrap">
@@ -756,9 +770,9 @@ def page_rent(sv):
   {table(r['rental'], 'Прокат')}
   {table(r['extension'], 'Продление')}
   <section class="sec"><div class="sec-head"><h2>Бронирование</h2></div>
-    <div class="book glass"><p>Чтобы забронировать консоль, внесите предоплату</p><div class="big-num grad-text num">{money(r['booking'])}<small>uzs</small></div></div>
+    <div class="book glass"><p>Чтобы забронировать консоль, внесите предоплату</p><div class="big-num grad-text num">{money(r['booking'])}<small>сум</small></div></div>
     <ol class="steps">
-      <li class="glass"><b>1</b><span>Вы вносите предоплату {money(r['booking'])} uzs</span></li>
+      <li class="glass"><b>1</b><span>Вы вносите предоплату {money(r['booking'])} сум</span></li>
       <li class="glass"><b>2</b><span>Мы бронируем консоль за вами</span></li>
       <li class="glass"><b>3</b><span>Готовим консоль для вас</span></li>
     </ol>
@@ -766,8 +780,9 @@ def page_rent(sv):
   <div class="sec rent-cta"><a class="btn btn-main" href="{tg}" target="_blank" rel="noopener">{icon('tg')}Забронировать в Telegram</a></div>
 </div>
 {extra_services_block()}'''
+    day1 = next(x['price'] for x in r['rental'] if x['days'] == 1)
     return layout(title='Аренда PS5 в Ташкенте — PS SHOP', path='/rent/', page='rent',
-                  desc='Аренда PlayStation 5 в Ташкенте: от 200 000 uzs в сутки, доставка, установка и настройка дома.', body=body)
+                  desc=f'Аренда PlayStation 5 в Ташкенте: {money(day1)} сум в сутки, доставка, установка и настройка дома.', body=body)
 
 
 GUARANTEES = [
@@ -870,12 +885,11 @@ def to_uz(page):
         keep[f'@@K{len(keep)}@@'] = block
         return f'@@K{len(keep) - 1}@@'
     page = re.sub(r'<script.*?</script>|<article class="rev.*?</article>', hold, page, flags=re.S)
-    # «от 229 000 uzs» -> «229 000 uzs dan»: по-узбекски «от» ставится после числа
-    page = re.sub(r'<span class="from">от</span>((?:<s>[^<]*</s>)?[^<]*)<small>uzs</small>', r'\1<small>uzs dan</small>', page)
-    page = re.sub(r'<span class="num">от ([^<]+)</span> <small style="display:inline">uzs</small>', r'<span class="num">\1</span> <small style="display:inline">uzs dan</small>', page)
-    page = page.replace('от 200&nbsp;000<small>uzs / сутки</small>', '200&nbsp;000<small>uzs dan / sutka</small>')
+    # «от 229 000 сум» -> «229 000 so‘m dan»: по-узбекски «от» ставится после числа
+    page = re.sub(r'<span class="from">от</span>((?:<s>[^<]*</s>)?[^<]*)<small>сум</small>', r'\1<small>so‘m dan</small>', page)
+    page = re.sub(r'<span class="num">от ([^<]+)</span> <small style="display:inline">сум</small>', r'<span class="num">\1</span> <small style="display:inline">so‘m dan</small>', page)
     for ru_t, uz_t in i18n_uz.TITLES.items():
-        page = page.replace(ru_t, uz_t).replace(E(ru_t), E(uz_t))
+        page = page.replace(ru_t.upper(), uz_t.upper()).replace(E(ru_t.upper()), E(uz_t.upper()))
     page = re.sub(r'>([^<>]+)<', lambda m: '>' + i18n_uz.tr(m.group(1)) + '<', page)
     page = re.sub(r'((?:aria-label|placeholder|content|alt|title)=")([^"]*)(")', lambda m: m.group(1) + E(i18n_uz.tr(html.unescape(m.group(2)))) + m.group(3), page)
     page = page.replace('<html lang="ru" translate="no">', '<html lang="uz" translate="no">').replace('content="ru_RU"', 'content="uz_UZ"')
@@ -937,6 +951,17 @@ def main():
     write('reviews/index.html', page_reviews(load_reviews()))
     write('about/index.html', page_about())
     write('promos/index.html', page_promos(games))
+    # старые адреса игр-дублей (data/redirects.json: {"старый-id": "новый-id"}) ведут на оставленную карточку
+    rd_file = os.path.join(ROOT, 'data', 'redirects.json')
+    ids = {g['id'] for g in games}
+    for old, new in (json.load(open(rd_file, encoding='utf-8')).items() if os.path.exists(rd_file) else []):
+        if new not in ids or old in ids:
+            continue
+        for pref, lang in (('', 'uz'), ('/ru', 'ru')):
+            target = f'{pref}/game/{new}/'
+            out = os.path.join(DIST, pref.strip('/'), 'game', old, 'index.html')
+            os.makedirs(os.path.dirname(out), exist_ok=True)
+            open(out, 'w', encoding='utf-8').write(redirect_stub(target).replace('lang="uz"', f'lang="{lang}"').replace('<title>PS SHOP</title>', '<title>PS SHOP</title>'))
     write('404.html', page_404())
     rows = catalog_json(games)
     for p in sv['psplus'] + [sv['eaplay']]:

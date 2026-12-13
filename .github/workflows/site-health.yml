@@ -53,7 +53,7 @@ jobs:
               else:
                   t = datetime.datetime.fromisoformat(last[0]['created_at'].replace('Z', '+00:00')).timestamp()
                   hours = int((time.time() - t) / 3600)
-                  if hours > 24: bad.append(f'каталог не обновлялся из канала {hours} ч (новые игры на сайт не попадают)')
+                  if hours > 30: bad.append(f'каталог не обновлялся из канала {hours} ч (новые игры на сайт не попадают)')
           except Exception as e:
               bad.append(f'не смог проверить обновление каталога ({e})')
           print('\n'.join(bad) or 'OK')

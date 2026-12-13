@@ -141,7 +141,8 @@
   "players": "1",
   "notes": [],
   "gameplay": "https://youtu.be/LetoCFtmveo",
-  "id": "marvel-s-spider-man"
+  "id": "marvel-s-spider-man",
+  "hit": true
  },
  {
   "title": "MONSTER HUNTER WILDS",
@@ -4331,23 +4332,6 @@
   "notes": [],
   "gameplay": "https://youtu.be/IRNOoOYVn80?si=KVJDKNgGomTQ1niO",
   "id": "assassin-s-creed-mirage"
- },
- {
-  "title": "SPIDER-MAN",
-  "post": 197,
-  "date": "2025-04-16",
-  "ps4": 239000,
-  "ps5": 239000,
-  "editions": null,
-  "preorder": false,
-  "release_post": null,
-  "lang": "voice",
-  "edition": "Standard",
-  "players": "1",
-  "notes": [],
-  "gameplay": "https://youtu.be/LetoCFtmveo?si=NpwLqsxzvFOPsL-y",
-  "hit": true,
-  "id": "spider-man"
  },
  {
   "title": "SPIDER-MAN 2",
