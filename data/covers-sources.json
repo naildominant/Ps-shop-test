@@ -387,6 +387,12 @@
   "score": 1.0,
   "source": "steam"
  },
+ "dark-souls-ii-scholar-of-the-first-sin": {
+  "appid": 335300,
+  "match": "DARK SOULS™ II: Scholar of the First Sin",
+  "score": 1.0,
+  "source": "steam"
+ },
  "dark-souls-iii": {
   "appid": 374320,
   "match": "DARK SOULS™ III",
@@ -873,6 +879,12 @@
   "appid": 379430,
   "match": "appid 379430",
   "score": 1,
+  "source": "steam"
+ },
+ "l-a-noire": {
+  "appid": 110800,
+  "match": "L.A. Noire",
+  "score": 1.0,
   "source": "steam"
  },
  "lego-batman-legacy-of-the-dark-knight": {
@@ -1422,6 +1434,12 @@
   "score": 1.0,
   "source": "wikipedia",
   "url": "https://upload.wikimedia.org/wikipedia/en/f/f8/Shadow_of_the_Colossus_%282005%29_cover.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+ },
+ "shadow-of-the-tomb-raider": {
+  "appid": 750920,
+  "match": "Shadow of the Tomb Raider: Definitive Edition",
+  "score": 1.0,
+  "source": "steam"
  },
  "shrek-2-remastered": {
   "match": "Shrek 2 (video game)",
