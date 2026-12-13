@@ -8,7 +8,7 @@ On evolution: the OLD chat replaces its row here right after the transfer check 
 | Менеджер (роль убрана 07.12, не писать; чат не архивировать) | 🟣 Менеджер #10 | session_014Ko8ovvP3KTmweXzsJUdha | Ps-shop-test (lineage 8/8; daily report trig_01R7EjjNBtYnTRh6vMgEb3Er, fresh session each fire) |
 | Сайтер | 🟣 Сайтер #8 | session_014Ko8p17n15kqctJCJvuTE3 | Ps-shop-test |
 | Постик | 🟣 Постик #13 | session_014Ko8oxsH4q59JnzH8QfXe2 | ps-shop-autopost (can't read this file → list_sessions) |
-| Маркетолог | 🟣 Маркетолог #3 | session_014Ko8ox3H4V8oeNnpp42Lm6 | Ps-shop-test |
+| Маркетолог | 🟣 Маркетолог #4 | session_014Ko8owAoDvoAyjHNRvgP6v | Ps-shop-test |
 | Аналитик | 🟣 Аналитик #1 | session_014Ko8ovwgBcCT1ARmm18GiH | Ps-shop-test (reports to Менеджер; competitors research, owner 06.12; memory docs/state/analitik.md) |
 
 Titles start with 🟣 (owner 06.12); match chats by session_id, or by role word + #N ignoring the emoji.
