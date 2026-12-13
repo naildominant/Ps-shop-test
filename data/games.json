@@ -1,5 +1,37 @@
 [
  {
+  "title": "CULT OF THE LAMB",
+  "post": 1387,
+  "date": "2026-12-13",
+  "ps4": 289000,
+  "ps5": 289000,
+  "editions": null,
+  "preorder": false,
+  "release_post": null,
+  "lang": "subs",
+  "edition": "Standard",
+  "players": "1-2",
+  "notes": [],
+  "gameplay": "https://youtu.be/5XntHGgmmcY",
+  "id": "cult-of-the-lamb"
+ },
+ {
+  "title": "CALL OF DUTY ADVANCED WARFARE",
+  "post": 1386,
+  "date": "2026-12-13",
+  "ps4": 239000,
+  "ps5": 239000,
+  "editions": null,
+  "preorder": false,
+  "release_post": null,
+  "lang": "voice",
+  "edition": "Standard",
+  "players": "1 (онлайн до 18)",
+  "notes": [],
+  "gameplay": "https://www.youtube.com/watch?v=SBdbfrfZWO8",
+  "id": "call-of-duty-advanced-warfare"
+ },
+ {
   "title": "L.A. NOIRE",
   "post": 1384,
   "date": "2026-12-12",
@@ -141,8 +173,8 @@
   "players": "1",
   "notes": [],
   "gameplay": "https://youtu.be/LetoCFtmveo",
-  "id": "marvel-s-spider-man",
-  "hit": true
+  "hit": true,
+  "id": "marvel-s-spider-man"
  },
  {
   "title": "MONSTER HUNTER WILDS",
@@ -3542,7 +3574,7 @@
   "preorder": false,
   "release_post": null,
   "lang": "subs",
-  "edition": null,
+  "edition": "Standard",
   "players": null,
   "notes": [],
   "gameplay": "https://youtu.be/iUsfRYgaA28?si=_ULIo_bfWvXBA50j",
@@ -3560,7 +3592,7 @@
   "release_post": null,
   "lang": "subs",
   "edition": "Standard",
-  "players": null,
+  "players": "ОДИН ИГРОК",
   "notes": [],
   "gameplay": "https://youtu.be/RyXtIn0RV-M?si=ftRhB_1_6_uFPEUi",
   "id": "alan-wake-2"

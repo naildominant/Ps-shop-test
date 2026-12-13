@@ -259,6 +259,12 @@
   "score": 1,
   "source": "steam"
  },
+ "call-of-duty-advanced-warfare": {
+  "appid": 209650,
+  "match": "Call of Duty®: Advanced Warfare - Gold Edition",
+  "score": 1.0,
+  "source": "steam"
+ },
  "call-of-duty-black-ops-6": {
   "match": "Call of Duty: Black Ops 6",
   "score": 1.0,
@@ -368,6 +374,12 @@
  "crysis-remastered-trilogy": {
   "source": "channel",
   "why": "набор из нескольких игр"
+ },
+ "cult-of-the-lamb": {
+  "appid": 1313140,
+  "match": "Cult of the Lamb",
+  "score": 1.0,
+  "source": "steam"
  },
  "cuphead": {
   "appid": 268910,
