@@ -515,6 +515,12 @@
   "score": 1.0,
   "source": "steam"
  },
+ "dragon-ball-xenoverse-2": {
+  "appid": 454650,
+  "match": "DRAGON BALL XENOVERSE 2",
+  "score": 1.0,
+  "source": "steam"
+ },
  "dragon-s-dogma-2": {
   "appid": 2054970,
   "match": "Dragon's Dogma 2",
@@ -910,6 +916,12 @@
   "match": "LEGO® Marvel Super Heroes 2",
   "score": 1.0,
   "source": "steam"
+ },
+ "lego-star-wars-the-skywalker-saga": {
+  "match": "Lego Star Wars: The Skywalker Saga",
+  "score": 1.0,
+  "source": "wikipedia",
+  "url": "https://upload.wikimedia.org/wikipedia/en/0/0a/Lego_Star_Wars_The_Skywalker_Saga.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
  },
  "lego-voyagers": {
   "match": "Lego Voyagers",

@@ -1,5 +1,37 @@
 [
  {
+  "title": "LEGO STAR WARS : THE SKYWALKER SAGA",
+  "post": 1392,
+  "date": "2026-12-14",
+  "ps4": 279000,
+  "ps5": 279000,
+  "editions": null,
+  "preorder": false,
+  "release_post": null,
+  "lang": "subs",
+  "edition": "Standard",
+  "players": "1-2",
+  "notes": [],
+  "gameplay": "https://www.youtube.com/watch?v=BPa5JlWYnRM",
+  "id": "lego-star-wars-the-skywalker-saga"
+ },
+ {
+  "title": "DRAGON BALL XENOVERSE 2",
+  "post": 1391,
+  "date": "2026-12-14",
+  "ps4": 319000,
+  "ps5": 319000,
+  "editions": null,
+  "preorder": false,
+  "release_post": null,
+  "lang": "subs",
+  "edition": "Standard",
+  "players": "1-2 (онлайн до 6)",
+  "notes": [],
+  "gameplay": "https://www.youtube.com/watch?v=a0cUV6GT36A",
+  "id": "dragon-ball-xenoverse-2"
+ },
+ {
   "title": "CULT OF THE LAMB",
   "post": 1387,
   "date": "2026-12-13",
@@ -3624,7 +3656,7 @@
   "release_post": null,
   "lang": "subs",
   "edition": "Standard",
-  "players": null,
+  "players": "1",
   "notes": [],
   "gameplay": "https://youtu.be/JnIprXJMvN4?si=N98AOtJeuAz6KKRK",
   "id": "fallout-4"
