@@ -1,0 +1,25 @@
+{
+  "_help": "Цены Prime: поменяйте число в поле from (доллары), сайт покажет «от $N». Фото лежат в src/static/prime/. После правки: commit и push в main, сайт обновится сам.",
+  "manager": {"name": "Руслан", "tg": "https://t.me/para_dise08", "phone": "+998991276108", "phone_view": "+998 99 127 61 08"},
+  "items": [
+    {"id": "ps5-slim-digital", "name": "PS5 Slim Digital", "desc": "Без дисковода, игры в цифровом виде", "from": 500, "image": "ps5-slim-digital.webp"},
+    {"id": "ps5-slim-disc", "name": "PS5 Slim с дисководом", "desc": "Играйте с дисков и цифровых игр", "from": 560, "image": "ps5-slim-disc.webp"},
+    {"id": "ps5-pro", "name": "PS5 Pro", "desc": "Самая мощная PS5: 4K и высокая частота кадров", "from": 800, "image": "ps5-pro.webp"},
+    {"id": "dualsense", "name": "DualSense", "desc": "Беспроводной геймпад PS5, 7 цветов", "from": 70, "image": "dualsense-white.webp",
+     "colors": [
+       {"id": "white", "name": "Белый", "hex": "#f1f1f4", "image": "dualsense-white.webp"},
+       {"id": "midnight-black", "name": "Чёрный (Midnight Black)", "hex": "#1c1c22", "image": "dualsense-midnight-black.webp"},
+       {"id": "cobalt-blue", "name": "Синий (Cobalt Blue)", "hex": "#2b4fd6", "image": "dualsense-cobalt-blue.webp"},
+       {"id": "cosmic-red", "name": "Красный (Cosmic Red)", "hex": "#c9183a", "image": "dualsense-cosmic-red.webp"},
+       {"id": "nova-pink", "name": "Розовый (Nova Pink)", "hex": "#e56fb3", "image": "dualsense-nova-pink.webp"},
+       {"id": "galactic-purple", "name": "Фиолетовый (Galactic Purple)", "hex": "#6a3fb5", "image": "dualsense-galactic-purple.webp"},
+       {"id": "starlight-blue", "name": "Голубой (Starlight Blue)", "hex": "#7fa6e0", "image": "dualsense-starlight-blue.webp"}
+     ]},
+    {"id": "dualsense-edge", "name": "DualSense Edge", "desc": "Про-геймпад: настройка кнопок и стиков", "from": 200, "image": "dualsense-edge.webp"},
+    {"id": "pulse-elite", "name": "Наушники PULSE Elite", "desc": "Беспроводные наушники с планарными динамиками", "from": 150, "image": "pulse-elite.webp"},
+    {"id": "pulse-3d", "name": "Наушники PULSE 3D", "desc": "Беспроводные наушники с объёмным звуком 3D", "from": 100, "image": "pulse-3d.webp"},
+    {"id": "ps-portal", "name": "PlayStation Portal", "desc": "Игры с вашей PS5 на экране 8 дюймов по Wi-Fi", "from": 230, "image": "ps-portal.webp"},
+    {"id": "charging-station", "name": "Зарядная станция DualSense", "desc": "Заряжает два геймпада одновременно", "from": 35, "image": "charging-station.webp"},
+    {"id": "ps-vr2", "name": "PS VR2", "desc": "Виртуальная реальность для PS5 в 4K HDR", "from": 400, "image": "ps-vr2.webp"}
+  ]
+}

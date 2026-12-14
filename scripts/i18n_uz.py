@@ -281,3 +281,58 @@ def tr(text):
         if re.match(rx, key):
             return text.replace(core, re.sub(rx, rep, key))
     return text
+
+
+# ---- PS Shop Prime (приставки и аксессуары) ----
+UZ.update({
+    'PS Shop Prime: приставки и аксессуары PlayStation в Ташкенте': 'PS Shop Prime: Toshkentda PlayStation konsollari va aksessuarlari',
+    'PS5 Slim, PS5 Pro, DualSense, PULSE, PlayStation Portal и PS VR2 в Ташкенте. Оригинал, проверка при вас, доставка по Ташкенту бесплатно.': 'Toshkentda PS5 Slim, PS5 Pro, DualSense, PULSE, PlayStation Portal va PS VR2. Original, sizning ko‘z o‘ngingizda tekshiruv, Toshkent bo‘ylab yetkazib berish bepul.',
+    'Приставки и аксессуары PlayStation': 'PlayStation konsollari va aksessuarlari',
+    'PS5, геймпады, наушники, Portal и PS VR2. Пишите менеджеру: уточнит точную цену и наличие.': 'PS5, geympadlar, quloqchinlar, Portal va PS VR2. Menejerga yozing: aniq narx va mavjudligini aytadi.',
+    'Связаться с менеджером': 'Menejer bilan bog‘lanish',
+    'Позвонить': 'Qo‘ng‘iroq qilish',
+    'Менеджер Руслан:': 'Menejer Ruslan:',
+    'Что у нас есть': 'Bizda nima bor',
+    'Цены указаны «от». Точную цену и наличие подтвердит менеджер.': 'Narxlar «dan» ko‘rinishida. Aniq narx va mavjudligini menejer tasdiqlaydi.',
+    'Как купить': 'Qanday sotib olish',
+    'Пишете менеджеру': 'Menejerga yozasiz',
+    'Он уточняет точную цену и наличие': 'U aniq narx va mavjudligini aytadi',
+    'Предоплата 50% или 100%': 'Oldindan to‘lov 50% yoki 100%',
+    'Доставка по Ташкенту бесплатно, в регионы по договорённости': 'Toshkent bo‘ylab yetkazib berish bepul, viloyatlarga kelishuv asosida',
+    'Остаток после доставки': 'Qolgan summa yetkazib berilgandan keyin',
+    'Почему PS SHOP': 'Nega PS SHOP',
+    'Оригинал': 'Original',
+    'Только официальная продукция Sony': 'Faqat Sony rasmiy mahsulotlari',
+    'Проверка при вас': 'Sizning ko‘z o‘ngingizda tekshiruv',
+    'Проверяете технику при получении': 'Texnikani olayotganda tekshirasiz',
+    'Игры и PS Plus сразу': 'O‘yinlar va PS Plus darhol',
+    'Ставим игры и подписку PS Plus на ваш аккаунт от PS SHOP': 'O‘yinlar va PS Plus obunasini PS SHOP’dan sizning akkauntingizga o‘rnatamiz',
+    'Выберите технику, остальное сделаем мы': 'Texnikani tanlang, qolganini biz qilamiz',
+    'Цвет': 'Rang',
+    'Не нашли нужную модель?': 'Kerakli modelni topmadingizmi?',
+    'Напишите менеджеру, он подберёт технику под ваш бюджет.': 'Menejerga yozing, u byudjetingizga mos texnika tanlab beradi.',
+    'Смотреть Prime': 'Prime’ni ko‘rish',
+    'PS Shop Prime: приставки и аксессуары': 'PS Shop Prime: konsollar va aksessuarlar',
+    # названия и описания товаров
+    'PS5 Slim с дисководом': 'PS5 Slim diskovod bilan',
+    'Без дисковода, игры в цифровом виде': 'Diskovodsiz, o‘yinlar raqamli ko‘rinishda',
+    'Играйте с дисков и цифровых игр': 'Disklardan va raqamli o‘yinlardan o‘ynang',
+    'Самая мощная PS5: 4K и высокая частота кадров': 'Eng kuchli PS5: 4K va yuqori kadr chastotasi',
+    'Беспроводной геймпад PS5, 7 цветов': 'PS5 simsiz geympadi, 7 xil rang',
+    'Про-геймпад: настройка кнопок и стиков': 'Pro geympad: tugmalar va stiklarni sozlash',
+    'Наушники PULSE Elite': 'PULSE Elite quloqchinlari',
+    'Беспроводные наушники с планарными динамиками': 'Planar dinamikli simsiz quloqchinlar',
+    'Наушники PULSE 3D': 'PULSE 3D quloqchinlari',
+    'Беспроводные наушники с объёмным звуком 3D': '3D hajmli tovushli simsiz quloqchinlar',
+    'Игры с вашей PS5 на экране 8 дюймов по Wi-Fi': 'PS5 o‘yinlari 8 dyuymli ekranda Wi-Fi orqali',
+    'Зарядная станция DualSense': 'DualSense zaryadlash stansiyasi',
+    'Заряжает два геймпада одновременно': 'Ikkita geympadni bir vaqtda zaryadlaydi',
+    'Виртуальная реальность для PS5 в 4K HDR': 'PS5 uchun virtual reallik 4K HDR da',
+    'Белый': 'Oq', 'Чёрный (Midnight Black)': 'Qora (Midnight Black)', 'Синий (Cobalt Blue)': 'Ko‘k (Cobalt Blue)', 'Красный (Cosmic Red)': 'Qizil (Cosmic Red)',
+    'Розовый (Nova Pink)': 'Pushti (Nova Pink)', 'Фиолетовый (Galactic Purple)': 'Binafsha (Galactic Purple)', 'Голубой (Starlight Blue)': 'Havorang (Starlight Blue)',
+})
+PATTERNS.extend([
+    (r'^от \$(\d+)$', r'$\1 dan'),
+    (r'^PS5 от \$(\d+), DualSense от \$(\d+), PULSE, Portal и PS VR2\. Оригинал, проверка при вас, доставка по Ташкенту бесплатно\.$',
+     r'PS5 $1 dan, DualSense $2 dan, PULSE, Portal va PS VR2. Original, sizning ko‘z o‘ngingizda tekshiruv, Toshkent bo‘ylab yetkazib berish bepul.'.replace('$1', r'\1').replace('$2', r'\2')),
+])

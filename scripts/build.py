@@ -185,6 +185,8 @@ IC = {
     'pad': '<path d="M7.5 7h9a5 5 0 0 1 4.9 6l-.8 3.9a2.2 2.2 0 0 1-3.8 1L15 15.8H9l-1.8 2.1a2.2 2.2 0 0 1-3.8-1L2.6 13a5 5 0 0 1 4.9-6z"/><path d="M8 10v3M6.5 11.5h3"/><circle cx="15.5" cy="11" r=".6"/><circle cx="17.5" cy="12.5" r=".6"/>',
     'play': '<circle cx="12" cy="12" r="9"/><path d="m10 8.8 5 3.2-5 3.2z"/>',
     'tg': '<path d="M21 4 3 11l6.5 2.2L18 7l-6.5 7.8L17 20z"/>',
+    'phone': '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
+    'crown': '<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 10H5z"/><path d="M5 21h14"/>',
     'arrow': '<path d="M5 12h14M13 6l6 6-6 6"/>',
 }
 
@@ -194,7 +196,7 @@ def icon(name, cls=''):
 
 
 # ---------- разметка ----------
-NAV = [('catalog', '/catalog/', 'Каталог'), ('subs', '/subscriptions/', 'Подписки'), ('rent', '/rent/', 'Аренда PS5'), ('install', '/install/', 'Установка'), ('reviews', '/reviews/', 'Отзывы'), ('promos', '/promos/', 'Акции'), ('about', '/about/', 'О нас')]
+NAV = [('catalog', '/catalog/', 'Каталог'), ('subs', '/subscriptions/', 'Подписки'), ('rent', '/rent/', 'Аренда PS5'), ('prime', '/prime/', 'PRIME'), ('install', '/install/', 'Установка'), ('reviews', '/reviews/', 'Отзывы'), ('promos', '/promos/', 'Акции'), ('about', '/about/', 'О нас')]
 
 
 PROMO_ACTIVE = any(p['active'] for p in load_promos())  # нет действующих акций — ссылку «Акции» в меню не показываем
@@ -214,7 +216,7 @@ TG_BOOT = ("<script>(function(){try{var h=location.hash,k='ps.tg',d=null,s=sessi
 
 def layout(*, title, desc, body, path, page='', og_image=None, og_type='website', extra_head='', lcp=None):
     og = og_image or f'{SITE_URL}/static/img/og-default.jpg'
-    nav = ''.join(f'<a href="{href}"{" aria-current=\"page\"" if key == page else ""}>{label}</a>' for key, href, label in NAV if key != 'promos' or PROMO_ACTIVE or page == 'promos')
+    nav = ''.join(f'<a href="{href}"{" aria-current=\"page\"" if key == page else ""}{" class=\"nav-prime\"" if key == "prime" else ""}>{label}</a>' for key, href, label in NAV if key != 'promos' or PROMO_ACTIVE or page == 'promos')
     return f'''<!doctype html>
 <html lang="ru" translate="no">
 <head>
@@ -260,6 +262,7 @@ def layout(*, title, desc, body, path, page='', og_image=None, og_type='website'
       <form class="search" id="search" action="/catalog/" role="search">
         {icon('search')}<input id="search-q" name="q" type="search" placeholder="Найти игру" autocomplete="off" aria-label="Найти игру">
       </form>
+      <a class="prime-pill" href="/prime/" aria-label="PS Shop Prime">{icon('crown')}PRIME</a>
       <a class="icon-btn lang-btn" id="lang-btn" href="{path}" data-alt="{path}" hreflang="uz" aria-label="O‘zbekcha">UZ</a>
       <button class="icon-btn search-open" id="search-open" aria-label="Поиск" aria-expanded="false">{icon('search')}</button>
       <button class="icon-btn" id="cart-open" aria-label="Корзина">{icon('cart')}<span class="cart-count" id="cart-count" hidden>0</span></button>
@@ -294,6 +297,7 @@ def footer():
         <li><a href="/catalog/">Каталог игр</a></li>
         <li><a href="/subscriptions/">Подписки PS Plus и EA Play</a></li>
         <li><a href="/rent/">Аренда PS5</a></li>
+        <li><a href="/prime/">PS Shop Prime: приставки и аксессуары</a></li>
         <li><a href="/install/">Как происходит установка</a></li>
         <li><a href="/reviews/">Отзывы</a></li>
         <li><a href="/about/">О нас</a></li>
@@ -568,8 +572,9 @@ def page_home(games):
   </a>
 </section>'''
     pre = [g for g in pre if g['id'] != 'grand-theft-auto-vi']
+    prime_banner = prime_home_banner()
     sale = [g for g in games if g.get('promo_until')]
-    body = hero + perks + shelf('Акции', sale, '/promos/', eager=3) + shelf('Предзаказы', pre, '/catalog/?f=pre', eager=3) + shelf('Хиты', hits, '/catalog/?f=hit') \
+    body = hero + perks + prime_banner + shelf('Акции', sale, '/promos/', eager=3) + shelf('Предзаказы', pre, '/catalog/?f=pre', eager=3) + shelf('Хиты', hits, '/catalog/?f=hit') \
         + shelf('Новинки', new, '/catalog/?f=new') + promo + shelf('Играть вместе', coop, '/catalog/?f=coop') \
         + shelf('До 200 000 сум', cheap, '/catalog/?sort=price') + reviews_block(load_reviews()) + shelf('Для VR', vr, '/catalog/?f=vr') + extra_services_block() + guarantees_block()
     # JSON-LD главной: только то, что уже есть на сайте (название, адрес, логотип, ссылки на Telegram, город Ташкент)
@@ -810,6 +815,121 @@ def page_rent(sv):
                   desc=f'Аренда PlayStation 5 в Ташкенте: {money(day1)} сум в сутки, доставка, установка и настройка дома.', body=body)
 
 
+# ---------- Prime: приставки и аксессуары ----------
+def load_prime():
+    return json.load(open(os.path.join(ROOT, 'data', 'prime.json'), encoding='utf-8'))
+
+
+def prime_tg(pr, text):
+    return f"{pr['manager']['tg']}?text=" + urllib.parse.quote(text)
+
+
+def prime_msg(it, color=None):
+    what = it['name'] + (f', цвет: {color}' if color else '')
+    return f"Здравствуйте! Интересует {what} (от ${it['from']}) из PS Shop Prime. Подскажите точную цену и наличие."
+
+
+def prime_home_banner():
+    pr = load_prime()
+    by = {i['id']: i for i in pr['items']}
+    ps5 = min(by[k]['from'] for k in ('ps5-slim-digital', 'ps5-slim-disc'))
+    return f"""<section class="sec wrap">
+  <a class="prime-banner" href="/prime/">
+    <div class="prime-banner-txt">
+      <span class="prime-kicker">{icon('crown')}PS SHOP PRIME</span>
+      <h2>Приставки и аксессуары PlayStation</h2>
+      <p>PS5 от ${ps5}, DualSense от ${by['dualsense']['from']}, PULSE, Portal и PS VR2. Оригинал, проверка при вас, доставка по Ташкенту бесплатно.</p>
+      <span class="btn btn-gold">Смотреть Prime</span>
+    </div>
+    <div class="prime-banner-art"><img src="/static/prime/ps5-slim-disc.webp" width="300" height="330" alt="PS5 Slim" loading="lazy"><img class="pb-pad" src="/static/prime/dualsense-cobalt-blue.webp" width="220" height="154" alt="DualSense" loading="lazy"></div>
+  </a>
+</section>"""
+
+
+def page_prime():
+    pr = load_prime()
+    m = pr['manager']
+    cards = ''
+    for n, it in enumerate(pr['items']):
+        from PIL import Image
+        iw, ih = Image.open(os.path.join(ROOT, 'src', 'static', 'prime', it['image'])).size
+        lazy = 'fetchpriority="high"' if n < 2 else 'loading="lazy"'
+        sw = ''
+        color = None
+        if it.get('colors'):
+            sw = '<div class="pc-sw" role="radiogroup" aria-label="Цвет">' + ''.join(
+                f'<button type="button" class="pc-dot{" is-on" if i == 0 else ""}" role="radio" aria-checked="{"true" if i == 0 else "false"}" style="--c:{c["hex"]}" '
+                f'data-img="/static/prime/{c["image"]}" data-name="{E(c["name"])}" aria-label="{E(c["name"])}"></button>' for i, c in enumerate(it['colors'])) + '</div>'
+            color = it['colors'][0]['name']
+        cname = f'<div class="pc-color">{E(color)}</div>' if color else ''
+        cards += f"""<article class="pcard glass" data-prime="{it['id']}" data-name="{E(it['name'])}" data-from="{it['from']}">
+  <div class="pc-img"><img src="/static/prime/{it['image']}" width="{iw}" height="{ih}" alt="{E(it['name'])}" {lazy}></div>
+  <div class="pc-body">
+    <h3>{E(it['name'])}</h3>
+    <p>{E(it['desc'])}</p>
+    {sw}{cname}
+    <div class="pc-price"><span class="prime-price">от ${it['from']}</span></div>
+    <div class="pc-btns">
+      <a class="btn btn-main pc-tg" href="{prime_tg(pr, prime_msg(it, color))}" target="_blank" rel="noopener">{icon('tg')}Связаться с менеджером</a>
+      <a class="btn pc-call" href="tel:{m['phone']}">{icon('phone')}Позвонить</a>
+    </div>
+  </div>
+</article>"""
+    cards += f"""<article class="pcard pcard-cta glass"><div class="pc-body"><h3>Не нашли нужную модель?</h3><p>Напишите менеджеру, он подберёт технику под ваш бюджет.</p>
+    <div class="pc-btns"><a class="btn btn-gold" href="{prime_tg(pr, 'Здравствуйте! Подскажите, что есть в PS Shop Prime под мой бюджет.')}" target="_blank" rel="noopener">{icon('tg')}Связаться с менеджером</a>
+      <a class="btn" href="tel:{m['phone']}">{icon('phone')}Позвонить</a></div></div></article>"""
+    steps = ['Пишете менеджеру', 'Он уточняет точную цену и наличие', 'Предоплата 50% или 100%', 'Доставка по Ташкенту бесплатно, в регионы по договорённости', 'Остаток после доставки']
+    perks = [('shield', 'Оригинал', 'Только официальная продукция Sony'), ('check', 'Проверка при вас', 'Проверяете технику при получении'), ('pad', 'Игры и PS Plus сразу', 'Ставим игры и подписку PS Plus на ваш аккаунт от PS SHOP')]
+    general = prime_tg(pr, 'Здравствуйте! Хочу купить приставку или аксессуар из PS Shop Prime.')
+    body = f"""<div class="wrap prime">
+  <div class="prime-hero">
+    <span class="prime-kicker">{icon('crown')}PS SHOP PRIME</span>
+    <h1>Приставки и аксессуары PlayStation</h1>
+    <p>PS5, геймпады, наушники, Portal и PS VR2. Пишите менеджеру: уточнит точную цену и наличие.</p>
+    <div class="prime-hero-btns">
+      <a class="btn btn-gold" href="{general}" target="_blank" rel="noopener">{icon('tg')}Связаться с менеджером</a>
+      <a class="btn" href="tel:{m['phone']}">{icon('phone')}Позвонить</a>
+    </div>
+    <p class="prime-contact">Менеджер {m['name']}: <a href="tel:{m['phone']}">{m['phone_view']}</a></p>
+  </div>
+  <section class="sec"><div class="sec-head"><h2>Что у нас есть</h2></div>
+    <div class="pgrid">{cards}</div>
+    <p class="prime-note">Цены указаны «от». Точную цену и наличие подтвердит менеджер.</p>
+  </section>
+  <section class="sec"><div class="sec-head"><h2>Как купить</h2></div>
+    <ol class="steps">{''.join(f'<li class="glass"><b>{i}</b><span>{E(t)}</span></li>' for i, t in enumerate(steps, 1))}</ol>
+  </section>
+  <section class="sec"><div class="sec-head"><h2>Почему PS SHOP</h2></div>
+    <div class="prime-perks">{''.join(f'<div class="perk glass"><div class="perk-ic">{icon(ic)}</div><div><b>{E(t)}</b><span>{E(d)}</span></div></div>' for ic, t, d in perks)}</div>
+  </section>
+  <div class="sec prime-end glass">
+    <h2>Выберите технику, остальное сделаем мы</h2>
+    <div class="prime-hero-btns">
+      <a class="btn btn-gold" href="{general}" target="_blank" rel="noopener">{icon('tg')}Связаться с менеджером</a>
+      <a class="btn" href="tel:{m['phone']}">{icon('phone')}Позвонить</a>
+    </div>
+    <p class="prime-contact">Менеджер {m['name']}: <a href="tel:{m['phone']}">{m['phone_view']}</a></p>
+  </div>
+</div>
+<script>
+(function(){{
+  var base={json.dumps(pr['manager']['tg'])};
+  document.querySelectorAll('.pcard').forEach(function(card){{
+    var dots=card.querySelectorAll('.pc-dot'); if(!dots.length) return;
+    var img=card.querySelector('.pc-img img'), lab=card.querySelector('.pc-color'), a=card.querySelector('.pc-tg');
+    dots.forEach(function(d){{ d.addEventListener('click',function(){{
+      dots.forEach(function(x){{x.classList.remove('is-on');x.setAttribute('aria-checked','false')}});
+      d.classList.add('is-on'); d.setAttribute('aria-checked','true');
+      img.src=d.dataset.img; lab.textContent=d.dataset.name;
+      a.href=base+'?text='+encodeURIComponent('Здравствуйте! Интересует '+card.dataset.name+', цвет: '+d.dataset.name+' (от $'+card.dataset.from+') из PS Shop Prime. Подскажите точную цену и наличие.');
+    }}); }});
+  }});
+}})();
+</script>"""
+    return layout(title='PS Shop Prime: приставки и аксессуары PlayStation в Ташкенте', path='/prime/', page='prime',
+                  desc='PS5 Slim, PS5 Pro, DualSense, PULSE, PlayStation Portal и PS VR2 в Ташкенте. Оригинал, проверка при вас, доставка по Ташкенту бесплатно.', body=body)
+
+
 GUARANTEES = [
     ('Игра работает', 'Игра запустится и будет работать. Если что-то пойдёт не так, разберёмся сразу, а не «когда-нибудь».'),
     ('Замена или возврат', 'Если проблему не получилось решить, заменим игру или вернём деньги. Без долгих споров.'),
@@ -972,6 +1092,7 @@ def main():
     sv = load_services()
     write('subscriptions/index.html', page_subs(sv))
     write('rent/index.html', page_rent(sv))
+    write('prime/index.html', page_prime())
     write('install/index.html', page_install())
     write('reviews/index.html', page_reviews(load_reviews()))
     write('about/index.html', page_about())
@@ -993,7 +1114,7 @@ def main():
         rows.append({'id': p['id'], 't': ('PS Plus ' if p['id'].startswith('ps-plus') else '') + p['name'], 'k': 'sub',
                      'o': [[months(m), v] for m, v in p['prices'].items()], 'pl': [], 'm': min(p['prices'].values()), 'f': [], 's': ''})
     write('static/catalog.json', json.dumps(rows, ensure_ascii=False, separators=(',', ':')))
-    urls = ['/', '/catalog/', '/subscriptions/', '/rent/', '/install/', '/reviews/', '/about/', '/promos/'] + [f'/game/{g["id"]}/' for g in games]
+    urls = ['/', '/catalog/', '/subscriptions/', '/rent/', '/prime/', '/install/', '/reviews/', '/about/', '/promos/'] + [f'/game/{g["id"]}/' for g in games]
     write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
           + ''.join(f'<url><loc>{SITE_URL}{u}</loc></url>\n<url><loc>{SITE_URL}/ru{u}</loc></url>\n' for u in urls) + '</urlset>\n')
     # подтверждение прав в Яндекс Вебмастере (файл в корне сайта)

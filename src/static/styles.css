@@ -679,3 +679,63 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .in-tg .top { top: max(env(safe-area-inset-top, 0px), var(--tg-top)); }
 .in-tg .toast { bottom: calc(22px + max(env(safe-area-inset-bottom, 0px), var(--tg-bot))); }
 .in-tg .foot { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--tg-bot)); }
+
+/* ---------- PS Shop Prime (золотой акцент) ---------- */
+:root { --gold: #f6c453; --gold-hi: #ffe39a; --gold-grad: linear-gradient(100deg, #ffd978 0%, #f2b43a 55%, #e39a1f 100%); }
+.nav a.nav-prime { color: var(--gold); font-weight: 800; letter-spacing: .04em; }
+.nav a.nav-prime:hover, .nav a.nav-prime[aria-current="page"] { color: var(--gold-hi); }
+.prime-pill { display: none; align-items: center; gap: 6px; height: 40px; padding: 0 12px; border-radius: 999px; color: #2a1a00; background: var(--gold-grad); font: 800 13px/1 var(--f-body); letter-spacing: .05em; box-shadow: 0 4px 16px rgba(240, 180, 60, .35); }
+.prime-pill svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width: 1080px) { .prime-pill { display: inline-flex; } }
+.btn-gold { background: var(--gold-grad); color: #2a1a00; border-color: transparent; box-shadow: 0 8px 28px rgba(240, 180, 60, .35); }
+.btn-gold:hover { box-shadow: 0 10px 34px rgba(240, 180, 60, .55); border-color: transparent; }
+.btn svg, .prime-kicker svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.prime-kicker { display: inline-flex; align-items: center; gap: 8px; color: var(--gold); font: 800 13px/1 var(--f-display); letter-spacing: .14em; }
+.prime-banner { display: grid; grid-template-columns: 1.3fr 1fr; align-items: center; gap: 12px; padding: 30px 36px; border-radius: var(--r-lg); overflow: hidden; position: relative;
+  background: radial-gradient(520px 300px at 90% 50%, rgba(246, 196, 83, .20), transparent 65%), linear-gradient(120deg, rgba(120, 60, 255, .35), rgba(30, 80, 220, .30));
+  border: 1px solid rgba(246, 196, 83, .45); box-shadow: 0 0 0 1px rgba(246, 196, 83, .08) inset; }
+.prime-banner h2 { font: 800 clamp(22px, 3vw, 34px)/1.12 var(--f-display); margin: 12px 0 10px; text-wrap: balance; }
+.prime-banner p { margin: 0 0 18px; color: var(--muted); max-width: 34em; }
+.prime-banner-art { display: flex; justify-content: center; align-items: flex-end; position: relative; min-height: 200px; }
+.prime-banner-art img { height: 220px; width: auto; filter: drop-shadow(0 18px 28px rgba(0, 0, 0, .5)); }
+.prime-banner-art .pb-pad { height: 120px; margin-left: -34px; }
+.prime-hero { padding: 34px 0 6px; }
+.prime-hero h1 { font: 800 clamp(28px, 4.4vw, 48px)/1.08 var(--f-display); margin: 14px 0 10px; letter-spacing: -.02em; text-wrap: balance; }
+.prime-hero > p { color: var(--muted); max-width: 38em; margin: 0 0 18px; }
+.prime-hero-btns { display: flex; flex-wrap: wrap; gap: 12px; }
+.prime-contact { margin: 14px 0 0; color: var(--muted); }
+.prime-contact a { color: var(--gold); font-weight: 800; white-space: nowrap; }
+.pgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.pcard-cta { grid-column: span 2; justify-content: center; padding-top: 20px; background: radial-gradient(360px 200px at 85% 20%, rgba(246, 196, 83, .16), transparent 70%), var(--glass); border-color: rgba(246, 196, 83, .4); }
+.pcard-cta h3 { font-size: 22px; }
+.pcard-cta .pc-body { flex: none; }
+.pcard { display: flex; flex-direction: column; overflow: hidden; transition: border-color .2s, transform .2s var(--ease); }
+.pcard:hover { border-color: rgba(246, 196, 83, .55); transform: translateY(-2px); }
+.pc-img { height: 210px; overflow: hidden; display: grid; place-items: center; padding: 20px; background: radial-gradient(260px 170px at 50% 55%, rgba(130, 110, 255, .30), transparent 70%); }
+.pc-img img { max-width: 100%; max-height: 170px; width: auto; height: auto; object-fit: contain; filter: drop-shadow(0 14px 22px rgba(0, 0, 0, .45)); }
+.pc-body { display: flex; flex-direction: column; gap: 8px; padding: 4px 20px 20px; flex: 1; }
+.pc-body h3 { margin: 0; font: 700 18px/1.25 var(--f-display); }
+.pc-body p { margin: 0; color: var(--muted); font-size: 14.5px; line-height: 1.4; }
+.pc-sw { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
+.pc-dot { width: 28px; height: 28px; padding: 0; border-radius: 50%; background: var(--c); border: 2px solid rgba(255, 255, 255, .25); cursor: pointer; }
+.pc-dot.is-on { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(246, 196, 83, .35); }
+.pc-color { font-size: 13px; color: var(--text); font-weight: 600; min-height: 18px; }
+.pc-price { margin-top: auto; padding-top: 6px; }
+.prime-price { font: 800 26px/1 var(--f-display); background: var(--gold-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.pc-btns { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
+.pc-btns .btn { min-height: 46px; padding: 0 16px; font-size: 15px; white-space: normal; text-align: center; line-height: 1.2; }
+.prime-note { color: var(--faint); font-size: 14px; margin: 14px 0 0; }
+.prime-perks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.prime-end { padding: 28px; text-align: center; }
+.prime-end h2 { font: 800 clamp(20px, 2.6vw, 28px)/1.2 var(--f-display); margin: 0 0 18px; text-wrap: balance; }
+.prime-end .prime-hero-btns { justify-content: center; }
+.prime { padding-bottom: 20px; }
+@media (max-width: 1100px) { .pgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 960px) { .pgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .prime-perks { grid-template-columns: 1fr; } }
+@media (max-width: 640px) {
+  .pgrid { grid-template-columns: 1fr; } .pcard-cta { grid-column: auto; }
+  .prime-banner { grid-template-columns: 1fr; padding: 22px 20px; }
+  .prime-banner-art { order: -1; min-height: 0; }
+  .prime-banner-art img { height: 150px; } .prime-banner-art .pb-pad { height: 84px; }
+  .prime-hero-btns .btn { flex: 1 1 100%; }
+}
