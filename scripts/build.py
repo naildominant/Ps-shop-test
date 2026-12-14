@@ -75,9 +75,29 @@ def cart_hits():
     return {gid for _, gid in top}
 
 
+def load_deal():
+    """Игра дня (ПОСТИК, задача №36): data/deal.json пишет ПОСТИК после опроса в канале.
+    Действует до until (23:59 Ташкент), потом обычная цена. Сайт пересобирается в 00:01 (СТАЦИОНАРНЫЙ, launchd)."""
+    path = os.path.join(ROOT, 'data', 'deal.json')
+    if not os.path.exists(path):
+        return None
+    try:
+        d = json.load(open(path, encoding='utf-8'))
+        return d if dt.datetime.now(TZ) < dt.datetime.fromisoformat(d['until']) else None
+    except (ValueError, KeyError):
+        return None
+
+
+DEAL = load_deal()
+
+
 def load_promos():
     path = os.path.join(ROOT, 'data', 'promos.json')
     promos = json.load(open(path, encoding='utf-8')) if os.path.exists(path) else []
+    if DEAL:
+        promos.insert(0, {'post': DEAL['post'], 'date': DEAL['date'], 'until': DEAL['date'], 'title': f'Игра дня: −{DEAL["pct"]}% до 23:59',
+                          'items': [{'id': DEAL['id'], 'old': old, 'new': new, 'plat': k if k in ('PS4', 'PS5') else None}
+                                    for k, (old, new) in DEAL['prices'].items()][:1]})
     for p in promos:
         p['until_d'] = dt.date.fromisoformat(p['until'])
         p['active'] = p['until_d'] >= TODAY
@@ -113,6 +133,11 @@ def load():
                     o['old'] = o['price']
                     o['price'] = it['new'] if (it['plat'] or len(opts) == 1 or o['price'] == it['old']) else max(it['new'], round(o['price'] * it['new'] / it['old'], -3))
             g['promo_until'] = p['until_d'] if any(o.get('old') for o in opts) else None
+        if DEAL and DEAL['id'] == g['id']:  # Игра дня: точные цены из поста, как в канале
+            for o in opts:
+                if o['key'] in DEAL['prices']:
+                    o['old'], o['price'] = DEAL['prices'][o['key']]
+            g['promo_until'], g['deal'] = TODAY, True
         g['opts'] = opts
         g['min'] = min(o['price'] for o in opts)
         g['plats'] = sorted({o['plat'] for o in opts})
@@ -660,7 +685,7 @@ def page_game(g, games):
       <div class="opts" role="radiogroup" aria-label="{'Издание' if g.get('editions') else 'Платформа'}">{opts}</div>
       <div class="buy glass" data-game="{g['id']}">
         <div class="buy-price" id="buy-price">{f'<s>{money(o["old"])}</s>' if o.get('old') else ''}<span class="grad-text">{money(o['price'])}</span><small>сум</small></div>
-        {f'<p class="sale-note">Акция до {g["promo_until"].strftime("%d.%m")}</p>' if g.get('promo_until') else ''}
+        {f'<p class="sale-note">Игра дня: −{DEAL["pct"]}% только сегодня, до 23:59</p>' if g.get('deal') else f'<p class="sale-note">Акция до {g["promo_until"].strftime("%d.%m")}</p>' if g.get('promo_until') else ''}
         <p class="buy-note">{'Предзаказ: игра станет доступна в день выхода.' if g['pre'] else 'Цифровая версия. Подключим дистанционно.'}</p>
         <div class="buy-actions">
           <button class="btn btn-main" data-order="{g['id']}" data-opt="{E(o['key'])}">Оформить</button>
