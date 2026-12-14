@@ -103,3 +103,6 @@
 ## 14.12 (Сайтер, правки по разбору docs «Разбор сайта 14.12», Наиль: «все»)
 - Выложено 1050129: повтор push каталога (3 раза), порог site-health 30 ч; фильтр «Предзаказ» и ссылка «Акции» скрыты, когда пусто; «uzs» -> «сум»/«so‘m» (JSON-LD UZS); аренда на главной 300 000 из services.json; текст корзины «Мы свяжемся с вами и обсудим оплату»; H1 главной «Игры для PS4 и PS5 в Ташкенте» (GTA VI — h2); title игр короче; SPIDER-MAN (пост 197) в SKIP_POSTS, редирект через data/redirects.json; обложка UFC 6 (Википедия) в covers-manual; названия на сайте ЗАГЛАВНЫМИ (build.py load()).
 - EA Play список НЕ обновлён: ea.com/ru-ru/ea-play/games теперь редирект на /ru/ea-play/games/ea-play, вкладки PlayStation в HTML нет, scripts/ea_play.py выходит «Страница EA изменилась». Нужен переписанный парсер.
+
+## 14.12 PS Shop Prime
+Раздел /prime/ (и /ru/prime/): data/prime.json (цены «от $», менеджер Руслан, t.me/para_dise08), фото src/static/prime/*.webp, код page_prime в scripts/build.py, UZ-тексты в конце scripts/i18n_uz.py. Деплой = push в main (Pages). Ссылка: плашка PRIME в шапке, пункт меню, баннер на главной, подвал. Заявки в CRM не пишутся (только Telegram и tel).
