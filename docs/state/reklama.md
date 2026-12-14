@@ -45,6 +45,10 @@
 - Готово к выкладке Наилем: узбекские GTA 6 и PS Plus (и аренда, если решат) (тексты `reklama/texts/flagmany.md`, картинки `designer/output/olx/`). Порядок возврата остальных — `reklama-vosstanovlenie.md`.
 - BIR BIR: аудит не проведён (нужен Наиль и вход).
 
+## Облачный чат Маркетолог (14.12)
+- Cloud chat «Маркетолог #N» (session in team.md) only runs 2 scheduled tasks: OLX stats Mon 10:40 Tashkent (trig_01YbnmtgnVi1JsTvDudSUvoi → persistent session = current chat) and weekly report Sun 20:40 (trig_018xKbkm19e2LMAkvmyxxb8M). Reports go as ONE line in docs/state/team-reports.md (no Менеджер). Posting/renewing ads is done by the local OLXIK agent / Наиль; cloud chat has no OLX login.
+- 13.12 weekly report written (no calls data; GTA 6 Турбо ends 23.12, renewal needs Наиль). 14.12 stats snapshot: run `node reklama/scripts/olx_stats.js` (new no-Playwright version, in main/branch per memory above).
+
 ## Спорное и нерешённое (не правил, решает Наиль или Marcus)
 1. Слово «доставка» на обложке аренды: 23.11 Наиль убрал его с обложки, но сайт (`services.json`) сегодня пишет «Доставка по Ташкенту», и в тексте аренды оно есть.
 2. Есть ли сейчас свободные PS5 для аренды (на 23.11 все были заняты, узбекскую аренду выкладывать, только когда свободны).

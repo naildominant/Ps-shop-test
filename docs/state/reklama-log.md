@@ -102,3 +102,6 @@ Full previous memory text (before compaction) archived below.
 - Позиции 07.12: аренда ps5 6, аренда playstation 33, ps plus 13, gta 6 ps5 8, игры на ps5 14, o'yinlar ps5 25, установка игр 5 (по нашим объявлениям).
 - Таблица `reklama-ads.md`, план возврата `reklama-vosstanovlenie.md`, тексты флагманов `reklama/texts/flagmany.md`.
 - Память `reklama.md` переписана под правило 32 (Менеджера и СММщика нет); `smm.md` помечен архивом. Спорное — в конце `reklama.md`.
+
+## 2026-12-14 — Маркетолог #3
+- Weekly reports 29.11/06.12/13.12 (team-reports.md), stats 30.11 and 07.12. Context 205k → evolution to #4 (transfer check, triggers moved).
