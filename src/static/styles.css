@@ -739,3 +739,10 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
   .prime-banner-art img { height: 150px; } .prime-banner-art .pb-pad { height: 84px; }
   .prime-hero-btns .btn { flex: 1 1 100%; }
 }
+
+.ptabs { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 14px; margin-bottom: 4px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.ptabs::-webkit-scrollbar { display: none; }
+.ptab { flex: none; min-height: 40px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--edge); background: var(--glass); color: var(--muted); font: 700 15px/1 var(--f-body); cursor: pointer; transition: color .2s, border-color .2s, background .2s; }
+.ptab:hover { color: var(--text); border-color: var(--edge-hi); }
+.ptab.is-on { color: #2a1a00; background: var(--gold-grad); border-color: transparent; }
+.pcard[hidden] { display: none; }

@@ -862,7 +862,7 @@ def page_prime():
                 f'data-img="/static/prime/{c["image"]}" data-name="{E(c["name"])}" aria-label="{E(c["name"])}"></button>' for i, c in enumerate(it['colors'])) + '</div>'
             color = it['colors'][0]['name']
         cname = f'<div class="pc-color">{E(color)}</div>' if color else ''
-        cards += f"""<article class="pcard glass" data-prime="{it['id']}" data-name="{E(it['name'])}" data-from="{it['from']}">
+        cards += f"""<article class="pcard glass" data-sec="{it.get('section', '')}" data-prime="{it['id']}" data-name="{E(it['name'])}" data-from="{it['from']}">
   <div class="pc-img"><img src="/static/prime/{it['image']}" width="{iw}" height="{ih}" alt="{E(it['name'])}" {lazy}></div>
   <div class="pc-body">
     <h3>{E(it['name'])}</h3>
@@ -885,7 +885,7 @@ def page_prime():
   <div class="prime-hero">
     <span class="prime-kicker">{icon('crown')}PS SHOP PRIME</span>
     <h1>Приставки и аксессуары PlayStation</h1>
-    <p>PS5, геймпады, наушники, Portal и PS VR2. Пишите менеджеру: уточнит точную цену и наличие.</p>
+    <p>PS5 и PS4, геймпады, наушники, аксессуары и диски. Пишите менеджеру: уточнит точную цену и наличие.</p>
     <div class="prime-hero-btns">
       <a class="btn btn-gold" href="{general}" target="_blank" rel="noopener">{icon('tg')}Связаться с менеджером</a>
       <a class="btn" href="tel:{m['phone']}">{icon('phone')}Позвонить</a>
@@ -893,6 +893,7 @@ def page_prime():
     <p class="prime-contact">Менеджер {m['name']}: <a href="tel:{m['phone']}">{m['phone_view']}</a></p>
   </div>
   <section class="sec"><div class="sec-head"><h2>Что у нас есть</h2></div>
+    <div class="ptabs" role="tablist" aria-label="Разделы">{''.join(f'<button type="button" class="ptab{" is-on" if i == 0 else ""}" role="tab" aria-selected="{"true" if i == 0 else "false"}" data-sec="{x["id"]}">{E(x["name"])}</button>' for i, x in enumerate(pr["sections"]))}</div>
     <div class="pgrid">{cards}</div>
     <p class="prime-note">Цены указаны «от». Точную цену и наличие подтвердит менеджер.</p>
   </section>
@@ -914,6 +915,14 @@ def page_prime():
 <script>
 (function(){{
   var base={json.dumps(pr['manager']['tg'])};
+  var tabs=document.querySelectorAll('.ptab'), cards=document.querySelectorAll('.pcard[data-sec]:not(.pcard-cta)');
+  function show(id){{
+    tabs.forEach(function(t){{var on=t.dataset.sec===id;t.classList.toggle('is-on',on);t.setAttribute('aria-selected',on)}});
+    cards.forEach(function(c){{c.hidden=!(id==='all'||c.dataset.sec===id)}});
+    try{{history.replaceState(null,'',id==='all'?location.pathname:'#'+id)}}catch(e){{}}
+  }}
+  tabs.forEach(function(t){{t.addEventListener('click',function(){{show(t.dataset.sec)}})}});
+  var h=location.hash.slice(1); if(h&&document.querySelector('.ptab[data-sec="'+h+'"]')) show(h);
   document.querySelectorAll('.pcard').forEach(function(card){{
     var dots=card.querySelectorAll('.pc-dot'); if(!dots.length) return;
     var img=card.querySelector('.pc-img img'), lab=card.querySelector('.pc-color'), a=card.querySelector('.pc-tg');
@@ -927,7 +936,7 @@ def page_prime():
 }})();
 </script>"""
     return layout(title='PS Shop Prime: приставки и аксессуары PlayStation в Ташкенте', path='/prime/', page='prime',
-                  desc='PS5 Slim, PS5 Pro, DualSense, PULSE, PlayStation Portal и PS VR2 в Ташкенте. Оригинал, проверка при вас, доставка по Ташкенту бесплатно.', body=body)
+                  desc='Приставки PS5 и PS4, джойстики DualSense, наушники PULSE, PlayStation Portal, PS VR2, аксессуары и диски в Ташкенте. Оригинал, проверка при вас, доставка по Ташкенту бесплатно.', body=body)
 
 
 GUARANTEES = [
