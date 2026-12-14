@@ -59,3 +59,4 @@
 7. Платное продвижение ТОП у GTA 6 и PS Plus кончается вместе со сроком 23.12 (по Турбо 30 дней). Продлевать ли — Наиль.
 8. Три объявления про аренду PS5 (одно живо до 23.12, одно кончается 07.12, плюс готовые тексты узбекской аренды) остались от прежней стратегии, а аренду я не веду. Кто их продлевает и выкладывает — Marcus или Наиль.
 9. Объявления «АКЦИЯ 3+1», «б/у диски 180 000», «PS4 аренда без залога»: возвращать ли, решает Наиль (подробно в `reklama-vosstanovlenie.md`).
+- 14.12 (Маркетолог #4): scheduled tasks recreated on #4: stats Mon 10:40 trig_019jU23B3BA2zvsyFBdaFN2h, weekly report Sun 20:40 trig_01R6CPRXa8PgCSBh1QqS4mAb (old ones on #3 disabled). Stats 14.12 done, line in team-reports.md. Open: Турбо GTA 6 renewal (Наиль), laptop for uz ads/BIR BIR.
