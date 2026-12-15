@@ -1,5 +1,5 @@
 {
- "_help": "Цены Prime: поменяйте число в поле from (доллары), сайт покажет «от $N». Цены примерные, точную назовёт менеджер. Фото в src/static/prime/. После правки: commit и push в main.",
+ "_help": "Цены Prime: поменяйте число в поле from (доллары), сайт покажет «от $N». Цены примерные, точную назовёт менеджер. Фото в src/static/prime/. После правки: commit и push в main. variants: варианты товара со своей ценой (кнопки в карточке).",
  "manager": {
   "name": "Руслан",
   "tg": "https://t.me/para_dise08",
@@ -10,7 +10,7 @@
   {
    "id": "ps5-slim-digital",
    "name": "PS5 Slim Digital",
-   "desc": "Без дисковода, игры в цифровом виде",
+   "desc": "Без дисковода, игры в цифровом виде. 1 ТБ или 825 ГБ",
    "from": 500,
    "image": "ps5-slim-digital.webp",
    "section": "consoles"
@@ -18,7 +18,7 @@
   {
    "id": "ps5-slim-disc",
    "name": "PS5 Slim с дисководом",
-   "desc": "Играйте с дисков и цифровых игр",
+   "desc": "Игры на дисках и цифровые. 1 ТБ или 825 ГБ",
    "from": 560,
    "image": "ps5-slim-disc.webp",
    "section": "consoles"
@@ -26,7 +26,7 @@
   {
    "id": "ps5-pro",
    "name": "PS5 Pro",
-   "desc": "Самая мощная PS5: 4K и высокая частота кадров",
+   "desc": "Самая мощная PS5, 2 ТБ: 4K и высокая частота кадров",
    "from": 800,
    "image": "ps5-pro.webp",
    "section": "consoles"
@@ -34,7 +34,7 @@
   {
    "id": "ps5-fat",
    "name": "PS5 первой версии",
-   "desc": "С дисководом или Digital, классический корпус",
+   "desc": "С дисководом или Digital, 825 ГБ, классический корпус",
    "from": 450,
    "image": "ps5-fat.webp",
    "section": "consoles"
@@ -206,6 +206,36 @@
    ]
   },
   {
+   "id": "dualsense-custom",
+   "name": "DualSense кастом",
+   "desc": "Геймпад в индивидуальном оформлении. На фото обычный DualSense, примеры кастома покажет менеджер",
+   "from": 125,
+   "image": "dualsense-white.webp",
+   "section": "pads",
+   "variants": [
+    {
+     "id": "light",
+     "name": "Лёгкий",
+     "from": 125
+    },
+    {
+     "id": "medium",
+     "name": "Средний",
+     "from": 145
+    },
+    {
+     "id": "power",
+     "name": "Мощный",
+     "from": 175
+    },
+    {
+     "id": "gta6",
+     "name": "GTA 6",
+     "from": 185
+    }
+   ]
+  },
+  {
    "id": "dualsense-edge",
    "name": "DualSense Edge",
    "desc": "Про-геймпад: настройка кнопок и стиков",
@@ -216,10 +246,36 @@
   {
    "id": "dualshock4",
    "name": "DualShock 4",
-   "desc": "Геймпад для PS4",
+   "desc": "Геймпад для PS4, 4 цвета",
    "from": 45,
    "image": "dualshock4.webp",
-   "section": "pads"
+   "section": "pads",
+   "colors": [
+    {
+     "id": "black",
+     "name": "Чёрный (Jet Black)",
+     "hex": "#1c1c22",
+     "image": "dualshock4.webp"
+    },
+    {
+     "id": "white",
+     "name": "Белый (Glacier White)",
+     "hex": "#f1f1f4",
+     "image": "ds4-white.webp"
+    },
+    {
+     "id": "red",
+     "name": "Красный (Magma Red)",
+     "hex": "#d8342e",
+     "image": "ds4-red.webp"
+    },
+    {
+     "id": "blue",
+     "name": "Синий (Midnight Blue)",
+     "hex": "#2b4468",
+     "image": "ds4-blue.webp"
+    }
+   ]
   },
   {
    "id": "pulse-elite",
@@ -244,6 +300,62 @@
    "from": 170,
    "image": "pulse-explore.webp",
    "section": "headsets"
+  },
+  {
+   "id": "pulse-elevate",
+   "name": "Колонки PULSE Elevate",
+   "desc": "Беспроводные колонки для PS5",
+   "from": 330,
+   "image": "pulse-elevate.webp",
+   "section": "headsets"
+  },
+  {
+   "id": "wheel-rs50",
+   "name": "Logitech RS50",
+   "desc": "Игровой руль с прямым приводом",
+   "from": 530,
+   "image": "wheel-rs50.webp",
+   "section": "wheels"
+  },
+  {
+   "id": "wheel-g29",
+   "name": "Logitech G29",
+   "desc": "Игровой руль с педалями",
+   "from": 440,
+   "image": "wheel-g29.webp",
+   "section": "wheels"
+  },
+  {
+   "id": "wheel-fanatec",
+   "name": "Fanatec GT DD Extreme",
+   "desc": "Руль Gran Turismo с прямым приводом",
+   "from": 530,
+   "image": "wheel-fanatec.webp",
+   "section": "wheels"
+  },
+  {
+   "id": "wheel-t598",
+   "name": "Thrustmaster T598",
+   "desc": "Руль с прямым приводом и педалями",
+   "from": 500,
+   "image": "wheel-t598.webp",
+   "section": "wheels"
+  },
+  {
+   "id": "wheel-revosim",
+   "name": "Nacon Revosim 9 Нм",
+   "desc": "Игровой руль с прямым приводом",
+   "from": 480,
+   "image": "wheel-revosim.webp",
+   "section": "wheels"
+  },
+  {
+   "id": "wheel-hori",
+   "name": "Hori Racing Wheel Apex",
+   "desc": "Игровой руль с педалями",
+   "from": 440,
+   "image": "wheel-hori.webp",
+   "section": "wheels"
   },
   {
    "id": "ps-portal",
@@ -279,8 +391,8 @@
   },
   {
    "id": "ps5-covers",
-   "name": "Панели для PS5 Slim",
-   "desc": "Сменные панели разных цветов",
+   "name": "Панели для PS5",
+   "desc": "Сменные панели разных цветов. Скажите менеджеру модель вашей PS5",
    "from": 60,
    "image": "cover-midnight-black.webp",
    "section": "acc",
@@ -338,7 +450,7 @@
   {
    "id": "disc-drive",
    "name": "Съёмный дисковод для PS5",
-   "desc": "Для PS5 Digital, подключается по USB",
+   "desc": "Для PS5 Slim Digital и PS5 Pro",
    "from": 120,
    "image": "disc-drive.webp",
    "section": "acc"
@@ -415,7 +527,11 @@
   },
   {
    "id": "headsets",
-   "name": "Наушники"
+   "name": "Наушники и колонки"
+  },
+  {
+   "id": "wheels",
+   "name": "Рули"
   },
   {
    "id": "acc",

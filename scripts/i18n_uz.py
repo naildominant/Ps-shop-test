@@ -374,3 +374,36 @@ UZ.update({
     'Игры на дисках PS4 и PS5': 'PS4 va PS5 disklaridagi o‘yinlar',
     'Хиты и новинки на дисках': 'Disklardagi xitlar va yangiliklar',
 })
+
+
+# ---- Консоли и аксессуары (бывший пункт «PRIME»), 15.12 ----
+UZ.update({
+    'Консоли и аксессуары': 'Konsollar va aksessuarlar',
+    'Консоли и аксессуары PlayStation': 'PlayStation konsollari va aksessuarlari',
+    'Консоли и аксессуары PlayStation в Ташкенте: PS5, PS4, DualSense | PS SHOP': 'Toshkentda PlayStation konsollari va aksessuarlari: PS5, PS4, DualSense | PS SHOP',
+    'Приставки PS5 и PS4, джойстики DualSense, наушники PULSE, рули, PlayStation Portal, PS VR2 и игры на дисках в Ташкенте. Оригинал, проверка при вас, доставка по Ташкенту бесплатно.': 'Toshkentda PS5 va PS4 konsollari, DualSense geympadlari, PULSE quloqchinlari, rullar, PlayStation Portal, PS VR2 va diskdagi o‘yinlar. Original, sizning ko‘z o‘ngingizda tekshiruv, Toshkent bo‘ylab yetkazib berish bepul.',
+    'PS5 и PS4, джойстики, наушники, рули, аксессуары и игры на дисках. Пишите менеджеру: уточнит точную цену и наличие.': 'PS5 va PS4, geympadlar, quloqchinlar, rullar, aksessuarlar va diskdagi o‘yinlar. Menejerga yozing: aniq narx va mavjudligini aytadi.',
+    'Смотреть товары': 'Mahsulotlarni ko‘rish',
+    'Только оригинальная техника и аксессуары': 'Faqat original texnika va aksessuarlar',
+    'Наушники и колонки': 'Quloqchin va kolonkalar', 'Рули': 'Rullar', 'Вариант': 'Variant',
+    'Без дисковода, игры в цифровом виде. 1 ТБ или 825 ГБ': 'Diskovodsiz, o‘yinlar raqamli ko‘rinishda. 1 TB yoki 825 GB',
+    'Игры на дисках и цифровые. 1 ТБ или 825 ГБ': 'Diskdagi va raqamli o‘yinlar. 1 TB yoki 825 GB',
+    'Самая мощная PS5, 2 ТБ: 4K и высокая частота кадров': 'Eng kuchli PS5, 2 TB: 4K va yuqori kadr chastotasi',
+    'С дисководом или Digital, 825 ГБ, классический корпус': 'Diskovodli yoki Digital, 825 GB, klassik korpus',
+    'Панели для PS5': 'PS5 uchun panellar',
+    'Сменные панели разных цветов. Скажите менеджеру модель вашей PS5': 'Turli rangdagi almashtiriladigan panellar. Menejerga PS5 modelingizni ayting',
+    'Геймпад для PS4, 4 цвета': 'PS4 uchun geympad, 4 xil rang',
+    'Чёрный (Jet Black)': 'Qora (Jet Black)', 'Белый (Glacier White)': 'Oq (Glacier White)', 'Красный (Magma Red)': 'Qizil (Magma Red)', 'Синий (Midnight Blue)': 'Ko‘k (Midnight Blue)',
+    'Для PS5 Slim Digital и PS5 Pro': 'PS5 Slim Digital va PS5 Pro uchun',
+    'DualSense кастом': 'DualSense kastom',
+    'Геймпад в индивидуальном оформлении. На фото обычный DualSense, примеры кастома покажет менеджер': 'Individual dizayndagi geympad. Rasmda oddiy DualSense, kastom namunalarini menejer ko‘rsatadi',
+    'Лёгкий': 'Yengil', 'Средний': 'O‘rta', 'Мощный': 'Kuchli',
+    'Колонки PULSE Elevate': 'PULSE Elevate kolonkalari', 'Беспроводные колонки для PS5': 'PS5 uchun simsiz kolonkalar',
+    'Игровой руль с прямым приводом': 'To‘g‘ridan-to‘g‘ri yuritmali o‘yin ruli', 'Игровой руль с педалями': 'Pedalli o‘yin ruli',
+    'Руль Gran Turismo с прямым приводом': 'To‘g‘ridan-to‘g‘ri yuritmali Gran Turismo ruli', 'Руль с прямым приводом и педалями': 'To‘g‘ridan-to‘g‘ri yuritmali va pedalli rul',
+    'Nacon Revosim 9 Нм': 'Nacon Revosim 9 Nm',
+})
+PATTERNS.extend([
+    (r'^PS5 от \$(\d+), DualSense от \$(\d+), наушники, рули, PS VR2 и игры на дисках\. Оригинал, проверка при вас, доставка по Ташкенту бесплатно\.$',
+     r'PS5 $\1 dan, DualSense $\2 dan, quloqchinlar, rullar, PS VR2 va diskdagi o‘yinlar. Original, sizning ko‘z o‘ngingizda tekshiruv, Toshkent bo‘ylab yetkazib berish bepul.'),
+])

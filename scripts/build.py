@@ -196,7 +196,7 @@ def icon(name, cls=''):
 
 
 # ---------- разметка ----------
-NAV = [('catalog', '/catalog/', 'Каталог'), ('subs', '/subscriptions/', 'Подписки'), ('rent', '/rent/', 'Аренда PS5'), ('prime', '/prime/', 'PRIME'), ('install', '/install/', 'Установка'), ('reviews', '/reviews/', 'Отзывы'), ('promos', '/promos/', 'Акции'), ('about', '/about/', 'О нас')]
+NAV = [('catalog', '/catalog/', 'Каталог'), ('subs', '/subscriptions/', 'Подписки'), ('rent', '/rent/', 'Аренда PS5'), ('prime', '/prime/', 'Консоли и аксессуары'), ('install', '/install/', 'Установка'), ('reviews', '/reviews/', 'Отзывы'), ('promos', '/promos/', 'Акции'), ('about', '/about/', 'О нас')]
 
 
 PROMO_ACTIVE = any(p['active'] for p in load_promos())  # нет действующих акций — ссылку «Акции» в меню не показываем
@@ -262,7 +262,7 @@ def layout(*, title, desc, body, path, page='', og_image=None, og_type='website'
       <form class="search" id="search" action="/catalog/" role="search">
         {icon('search')}<input id="search-q" name="q" type="search" placeholder="Найти игру" autocomplete="off" aria-label="Найти игру">
       </form>
-      <a class="prime-pill" href="/prime/" aria-label="PS Shop Prime">{icon('crown')}PRIME</a>
+      <a class="prime-pill" href="/prime/" aria-label="Консоли и аксессуары">{icon('pad')}<span>Консоли и аксессуары</span></a>
       <a class="icon-btn lang-btn" id="lang-btn" href="{path}" data-alt="{path}" hreflang="uz" aria-label="O‘zbekcha">UZ</a>
       <button class="icon-btn search-open" id="search-open" aria-label="Поиск" aria-expanded="false">{icon('search')}</button>
       <button class="icon-btn" id="cart-open" aria-label="Корзина">{icon('cart')}<span class="cart-count" id="cart-count" hidden>0</span></button>
@@ -297,7 +297,7 @@ def footer():
         <li><a href="/catalog/">Каталог игр</a></li>
         <li><a href="/subscriptions/">Подписки PS Plus и EA Play</a></li>
         <li><a href="/rent/">Аренда PS5</a></li>
-        <li><a href="/prime/">PS Shop Prime: приставки и аксессуары</a></li>
+        <li><a href="/prime/">Консоли и аксессуары</a></li>
         <li><a href="/install/">Как происходит установка</a></li>
         <li><a href="/reviews/">Отзывы</a></li>
         <li><a href="/about/">О нас</a></li>
@@ -824,8 +824,8 @@ def prime_tg(pr, text):
     return f"{pr['manager']['tg']}?text=" + urllib.parse.quote(text)
 
 
-def prime_msg(it, color=None):
-    what = it['name'] + (f', цвет: {color}' if color else '')
+def prime_msg(it, color=None, variant=None):
+    what = it['name'] + (f', цвет: {color}' if color else '') + (f', вариант: {variant}' if variant else '')
     return f"Здравствуйте! Интересует {what} (от ${it['from']}) из PS Shop Prime. Подскажите точную цену и наличие."
 
 
@@ -837,11 +837,11 @@ def prime_home_banner():
   <a class="prime-banner" href="/prime/">
     <div class="prime-banner-txt">
       <span class="prime-kicker">{icon('crown')}PS SHOP PRIME</span>
-      <h2>Приставки и аксессуары PlayStation</h2>
-      <p>PS5 от ${ps5}, DualSense от ${by['dualsense']['from']}, PULSE, Portal и PS VR2. Оригинал, проверка при вас, доставка по Ташкенту бесплатно.</p>
-      <span class="btn btn-gold">Смотреть Prime</span>
+      <h2>Консоли и аксессуары PlayStation</h2>
+      <p>PS5 от ${ps5}, DualSense от ${by['dualsense']['from']}, наушники, рули, PS VR2 и игры на дисках. Оригинал, проверка при вас, доставка по Ташкенту бесплатно.</p>
+      <span class="btn btn-gold">Смотреть товары</span>
     </div>
-    <div class="prime-banner-art"><img src="/static/prime/ps5-slim-disc.webp" width="300" height="330" alt="PS5 Slim" loading="lazy"><img class="pb-pad" src="/static/prime/dualsense-cobalt-blue.webp" width="220" height="154" alt="DualSense" loading="lazy"></div>
+    <div class="prime-banner-art"><img src="/static/prime/ps5-slim-disc.webp?v={VERSION}" width="347" height="260" alt="PS5 Slim" loading="lazy"></div>
   </a>
 </section>"""
 
@@ -859,18 +859,22 @@ def page_prime():
         if it.get('colors'):
             sw = '<div class="pc-sw" role="radiogroup" aria-label="Цвет">' + ''.join(
                 f'<button type="button" class="pc-dot{" is-on" if i == 0 else ""}" role="radio" aria-checked="{"true" if i == 0 else "false"}" style="--c:{c["hex"]}" '
-                f'data-img="/static/prime/{c["image"]}" data-name="{E(c["name"])}" aria-label="{E(c["name"])}"></button>' for i, c in enumerate(it['colors'])) + '</div>'
+                f'data-img="/static/prime/{c["image"]}?v={VERSION}" data-name="{E(c["name"])}" aria-label="{E(c["name"])}"></button>' for i, c in enumerate(it['colors'])) + '</div>'
             color = it['colors'][0]['name']
+        if it.get('variants'):
+            sw = '<div class="pc-sw" role="radiogroup" aria-label="Вариант">' + ''.join(
+                f'<button type="button" class="pc-var{" is-on" if i == 0 else ""}" role="radio" aria-checked="{"true" if i == 0 else "false"}" '
+                f'data-from="{v["from"]}" data-name="{E(v["name"])}">{E(v["name"])}</button>' for i, v in enumerate(it['variants'])) + '</div>'
         cname = f'<div class="pc-color">{E(color)}</div>' if color else ''
         cards += f"""<article class="pcard glass" data-sec="{it.get('section', '')}" data-prime="{it['id']}" data-name="{E(it['name'])}" data-from="{it['from']}">
-  <div class="pc-img"><img src="/static/prime/{it['image']}" width="{iw}" height="{ih}" alt="{E(it['name'])}" {lazy}></div>
+  <div class="pc-img"><img src="/static/prime/{it['image']}?v={VERSION}" width="{iw}" height="{ih}" alt="{E(it['name'])}" {lazy}></div>
   <div class="pc-body">
     <h3>{E(it['name'])}</h3>
     <p>{E(it['desc'])}</p>
     {sw}{cname}
     <div class="pc-price"><span class="prime-price">от ${it['from']}</span></div>
     <div class="pc-btns">
-      <a class="btn btn-main pc-tg" href="{prime_tg(pr, prime_msg(it, color))}" target="_blank" rel="noopener">{icon('tg')}Связаться с менеджером</a>
+      <a class="btn btn-main pc-tg" href="{prime_tg(pr, prime_msg(it, color, it['variants'][0]['name'] if it.get('variants') else None))}" target="_blank" rel="noopener">{icon('tg')}Связаться с менеджером</a>
       <a class="btn pc-call" href="tel:{m['phone']}">{icon('phone')}Позвонить</a>
     </div>
   </div>
@@ -879,13 +883,13 @@ def page_prime():
     <div class="pc-btns"><a class="btn btn-gold" href="{prime_tg(pr, 'Здравствуйте! Подскажите, что есть в PS Shop Prime под мой бюджет.')}" target="_blank" rel="noopener">{icon('tg')}Связаться с менеджером</a>
       <a class="btn" href="tel:{m['phone']}">{icon('phone')}Позвонить</a></div></div></article>"""
     steps = ['Пишете менеджеру', 'Он уточняет точную цену и наличие', 'Предоплата 50% или 100%', 'Доставка по Ташкенту бесплатно, в регионы по договорённости', 'Остаток после доставки']
-    perks = [('shield', 'Оригинал', 'Только официальная продукция Sony'), ('check', 'Проверка при вас', 'Проверяете технику при получении'), ('pad', 'Игры и PS Plus сразу', 'Ставим игры и подписку PS Plus на ваш аккаунт от PS SHOP')]
+    perks = [('shield', 'Оригинал', 'Только оригинальная техника и аксессуары'), ('check', 'Проверка при вас', 'Проверяете технику при получении'), ('pad', 'Игры и PS Plus сразу', 'Ставим игры и подписку PS Plus на ваш аккаунт от PS SHOP')]
     general = prime_tg(pr, 'Здравствуйте! Хочу купить приставку или аксессуар из PS Shop Prime.')
     body = f"""<div class="wrap prime">
   <div class="prime-hero">
     <span class="prime-kicker">{icon('crown')}PS SHOP PRIME</span>
-    <h1>Приставки и аксессуары PlayStation</h1>
-    <p>PS5 и PS4, геймпады, наушники, аксессуары и диски. Пишите менеджеру: уточнит точную цену и наличие.</p>
+    <h1>Консоли и аксессуары PlayStation</h1>
+    <p>PS5 и PS4, джойстики, наушники, рули, аксессуары и игры на дисках. Пишите менеджеру: уточнит точную цену и наличие.</p>
     <div class="prime-hero-btns">
       <a class="btn btn-gold" href="{general}" target="_blank" rel="noopener">{icon('tg')}Связаться с менеджером</a>
       <a class="btn" href="tel:{m['phone']}">{icon('phone')}Позвонить</a>
@@ -933,10 +937,16 @@ def page_prime():
       a.href=base+'?text='+encodeURIComponent('Здравствуйте! Интересует '+card.dataset.name+', цвет: '+d.dataset.name+' (от $'+card.dataset.from+') из PS Shop Prime. Подскажите точную цену и наличие.');
     }}); }});
   }});
+  document.querySelectorAll('.pc-var').forEach(function(v){{ v.addEventListener('click',function(){{
+    var card=v.closest('.pcard'), pr=card.querySelector('.prime-price');
+    card.querySelectorAll('.pc-var').forEach(function(x){{var on=x===v;x.classList.toggle('is-on',on);x.setAttribute('aria-checked',on)}});
+    pr.textContent=pr.textContent.replace(/\\d+/,v.dataset.from);
+    card.querySelector('.pc-tg').href=base+'?text='+encodeURIComponent('Здравствуйте! Интересует '+card.dataset.name+', вариант: '+v.dataset.name+' (от $'+v.dataset.from+') из PS Shop Prime. Подскажите точную цену и наличие.');
+  }}); }});
 }})();
 </script>"""
-    return layout(title='PS Shop Prime: приставки и аксессуары PlayStation в Ташкенте', path='/prime/', page='prime',
-                  desc='Приставки PS5 и PS4, джойстики DualSense, наушники PULSE, PlayStation Portal, PS VR2, аксессуары и диски в Ташкенте. Оригинал, проверка при вас, доставка по Ташкенту бесплатно.', body=body)
+    return layout(title='Консоли и аксессуары PlayStation в Ташкенте: PS5, PS4, DualSense | PS SHOP', path='/prime/', page='prime',
+                  desc='Приставки PS5 и PS4, джойстики DualSense, наушники PULSE, рули, PlayStation Portal, PS VR2 и игры на дисках в Ташкенте. Оригинал, проверка при вас, доставка по Ташкенту бесплатно.', body=body)
 
 
 GUARANTEES = [
