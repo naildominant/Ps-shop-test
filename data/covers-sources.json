@@ -185,6 +185,12 @@
   "score": 1.0,
   "source": "steam"
  },
+ "baldur-s-gate-3": {
+  "appid": 1086940,
+  "match": "Baldur's Gate 3",
+  "score": 1.0,
+  "source": "steam"
+ },
  "batman-arkham-collection": {
   "source": "channel",
   "why": "набор из нескольких игр"
