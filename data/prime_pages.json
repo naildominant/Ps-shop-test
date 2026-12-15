@@ -1,0 +1,247 @@
+{
+ "ps5-slim-digital": {
+  "about": "Компактная PS5 без дисковода: игры скачиваются из PlayStation Store. Запускает игры PS5 и большинство игр PS4. Бывает с памятью 825 ГБ и 1 ТБ, точную версию уточнит менеджер.",
+  "specs": [["Память", "1 ТБ или 825 ГБ SSD"], ["Процессор", "AMD Zen 2, 8 ядер, 16 потоков"], ["Графика", "AMD Radeon, 10 терафлопс, трассировка лучей"], ["Оперативная память", "16 ГБ GDDR6"], ["Дисковод", "Нет, съёмный дисковод покупается отдельно"], ["Видео", "4K до 120 Гц, HDR, поддержка телевизоров 8K"], ["Порты", "2 порта USB-A, 2 порта USB-C, HDMI, LAN"], ["Связь", "Wi-Fi 6, Bluetooth 5.1, LAN до 1 Гбит/с"], ["Размеры", "358 × 80 × 216 мм"], ["Вес", "2,5 или 2,6 кг, зависит от версии"]],
+  "box": ["Приставка PS5 Slim Digital", "Беспроводной геймпад DualSense", "2 ножки для горизонтальной установки", "Кабель HDMI", "Кабель питания", "Кабель USB", "Инструкция", "Игра Astro’s Playroom (уже установлена)"],
+  "fits": ["Игры PS5 в цифровом виде", "Большинство игр PS4 в цифровом виде", "Съёмный дисковод для PS5", "PS VR2", "PlayStation Portal", "DualSense и DualSense Edge"],
+  "source": ["https://blog.playstation.com/2023/10/10/new-look-for-ps5-console-this-holiday-season/", "https://www.playstation.com/content/dam/global_pdc/en/corporate/support/manuals/ps5-docs/2000ab/CFI-20XX_PS5_Safety_Guide_Web$en.pdf", "https://www.playstation.com/content/dam/global_pdc/en/corporate/support/manuals/ps5-docs/2100ab/CFI-21XX_PS5_Instruction_Manual_Web$en.pdf", "https://direct.playstation.com/en-us/buy-consoles/playstation5-digital-edition-console-825-gb", "https://www.playstation.com/en-us/ps5/"]
+ },
+ "ps5-slim-disc": {
+  "about": "Компактная PS5 с дисководом: подходят игры на дисках и цифровые. Запускает игры PS5 и большинство игр PS4, показывает фильмы на Blu-ray и DVD. Бывает с памятью 825 ГБ и 1 ТБ, точную версию уточнит менеджер.",
+  "specs": [["Память", "1 ТБ или 825 ГБ SSD"], ["Процессор", "AMD Zen 2, 8 ядер, 16 потоков"], ["Графика", "AMD Radeon, 10 терафлопс, трассировка лучей"], ["Оперативная память", "16 ГБ GDDR6"], ["Дисковод", "Есть: диски PS5, PS4, 4K Blu-ray, Blu-ray и DVD"], ["Видео", "4K до 120 Гц, HDR, поддержка телевизоров 8K"], ["Порты", "2 порта USB-A, 2 порта USB-C, HDMI, LAN"], ["Связь", "Wi-Fi 6, Bluetooth 5.1, LAN до 1 Гбит/с"], ["Размеры", "358 × 96 × 216 мм"], ["Вес", "3,1 или 3,2 кг, зависит от версии"]],
+  "box": ["Приставка PS5 Slim с дисководом", "Беспроводной геймпад DualSense", "2 ножки для горизонтальной установки", "Кабель HDMI", "Кабель питания", "Кабель USB", "Инструкция", "Игра Astro’s Playroom (уже установлена)"],
+  "fits": ["Игры PS5 на дисках и в цифровом виде", "Большинство игр PS4 на дисках и в цифровом виде", "PS VR2", "PlayStation Portal", "DualSense и DualSense Edge"],
+  "source": ["https://blog.playstation.com/2023/10/10/new-look-for-ps5-console-this-holiday-season/", "https://www.playstation.com/content/dam/global_pdc/en/corporate/support/manuals/ps5-docs/2000ab/CFI-20XX_PS5_Safety_Guide_Web$en.pdf", "https://www.playstation.com/content/dam/global_pdc/en/corporate/support/manuals/ps5-docs/2100ab/CFI-21XX_PS5_Instruction_Manual_Web$en.pdf", "https://direct.playstation.com/en-us/buy-consoles/playstation5-console-1-tb", "https://www.playstation.com/en-us/ps5/"]
+ },
+ "ps5-pro": {
+  "about": "Самая мощная модель PS5: графика быстрее, чем у обычной PS5, а картинку до 4K улучшает искусственный интеллект (технология PSSR). Дисковода нет, его можно купить отдельно. Улучшения работают в играх с поддержкой PS5 Pro.",
+  "specs": [["Память", "2 ТБ SSD"], ["Процессор", "AMD Zen 2, 8 ядер, 16 потоков"], ["Графика", "AMD Radeon, 16,7 терафлопс, улучшенная трассировка лучей"], ["Оперативная память", "16 ГБ GDDR6 и 2 ГБ DDR5"], ["Дисковод", "Нет, съёмный дисковод покупается отдельно"], ["Видео", "4K до 120 Гц, HDR, поддержка телевизоров 8K"], ["Порты", "2 порта USB-A, 2 порта USB-C, HDMI, LAN"], ["Связь", "Wi-Fi 7, Bluetooth 5.1, LAN до 1 Гбит/с"], ["Размеры", "388 × 89 × 216 мм"], ["Вес", "3,1 кг"]],
+  "box": ["Приставка PS5 Pro", "Беспроводной геймпад DualSense", "2 ножки для горизонтальной установки", "Кабель HDMI", "Кабель питания", "Кабель USB", "Инструкция", "Игра Astro’s Playroom (уже установлена)"],
+  "fits": ["Игры PS5 в цифровом виде", "Большинство игр PS4 в цифровом виде", "Съёмный дисковод для PS5", "PS VR2", "PlayStation Portal", "DualSense и DualSense Edge"],
+  "source": ["https://www.playstation.com/en-us/ps5/ps5-pro/", "https://direct.playstation.com/en-us/buy-consoles/playstation5-pro-console", "https://blog.playstation.com/2024/09/10/welcome-playstation-5-pro-the-most-visually-impressive-way-to-play-games-on-playstation/", "https://www.playstation.com/content/dam/global_pdc/en/corporate/support/manuals/ps5-docs/7100/CFI-71XX_PS5_Safety_Guide_Web$en.pdf", "https://www.playstation.com/content/dam/global_pdc/en/corporate/support/manuals/ps5-docs/7000/CFI-70XX_PS5_Safety_Guide_Web$en.pdf"]
+ },
+ "ps5-fat": {
+  "about": "Первая версия PS5 в классическом большом корпусе. Бывает с дисководом и Digital без дисковода, нужный вариант подскажет менеджер. Съёмный дисковод к этой версии не подходит.",
+  "specs": [["Память", "825 ГБ SSD"], ["Процессор", "AMD Zen 2, 8 ядер, 16 потоков"], ["Графика", "AMD Radeon, 10 терафлопс, трассировка лучей"], ["Оперативная память", "16 ГБ GDDR6"], ["Дисковод", "Есть в версии с дисководом, в Digital нет"], ["Видео", "4K до 120 Гц, HDR, поддержка телевизоров 8K"], ["Порты", "3 порта USB-A, 1 порт USB-C, HDMI, LAN"], ["Связь", "Wi-Fi 6, Bluetooth 5.1, LAN до 1 Гбит/с"], ["Размеры", "С дисководом 390 × 104 × 260 мм, Digital 390 × 92 × 260 мм"], ["Вес", "С дисководом от 3,9 до 4,5 кг, Digital от 3,4 до 3,9 кг"]],
+  "box": ["Приставка PS5", "Беспроводной геймпад DualSense", "Подставка", "Кабель HDMI", "Кабель питания", "Кабель USB", "Инструкция", "Игра Astro’s Playroom (уже установлена)"],
+  "fits": ["Игры PS5", "Большинство игр PS4", "PS VR2", "PlayStation Portal", "DualSense и DualSense Edge"],
+  "source": ["https://blog.playstation.com/2020/03/18/unveiling-new-details-of-playstation-5-hardware-technical-specs/", "https://www.playstation.com/content/dam/global_pdc/en/corporate/support/manuals/ps5-docs/1000a/CFI-10XXA_PS5_Safety_Guide$en.pdf", "https://www.playstation.com/content/dam/global_pdc/en/corporate/support/manuals/ps5-docs/1000b-digital-edition/CFI-10XXB_PS5_Safety_Guide$en.pdf", "https://www.playstation.com/content/dam/global_pdc/en/corporate/support/manuals/ps5-docs/1100a/CFI-11XXA_PS5_Safety_Guide$en.pdf", "https://www.playstation.com/content/dam/global_pdc/en/corporate/support/manuals/ps5-docs/1100b/CFI-11XXB_PS5_Safety_Guide$en.pdf", "https://www.playstation.com/content/dam/global_pdc/en/corporate/support/manuals/ps5-docs/1200a/CFI-12XXA_PS5_Safety_Guide$en.pdf", "https://www.playstation.com/content/dam/global_pdc/en/corporate/support/manuals/ps5-docs/1200b/CFI-12XXB_PS5_Safety_Guide$en.pdf", "https://direct.playstation.com/en-us/buy-consoles/certified-refurbished-playstation5-console", "https://direct.playstation.com/en-us/buy-consoles/certified-refurbished-playstation5-digital-edition-console", "https://direct.playstation.com/en-us/buy-accessories/disc-drive-for-ps5-digital-edition-consoles"]
+ },
+ "ps4-pro": {
+  "about": "Самая мощная версия PS4: графика вдвое мощнее, чем у обычной PS4. Показывает игры в качестве до 4K на телевизоре 4K. Запускает все игры PS4, в играх с поддержкой PS4 Pro картинка лучше.",
+  "specs": [["Память", "1 ТБ"], ["Процессор", "AMD Jaguar, 8 ядер"], ["Графика", "AMD Radeon, 4,2 терафлопс"], ["Оперативная память", "8 ГБ GDDR5"], ["Дисковод", "Есть: Blu-ray и DVD"], ["Видео", "4K, HDR"], ["Порты", "3 порта USB-A, HDMI, LAN, оптический аудиовыход, порт камеры"], ["Связь", "Wi-Fi 5, Bluetooth 4.0, LAN до 1 Гбит/с"], ["Размеры", "295 × 55 × 327 мм"], ["Вес", "3,2 или 3,3 кг, зависит от версии"]],
+  "box": ["Приставка PS4 Pro", "Беспроводной геймпад DualShock 4", "Кабель HDMI", "Кабель USB", "Наушник с микрофоном", "Кабель питания"],
+  "fits": ["Все игры PS4", "DualShock 4"],
+  "source": ["https://www.playstation.com/en-us/ps4/tech-specs/", "https://www.playstation.com/en-us/ps4/ps4-pro/", "https://www.playstation.com/content/dam/global_pdc/en/corporate/support/manuals/ps4-docs/7200/CUH-72XXB_PS4_Safety_Guide_Web$en.pdf"]
+ },
+ "ps4-slim": {
+  "about": "Тонкая и лёгкая версия PS4. Подходит для игр PS4 на дисках и в цифровом виде. Бывает с памятью 500 ГБ и 1 ТБ, точную версию уточнит менеджер.",
+  "specs": [["Память", "500 ГБ или 1 ТБ"], ["Процессор", "AMD Jaguar, 8 ядер"], ["Графика", "AMD Radeon, 1,84 терафлопс"], ["Оперативная память", "8 ГБ GDDR5"], ["Дисковод", "Есть: Blu-ray и DVD"], ["Видео", "HDR"], ["Порты", "2 порта USB-A, HDMI, LAN, порт камеры"], ["Связь", "Wi-Fi 5, Bluetooth 4.0, LAN до 1 Гбит/с"], ["Размеры", "265 × 39 × 288 мм"], ["Вес", "2 или 2,1 кг, зависит от версии"]],
+  "box": ["Приставка PS4 Slim", "Беспроводной геймпад DualShock 4", "Кабель HDMI", "Кабель USB", "Наушник с микрофоном", "Кабель питания"],
+  "fits": ["Игры PS4", "DualShock 4"],
+  "source": ["https://www.playstation.com/en-us/ps4/tech-specs/", "https://www.playstation.com/content/dam/global_pdc/en/corporate/support/manuals/ps4-docs/2200/CUH-22XXA_PS4_Safety_Guide_Web$en.pdf"]
+ },
+ "dualsense": {
+  "about": "Беспроводной геймпад для PS5. Тактильная отдача и адаптивные курки передают ощущения от игры, если игра это поддерживает. Кабель USB в комплект не входит.",
+  "specs": [["Подключение", "Bluetooth или кабель USB-C"], ["Вибрация", "Тактильная отдача"], ["Курки", "Адаптивные, с разным сопротивлением"], ["Звук", "Встроенный динамик и микрофон, разъём 3,5 мм"], ["Управление", "Тачпад, гироскоп и акселерометр"], ["Аккумулятор", "1560 мА·ч"], ["Вес", "280 г"]],
+  "box": ["Беспроводной геймпад DualSense", "Инструкция"],
+  "fits": ["PS5", "Компьютеры Windows и Mac", "Телефоны и планшеты Android и iOS"],
+  "source": ["https://www.playstation.com/en-us/accessories/dualsense-wireless-controller/", "https://direct.playstation.com/en-us/buy-accessories/dualsense-wireless-controller-white-for-ps5-pc-mac-mobile", "https://www.playstation.com/content/dam/global_pdc/en/corporate/support/manuals/accessories/ps5-accessories/dualsense-wireless-controller-cfi-zct1w/bond-6a/CFI-ZCT2_PS5_Wireless%20Controller_Instruction_Manual$en.pdf"]
+ },
+ "dualsense-chroma": {
+  "about": "Оригинальный DualSense в коллекционных цветах. По возможностям это обычный DualSense, отличается только оформление. Кабель USB в комплект не входит.",
+  "specs": [["Подключение", "Bluetooth или кабель USB-C"], ["Вибрация", "Тактильная отдача"], ["Курки", "Адаптивные, с разным сопротивлением"], ["Звук", "Встроенный динамик и микрофон, разъём 3,5 мм"], ["Управление", "Тачпад, гироскоп и акселерометр"], ["Аккумулятор", "1560 мА·ч"], ["Вес", "280 г"]],
+  "box": ["Беспроводной геймпад DualSense", "Инструкция"],
+  "fits": ["PS5", "Компьютеры Windows и Mac", "Телефоны и планшеты Android и iOS"],
+  "source": ["https://www.playstation.com/en-us/accessories/dualsense-wireless-controller/", "https://direct.playstation.com/en-us/buy-accessories/dualsense-wireless-controller-white-for-ps5-pc-mac-mobile", "https://www.playstation.com/content/dam/global_pdc/en/corporate/support/manuals/accessories/ps5-accessories/dualsense-wireless-controller-cfi-zct1w/bond-6a/CFI-ZCT2_PS5_Wireless%20Controller_Instruction_Manual$en.pdf", "https://direct.playstation.com/en-us/buy-accessories/dualsense-wireless-controller-chroma-indigo-for-ps5-pc-mac-mobile"]
+ },
+ "dualsense-limited": {
+  "about": "Оригинальный DualSense из лимитированных серий. По возможностям это обычный DualSense, отличается только оформление. Кабель USB в комплект не входит.",
+  "specs": [["Подключение", "Bluetooth или кабель USB-C"], ["Вибрация", "Тактильная отдача"], ["Курки", "Адаптивные, с разным сопротивлением"], ["Звук", "Встроенный динамик и микрофон, разъём 3,5 мм"], ["Управление", "Тачпад, гироскоп и акселерометр"], ["Аккумулятор", "1560 мА·ч"], ["Вес", "280 г"]],
+  "box": ["Беспроводной геймпад DualSense", "Инструкция"],
+  "fits": ["PS5", "Компьютеры Windows и Mac", "Телефоны и планшеты Android и iOS"],
+  "source": ["https://www.playstation.com/en-us/accessories/dualsense-wireless-controller/", "https://direct.playstation.com/en-us/buy-accessories/dualsense-wireless-controller-white-for-ps5-pc-mac-mobile", "https://www.playstation.com/content/dam/global_pdc/en/corporate/support/manuals/accessories/ps5-accessories/dualsense-wireless-controller-cfi-zct1w/bond-6a/CFI-ZCT2_PS5_Wireless%20Controller_Instruction_Manual$en.pdf", "https://direct.playstation.com/en-us/buy-accessories/dualsense-wireless-controller-gran-turismo-limited-edition-for-ps5-pc-mac-mobile", "https://direct.playstation.com/en-us/buy-accessories/dualsense-wireless-controller-grand-theft-auto-vi-black-limited-edition-for-ps5-pc-mac-mobile", "https://direct.playstation.com/en-us/buy-accessories/dualsense-wireless-controller-grand-theft-auto-vi-white-limited-edition-for-ps5-pc-mac-mobile"]
+ },
+ "dualsense-custom": {
+  "about": "Геймпад DualSense в индивидуальном оформлении. Есть варианты Лёгкий, Средний, Мощный и GTA 6: что входит в каждый, подскажет менеджер. На фото обычный DualSense, ниже указаны его характеристики.",
+  "specs": [["Подключение", "Bluetooth или кабель USB-C"], ["Вибрация", "Тактильная отдача"], ["Курки", "Адаптивные, с разным сопротивлением"], ["Звук", "Встроенный динамик и микрофон, разъём 3,5 мм"], ["Управление", "Тачпад, гироскоп и акселерометр"], ["Аккумулятор", "1560 мА·ч"], ["Вес", "280 г"]],
+  "box": [],
+  "fits": ["PS5", "Компьютеры Windows и Mac", "Телефоны и планшеты Android и iOS"],
+  "source": ["https://www.playstation.com/en-us/accessories/dualsense-wireless-controller/", "https://direct.playstation.com/en-us/buy-accessories/dualsense-wireless-controller-white-for-ps5-pc-mac-mobile", "https://www.playstation.com/content/dam/global_pdc/en/corporate/support/manuals/accessories/ps5-accessories/dualsense-wireless-controller-cfi-zct1w/bond-6a/CFI-ZCT2_PS5_Wireless%20Controller_Instruction_Manual$en.pdf"]
+ },
+ "dualsense-edge": {
+  "about": "Геймпад для PS5 с гибкой настройкой. Можно переназначить кнопки, менять ход курков, чувствительность и колпачки стиков, сохранять профили для разных игр. Модули стиков съёмные.",
+  "specs": [["Подключение", "Bluetooth или кабель USB-C"], ["Настройка", "Кнопки, курки, стики, вибрация, сменные профили"], ["Задние кнопки", "2 съёмные, два вида в комплекте"], ["Вибрация", "Тактильная отдача"], ["Курки", "Адаптивные, с регулировкой хода"], ["Аккумулятор", "1050 мА·ч"], ["Вес", "325 г"]],
+  "box": ["Беспроводной геймпад DualSense Edge", "Кабель USB в оплётке", "Фиксатор кабеля", "2 стандартных колпачка для стиков", "2 высоких колпачка для стиков", "2 низких колпачка для стиков", "2 задние кнопки полукруглые", "2 задние кнопки рычажки", "Чехол", "Инструкция"],
+  "fits": ["PS5", "Компьютеры Windows", "Зарядная станция DualSense"],
+  "source": ["https://www.playstation.com/en-us/accessories/dualsense-edge-wireless-controller/", "https://direct.playstation.com/en-us/buy-accessories/dualsense-edge-wireless-controller", "https://www.playstation.com/content/dam/global_pdc/en/corporate/support/manuals/accessories/ps5-accessories/dualsense-wireless-controller-edge/CFI-ZCP1_PS5_Wireless_Controller_Instruction_Manual$en.pdf"]
+ },
+ "dualshock4": {
+  "about": "Беспроводной геймпад для PS4. На PS5 он работает только с играми PS4, для игр PS5 нужен DualSense. Кабель micro USB для зарядки в комплект не входит.",
+  "specs": [["Подключение", "Bluetooth или кабель micro USB"], ["Вибрация", "Есть"], ["Звук", "Встроенный динамик, разъём 3,5 мм"], ["Управление", "Тачпад, гироскоп и акселерометр"], ["Аккумулятор", "1000 мА·ч"], ["Размеры", "161 × 57 × 100 мм"], ["Вес", "210 г"]],
+  "box": ["Беспроводной геймпад DualShock 4", "Инструкция"],
+  "fits": ["PS4", "PS5, только с играми PS4"],
+  "source": ["https://www.playstation.com/en-us/accessories/dualshock-4-wireless-controller/", "https://www.playstation.com/en-us/ps4/tech-specs/", "https://direct.playstation.com/en-us/buy-accessories/factory-recertified-dualshock4-wireless-controller-for-ps4-magma-red", "https://www.playstation.com/content/dam/global_pdc/en/corporate/support/manuals/accessories/ps4-accessories/dualshock4-wireless-controller-cuh-zct2/CUH-ZCT2X_PS4_Wireless_Controller__Instruction_Manual_Web$en.pdf", "https://blog.playstation.com/2020/08/03/playstation-5-answering-your-questions-on-compatible-ps4-peripherals-accessories/"]
+ },
+ "pulse-elite": {
+  "about": "Беспроводные наушники для PS5 с выдвижным микрофоном. Играют до 30 часов, а 10 минут зарядки дают до 2 часов работы. Можно слушать игру и телефон одновременно.",
+  "specs": [["Подключение", "PlayStation Link и Bluetooth"], ["Динамики", "Планарные"], ["Микрофон", "Выдвижной, с шумоподавлением"], ["Время работы", "До 30 часов"], ["Аккумулятор", "820 мА·ч"], ["Размеры", "217 × 154 × 109 мм"], ["Вес", "347 г"]],
+  "box": ["Наушники PULSE Elite", "USB-адаптер PlayStation Link", "Держатель с зарядкой", "Пластина для крепления держателя", "Кабель USB", "Инструкция"],
+  "fits": ["PS5", "PlayStation Portal", "Компьютеры Windows и Mac", "Телефоны и планшеты с Bluetooth"],
+  "source": ["https://www.playstation.com/en-us/accessories/pulse-elite-wireless-headset/", "https://direct.playstation.com/en-us/buy-accessories/pulse-elite-wireless-headset-ps5", "https://www.playstation.com/content/dam/global_pdc/en/corporate/support/manuals/accessories/ps5-accessories/pulse-elite-wireless-headset/CFI-ZWH2_Pulse_Elite_Safety_Guide_Web$en.pdf"]
+ },
+ "pulse-3d": {
+  "about": "Беспроводные наушники для PS5 и PS4, настроены под объёмный звук PS5. На корпусе есть кнопки громкости, отключения микрофона и баланса игры и чата. К телефону подключаются по кабелю 3,5 мм.",
+  "specs": [["Подключение", "USB-адаптер 2,4 ГГц или кабель 3,5 мм"], ["Микрофон", "2 встроенных, с шумоподавлением"], ["Время работы", "До 12 часов"], ["Время зарядки", "Около 3,5 часа"], ["Аккумулятор", "1000 мА·ч"], ["Размеры", "213 × 190 × 91 мм"], ["Вес", "292 г"]],
+  "box": ["Наушники PULSE 3D", "USB-адаптер", "Аудиокабель 3,5 мм", "Кабель USB", "Инструкция"],
+  "fits": ["PS5", "PS4", "Компьютеры Windows и Mac", "Телефоны и планшеты с разъёмом 3,5 мм"],
+  "source": ["https://www.playstation.com/en-us/accessories/pulse-3d-wireless-headset/", "https://www.playstation.com/content/dam/global_pdc/en/corporate/support/manuals/accessories/ps5-accessories/pulse-3d-wireless-headset/CFI-ZWH1_PULSE3D_Instruction_Manual_Web$en.pdf"]
+ },
+ "pulse-explore": {
+  "about": "Беспроводные наушники-вкладыши для PS5. Работают до 5 часов, зарядный чехол добавляет ещё до 10 часов. Можно слушать игру и телефон одновременно.",
+  "specs": [["Подключение", "PlayStation Link и Bluetooth"], ["Динамики", "Планарные"], ["Микрофон", "2 встроенных, с шумоподавлением"], ["Время работы", "До 5 часов, с чехлом ещё до 10 часов"], ["Аккумулятор", "105 мА·ч в наушнике, 780 мА·ч в чехле"], ["Размеры", "Наушник 35 × 23 × 19 мм, чехол 88 × 42 × 38 мм"], ["Вес", "Наушник 6,1 г, чехол 71 г"]],
+  "box": ["Наушники PULSE Explore", "USB-адаптер PlayStation Link", "Зарядный чехол", "Сменные насадки", "Кабель USB", "Инструкция"],
+  "fits": ["PS5", "PlayStation Portal", "Компьютеры Windows и Mac", "Телефоны и планшеты с Bluetooth"],
+  "source": ["https://www.playstation.com/en-us/accessories/pulse-explore-wireless-earbuds/", "https://direct.playstation.com/en-us/buy-accessories/pulse-explore-wireless-earbuds-ps5", "https://www.playstation.com/content/dam/global_pdc/en/corporate/support/manuals/accessories/ps5-accessories/pulse-explore-wireless-earbuds/CFI-ZWE1_Pulse_Explore_Safety_Guide_Web$en.pdf"]
+ },
+ "pulse-elevate": {
+  "about": "Пара беспроводных колонок для стола с PS5 или компьютером. Есть встроенный микрофон, так что можно общаться в игре без наушников. Благодаря аккумулятору колонки можно переносить. Дату поступления уточнит менеджер.",
+  "specs": [["Подключение", "PlayStation Link и Bluetooth"], ["Динамики", "Планарные, с вуфером в каждой колонке"], ["Микрофон", "Встроенный, с шумоподавлением"], ["Время работы", "До 12 часов"], ["Зарядка", "На док-станциях из комплекта"], ["Управление", "Кнопки на колонках, регулировка наклона"]],
+  "box": ["2 колонки PULSE Elevate", "Зарядные док-станции", "USB-адаптер PlayStation Link"],
+  "fits": ["PS5", "PlayStation Portal", "Компьютеры Windows и Mac", "Телефоны и планшеты с Bluetooth"],
+  "source": ["https://www.playstation.com/en-us/accessories/pulse-elevate-wireless-speakers/", "https://blog.playstation.com/2025/09/24/introducing-pulse-elevate-sony-interactive-entertainments-first-wireless-speakers-for-desktop-gaming", "https://blog.playstation.com/2026/06/01/hands-on-report-flexstrike-wireless-fight-stick-pulse-elevate-wireless-speakers-playstations-27-gaming-monitor"]
+ },
+ "wheel-rs50": {
+  "about": "Комплект из базы с прямым приводом и круглого руля с кнопками PlayStation. Мотор соединён с рулём напрямую, без шестерён и ремня. Педали в комплект не входят, их берут отдельно.",
+  "specs": [["Привод", "Прямой"], ["Усилие", "До 8 Нм"], ["Угол поворота", "От 90 до 2700 градусов"], ["Педали", "Нет в комплекте"], ["Диаметр руля", "291 мм"], ["Обратная связь", "TRUEFORCE, вибрация по звуку и физике игры"], ["Подключение", "USB, кабель 2,5 м"], ["Крепление", "Струбцина для стола или болты для игровой стойки"], ["Размеры", "База 185 × 161 × 180 мм"], ["Вес", "База 4,4 кг, руль 1,42 кг"]],
+  "box": ["База RS50", "Руль RS Round Wheel с блоком кнопок RS Wheel Hub", "Струбцина для стола", "4 болта M6 и 4 гайки для стойки", "Шестигранные ключи", "Блок питания и кабель питания", "Кабель USB", "Набор наклеек"],
+  "fits": ["PS5", "PS4", "ПК"],
+  "source": ["https://www.logitechg.com/en-us/shop/p/rs50-system", "https://support.logi.com/hc/en-us/articles/30555568092567-Specification-RS50-System-for-PlayStation-PC"]
+ },
+ "wheel-g29": {
+  "about": "Руль с тремя педалями: газ, тормоз и сцепление. Два мотора передают на руль занос и неровности дороги. Обод обшит кожей, лепестки переключения передач и накладки педалей из нержавеющей стали.",
+  "specs": [["Привод", "Шестерёнчатый, два мотора"], ["Угол поворота", "900 градусов"], ["Педали", "3 педали: газ, тормоз, сцепление"], ["Материал руля", "Кожа, ручная прошивка"], ["Подключение", "USB, кабель 1,8 м"], ["Крепление", "Зажимы для стола"], ["Размеры", "Руль: высота 270 мм. Педали: высота 167 мм"], ["Вес", "Руль 2,25 кг, педали 3,1 кг"]],
+  "box": [],
+  "fits": ["PS5", "PS4", "PS3", "ПК"],
+  "source": ["https://www.logitechg.com/en-us/shop/p/driving-force-racing-wheel", "https://support.logi.com/hc/en-ch/articles/360023463753-G29-Driving-Force-Racing-Wheel-Technical-Specifications"]
+ },
+ "wheel-fanatec": {
+  "about": "Официальный руль Gran Turismo: база ClubSport DD+ с прямым приводом и руль с экраном и кнопками PlayStation. Руль сделан вместе с Polyphony Digital, авторами Gran Turismo. Педали и крепление к столу в комплект не входят.",
+  "specs": [["Привод", "Прямой"], ["Усилие", "18 Нм"], ["Угол поворота", "До 2520 градусов, настраивается"], ["Педали", "Нет в комплекте, подходят педали Fanatec"], ["Диаметр руля", "300 мм"], ["Материал руля", "Искусственная кожа"], ["Экран", "OLED, 2,7 дюйма"], ["Подключение", "USB"], ["Крепление", "На игровую стойку, крепление к столу отдельно"]],
+  "box": ["Руль Gran Turismo DD Extreme", "База ClubSport DD+", "Быстросъёмное крепление QR2 (уже установлено)", "Блок питания", "4 гайки для крепления на стойку", "Кабель USB", "Краткая инструкция"],
+  "fits": ["PS5", "PS4", "ПК"],
+  "source": ["https://www.fanatec.com/eu/en/p/sim-racing-bundles/gt_dd_rw_x_eu/gran-turismo-dd-extreme-eu"]
+ },
+ "wheel-t598": {
+  "about": "Набор из базы с прямым приводом, съёмного руля и двух педалей. Жёсткость тормоза меняется пружинами, высоту педалей тоже можно настроить. На базе есть экран с настройками.",
+  "specs": [["Привод", "Прямой"], ["Усилие", "5 Нм постоянно, кратковременно до 10 Нм"], ["Угол поворота", "От 180 до 1080 градусов или автоматически по игре"], ["Педали", "2 педали: газ и тормоз"], ["Диаметр руля", "300 мм"], ["Подключение", "USB"], ["Крепление", "Две струбцины для стола или болты для игровой стойки"]],
+  "box": ["База T598", "Руль SportCar", "Педали Raceline Pedals LTE", "Крепление к столу", "2 пружины тормоза и пружина газа", "Накладки против скольжения на ковре", "Блок питания", "Кабель USB", "Кабель педалей", "Ключи для сборки"],
+  "fits": ["PS5", "PS4", "ПК"],
+  "source": ["https://ts.thrustmaster.com/download/accessories/Manuals/T598/T598_Bundle_User_Manual_EN.pdf", "https://www.thrustmaster.com/products/t598/"]
+ },
+ "wheel-revosim": {
+  "about": "Комплект Nacon Revosim: база с прямым приводом, руль и две металлические педали. Тормоз реагирует на силу нажатия, а не на глубину хода. Версии для ПК и для PS5 отличаются, поэтому версию и комплект перед покупкой уточнит менеджер.",
+  "specs": [["Привод", "Прямой"], ["Усилие", "9 Нм"], ["Угол поворота", "До 1600 градусов"], ["Педали", "2 педали: газ и тормоз"], ["Датчик тормоза", "По силе нажатия, до 100 кг"], ["Диаметр руля", "300 мм"], ["Материал руля", "Искусственная кожа"], ["Подключение", "USB"], ["Крепление", "Струбцина для стола или игровая стойка"]],
+  "box": [],
+  "fits": ["PS5"],
+  "source": ["https://www.nacongaming.com/en/revosim", "https://www.nacongaming.com/en-GB/bundle-steering-wheel-base-dd-9nm-pedal-rs-pure", "https://www.nacongaming.com/en-GB/rs-pure-steering-wheel", "https://www.gamespress.com/NACON-ANNOUNCES-UPCOMING-OFFICIALLY-LICENSED-REVOSIM-BUNDLE-RS-PURE-FO"]
+ },
+ "wheel-hori": {
+  "about": "Простой полноразмерный руль с двумя педалями, официальная лицензия Sony. Угол поворота переключается между 270 и 180 градусами прямо во время гонки. Чувствительность руля и педалей настраивается.",
+  "specs": [["Угол поворота", "270 или 180 градусов"], ["Педали", "2 педали: газ и тормоз"], ["Диаметр руля", "280 мм"], ["Подключение", "USB, кабель 3 м"], ["Крепление", "Зажим для стола"], ["Размеры", "Руль 280 × 243 × 268 мм, педали 225 × 300 × 148 мм"], ["Вес", "Руль 1,4 кг, педали 0,9 кг"]],
+  "box": ["Руль", "Педали", "Зажим для стола", "Винт крепления"],
+  "fits": ["PS5", "PS4", "ПК"],
+  "source": ["https://stores.horiusa.com/racing-wheel-apex-for-playstation-5-playstation-4-and-windows-11-10/", "https://hori.jp/image/2022/02/spf-004_en_manual-1.pdf"]
+ },
+ "ps-portal": {
+  "about": "Портативное устройство для игры на вашей PS5 по Wi-Fi: игры запускает приставка, а вы играете на экране Portal. Нужны PS5 и интернет от 5 Мбит/с, лучше от 15 Мбит/с. С подпиской PS Plus Premium часть игр идёт из облака без включённой PS5.",
+  "specs": [["Экран", "8 дюймов, сенсорный, LCD"], ["Видео", "1080p, до 60 кадров в секунду"], ["Вибрация", "Тактильная отдача"], ["Курки", "Адаптивные, с разным сопротивлением"], ["Звук", "Встроенные динамики, разъём 3,5 мм"], ["Связь", "Wi-Fi 5, PlayStation Link"], ["Аккумулятор", "4370 мА·ч"], ["Время зарядки", "Около 2,5 часа"], ["Вес", "510 г"]],
+  "box": ["PlayStation Portal", "Кабель USB", "Инструкция"],
+  "fits": ["PS5", "PS5 Pro", "PULSE Elite", "PULSE Explore", "Наушники с разъёмом 3,5 мм"],
+  "source": ["https://www.playstation.com/en-us/accessories/playstation-portal-remote-player/", "https://direct.playstation.com/en-us/buy-accessories/playstation-portal-remote-player", "https://www.playstation.com/content/dam/global_pdc/en/corporate/support/manuals/accessories/ps5-accessories/playstation-portal-remote-player/CFI-Y10XX_PS_Portal_Remote_Player_Instruction_Manual_Web$en.pdf", "https://blog.playstation.com/2024/09/10/welcome-playstation-5-pro-the-most-visually-impressive-way-to-play-games-on-playstation/"]
+ },
+ "ps-vr2": {
+  "about": "Шлем виртуальной реальности для PS5, подключается одним кабелем USB-C. Следит за взглядом и движениями рук, шлем и контроллеры передают вибрацию. С PS4 и играми первой PS VR не работает.",
+  "specs": [["Экран", "OLED, 2000 × 2040 на каждый глаз"], ["Частота обновления", "90 и 120 Гц"], ["Угол обзора", "Около 110 градусов"], ["Камеры", "4 для движений, 2 для взгляда"], ["Подключение", "Кабель USB-C"], ["Звук", "Встроенный микрофон, разъём 3,5 мм"], ["Аккумулятор", "520 мА·ч в контроллере"], ["Размеры", "212 × 158 × 278 мм"], ["Вес", "Шлем 560 г, контроллер 168 г"]],
+  "box": ["Шлем PS VR2", "2 контроллера PS VR2 Sense с ремешками", "Кабель USB", "Стереонаушники", "3 пары насадок для наушников", "Инструкция"],
+  "fits": ["PS5", "PS5 Pro", "Компьютеры Windows, нужен отдельный адаптер PS VR2"],
+  "source": ["https://www.playstation.com/en-us/ps-vr2/", "https://www.playstation.com/en-us/ps-vr2/ps-vr2-tech-specs/", "https://www.playstation.com/content/dam/global_pdc/en/corporate/support/manuals/psvr2-docs/CFI-ZVR1_PS%20VR2_Instruction_Manual_Web$en.pdf", "https://www.playstation.com/en-us/support/hardware/pc-prepare-ps-vr2/", "https://blog.playstation.com/2024/09/10/welcome-playstation-5-pro-the-most-visually-impressive-way-to-play-games-on-playstation/"]
+ },
+ "vr2-charging": {
+  "about": "Док-станция заряжает левый и правый контроллеры PS VR2 Sense одновременно. Работает от розетки и не занимает порты USB на PS5. Контроллеры покупаются отдельно.",
+  "specs": [["Заряд", "2 контроллера одновременно"], ["Скорость зарядки", "Как при подключении к PS5"], ["Питание", "От розетки 100-240 В"], ["Размеры", "241 × 59 × 135 мм"], ["Вес", "391 г"]],
+  "box": ["Зарядная станция PS VR2 Sense", "2 зарядных переходника", "Блок питания", "Кабель питания", "Инструкция"],
+  "fits": ["Контроллеры PS VR2 Sense"],
+  "source": ["https://direct.playstation.com/en-us/buy-accessories/playstation-vr2-sense-controller-charging-station", "https://www.playstation.com/content/dam/global_pdc/en/corporate/support/manuals/psvr2-docs/psvr2-sense-controllers-charging-station/CFI-ZSS1_PS%20VR2_Sense_Controller_Charging%20Station_Instruction_Manual_Web$en.pdf"]
+ },
+ "charging-station": {
+  "about": "Док-станция заряжает два геймпада одновременно. Работает от розетки и не занимает порты USB на PS5. Геймпады покупаются отдельно.",
+  "specs": [["Заряд", "2 геймпада одновременно"], ["Время зарядки", "Около 3 часов"], ["Скорость зарядки", "Как при подключении к PS5"], ["Питание", "От розетки 100-240 В"], ["Размеры", "52 × 62 × 159 мм"], ["Вес", "180 г"]],
+  "box": ["Зарядная станция DualSense", "Блок питания", "Кабель питания", "Инструкция"],
+  "fits": ["DualSense", "DualSense Edge"],
+  "source": ["https://direct.playstation.com/en-us/buy-accessories/dualsense-charging-station", "https://www.playstation.com/content/dam/global_pdc/en/corporate/support/manuals/accessories/ps5-accessories/dualsense-charging-station-cfi-zds1/CFI-ZDS1_DualSense_Charging_Station_Instruction_Manual_Web$en.pdf"]
+ },
+ "ps5-covers": {
+  "about": "Официальные сменные панели, которые меняют цвет PS5. Снимите белые панели и защёлкните новые. Панели для первой PS5 и для новых моделей не взаимозаменяемы: скажите менеджеру модель вашей приставки.",
+  "specs": [["Тип", "Сменные панели корпуса"], ["Установка", "На защёлках, вместо белых панелей"], ["Для первой PS5", "Отдельные панели для версии с дисководом и для Digital"], ["Для PS5 Slim", "Одни панели для версии с дисководом и для Digital"]],
+  "box": ["Панели для PS5", "Инструкция"],
+  "fits": ["PS5 первой версии, со своими панелями", "PS5 Slim, со своими панелями"],
+  "source": ["https://www.playstation.com/en-us/accessories/ps5-console-covers/", "https://direct.playstation.com/en-us/buy-accessories/ps5-console-covers-model-group-slim-midnight-black", "https://direct.playstation.com/en-us/buy-accessories/ps5-console-covers-cobalt-blue", "https://direct.playstation.com/en-us/buy-accessories/ps5-digital-edition-covers-cobalt-blue", "https://www.playstation.com/en-us/support/hardware/replace-ps5-console-cover/"]
+ },
+ "disc-drive": {
+  "about": "Добавляет дисковод к PS5 Slim Digital и PS5 Pro. После установки можно играть с дисков PS5 и PS4, смотреть фильмы на Blu-ray и DVD. К первой PS5 не подходит, при первом подключении нужен интернет.",
+  "specs": [["Диски", "PS5, PS4, 4K Blu-ray, Blu-ray и DVD"], ["Установка", "На защёлках, в корпус приставки"], ["Первое подключение", "Нужен интернет"], ["Размеры", "169 × 51 × 190 мм"], ["Вес", "600 г"]],
+  "box": ["Съёмный дисковод", "Белая панель для дисковода", "2 ножки для горизонтальной установки", "Инструкция"],
+  "fits": ["PS5 Slim Digital", "PS5 Pro"],
+  "source": ["https://direct.playstation.com/en-us/buy-accessories/disc-drive-for-ps5-digital-edition-consoles", "https://www.playstation.com/content/dam/global_pdc/en/corporate/support/manuals/accessories/ps5-accessories/disc-drive-cfi-zdd1/CFI-ZDD1_PS5_Disc_Drive_Instruction_Manual_Web$en.pdf"]
+ },
+ "vertical-stand": {
+  "about": "Подставка надёжно держит PS5 в вертикальном положении и экономит место. Крепится к приставке винтом из комплекта. Подходит ко всем моделям PS5.",
+  "specs": [["Установка", "Вертикальная, крепление винтом"], ["Размеры", "155 × 11 × 155 мм, с креплением высота 14 мм"], ["Вес", "140 г, с креплением 157 г"]],
+  "box": ["Вертикальная подставка", "Винт", "Крепление для приставки", "Инструкция"],
+  "fits": ["PS5 первой версии", "PS5 Slim", "PS5 Pro"],
+  "source": ["https://direct.playstation.com/en-us/buy-accessories/vertical-stand-for-ps5-consoles", "https://www.playstation.com/content/dam/global_pdc/en/corporate/support/manuals/accessories/ps5-accessories/vertical-stand-cfi-zvs1/CFI-ZVS1_PS5_Vertical_Stand_Instruction_Manual_Web$en.pdf"]
+ },
+ "playstation-link": {
+  "about": "USB-адаптер для беспроводной связи наушников PULSE с PS5 или компьютером. Второй адаптер удобен, чтобы не переставлять его между устройствами. Бывает двух версий, точную уточнит менеджер.",
+  "specs": [["Подключение", "Порт USB-A, в новой версии переходники USB-A и USB-C"], ["Связь", "PlayStation Link, 2,4 ГГц"], ["Звук", "Без потери качества, с минимальной задержкой"], ["Размеры", "48 × 16 × 8 мм"], ["Вес", "4 г"]],
+  "box": ["USB-адаптер PlayStation Link", "Инструкция"],
+  "fits": ["PULSE Elite", "PULSE Explore", "PS5", "Компьютеры Windows и Mac"],
+  "source": ["https://direct.playstation.com/en-us/buy-accessories/playstation-link-usb-adapter", "https://www.playstation.com/content/dam/global_pdc/en/corporate/support/manuals/accessories/ps5-accessories/playstation-link-usb-adapter/CFI-ZWA2_Wireless_Adapter_Safety_Guide_web$en.pdf", "https://www.playstation.com/en-us/support/hardware/ps-link-usb-adapter-troubleshooting/"]
+ },
+ "hd-camera": {
+  "about": "Камера для PS5: добавляет ваше изображение в трансляции и записи игр. Фон можно обрезать или убрать средствами приставки. С PS VR не работает.",
+  "specs": [["Видео", "1080p (1920 × 1080)"], ["Камеры", "2 широкоугольных объектива"], ["Подключение", "Порт USB-A"], ["Длина кабеля", "2 м"], ["Установка", "Встроенная регулируемая подставка, над или под телевизором"], ["Размеры", "100 × 41 × 75 мм"], ["Вес", "192 г"]],
+  "box": [],
+  "fits": ["PS5"],
+  "source": ["https://www.playstation.com/en-us/accessories/hd-camera/", "https://www.playstation.com/content/dam/global_pdc/en/corporate/support/manuals/accessories/ps5-accessories/hd-camera-cfi-zey1/CFI-ZEY1_HD_Camera_Instruction_Manual_Web$en.pdf"]
+ },
+ "media-remote": {
+  "about": "Пульт для фильмов, видео и музыки на PS5. Включает приставку, управляет меню, громкостью и питанием совместимого телевизора. Для видеосервисов нужен интернет, некоторым нужна подписка.",
+  "specs": [["Кнопки сервисов", "Disney+, Netflix, Spotify, YouTube"], ["Управление", "Пауза, перемотка, меню PS5"], ["Управление телевизором", "Громкость и питание, по ИК-сигналу"], ["Питание", "2 батарейки AA"], ["Размеры", "45 × 145 × 26 мм"], ["Вес", "55 г без батареек"]],
+  "box": ["Пульт Media Remote", "2 батарейки AA", "Инструкция"],
+  "fits": ["PS5"],
+  "source": ["https://www.playstation.com/en-us/accessories/media-remote/", "https://direct.playstation.com/en-us/buy-accessories/media-remote", "https://www.playstation.com/content/dam/global_pdc/en/corporate/support/manuals/accessories/ps5-accessories/media-remote-cfi-zmr1/CFI-ZMR1_Media_Remote_Instruction_Manual_Web$en.pdf"]
+ },
+ "ssd-m2": {
+  "about": "Накопитель, который ставится внутрь PS5 и добавляет место для игр. Игры PS5 и PS4 запускаются прямо с него. Модель и объём уточнит менеджер, ниже требования Sony к таким накопителям.",
+  "specs": [["Интерфейс", "PCIe Gen4 x4, M.2 NVMe (Key M)"], ["Объём", "От 250 ГБ до 8 ТБ"], ["Скорость чтения", "Sony советует от 5,5 ГБ/с (5500 МБ/с)"], ["Форматы", "2230, 2242, 2260, 2280, 22110"], ["Размеры с радиатором", "Ширина до 25 мм, толщина до 11,25 мм, длина до 110 мм"], ["Радиатор", "Обязателен, встроенный или отдельный"], ["Не подходят", "Накопители M.2 SATA"], ["Установка", "При первом запуске PS5 форматирует накопитель, данные на нём стираются"]],
+  "box": [],
+  "fits": ["PS5", "PS5 Slim", "PS5 Pro"],
+  "source": ["https://www.playstation.com/en-us/support/hardware/ps5-install-m2-ssd/"]
+ },
+ "hdmi-cable": {
+  "about": "Кабель для подключения приставки к телевизору или монитору. Для 4K при 120 Гц нужен кабель Ultra High Speed и экран с поддержкой этого режима. Модель и длину кабеля уточнит менеджер.",
+  "specs": [["Разъёмы", "HDMI"], ["Стандарт PS5", "HDMI 2.1"], ["Видео PS5", "До 4K при 120 Гц"], ["Кабель для 4K 120 Гц", "Ultra High Speed"], ["Старые кабели HDMI", "К PS5 подходят, но без всех новых функций"]],
+  "box": [],
+  "fits": ["PS5", "PS4"],
+  "source": ["https://www.playstation.com/en-us/support/hardware/ps5-picture-sound-issues/", "https://www.playstation.com/en-us/support/hardware/ps5-4k-resolution-guide/", "https://www.playstation.com/en-us/accessories/"]
+ },
+ "games-discs": {
+  "about": "Игры на дисках для PS4 и PS5. Список игр, язык и версию диска уточнит менеджер. Для игры нужна приставка с дисководом, диск всё время остаётся внутри.",
+  "specs": [["Диски PS4", "Играют на PS4 и на PS5 с дисководом"], ["Диски PS5", "Играют только на PS5 с дисководом"], ["PS5 Digital и PS5 Pro", "Нужен отдельный дисковод"], ["Отдельный дисковод", "Подходит к PS5 Slim Digital и PS5 Pro"], ["Диск во время игры", "Должен быть в приставке"], ["Интернет", "Может понадобиться для обновления игры и первой привязки дисковода"], ["Диски PS3", "На PS5 не работают"]],
+  "box": [],
+  "fits": ["PS4", "PS5 с дисководом"],
+  "source": ["https://www.playstation.com/en-us/support/games/ps5-backward-compatibility-games/", "https://www.playstation.com/en-us/support/hardware/disc-game-install/", "https://direct.playstation.com/en-us/buy-accessories/disc-drive-for-ps5-digital-edition-consoles"]
+ }
+}

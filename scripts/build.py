@@ -859,7 +859,7 @@ def page_prime():
         if it.get('colors'):
             sw = '<div class="pc-sw" role="radiogroup" aria-label="Цвет">' + ''.join(
                 f'<button type="button" class="pc-dot{" is-on" if i == 0 else ""}" role="radio" aria-checked="{"true" if i == 0 else "false"}" style="--c:{c["hex"]}" '
-                f'data-img="/static/prime/{c["image"]}?v={VERSION}" data-name="{E(c["name"])}" aria-label="{E(c["name"])}"></button>' for i, c in enumerate(it['colors'])) + '</div>'
+                f'data-img="/static/prime/{c["image"]}?v={VERSION}" data-id="{c["id"]}" data-name="{E(c["name"])}" aria-label="{E(c["name"])}"></button>' for i, c in enumerate(it['colors'])) + '</div>'
             color = it['colors'][0]['name']
         if it.get('variants'):
             sw = '<div class="pc-sw" role="radiogroup" aria-label="Вариант">' + ''.join(
@@ -867,12 +867,12 @@ def page_prime():
                 f'data-from="{v["from"]}" data-name="{E(v["name"])}">{E(v["name"])}</button>' for i, v in enumerate(it['variants'])) + '</div>'
         cname = f'<div class="pc-color">{E(color)}</div>' if color else ''
         cards += f"""<article class="pcard glass" data-sec="{it.get('section', '')}" data-prime="{it['id']}" data-name="{E(it['name'])}" data-from="{it['from']}">
-  <div class="pc-img"><img src="/static/prime/{it['image']}?v={VERSION}" width="{iw}" height="{ih}" alt="{E(it['name'])}" {lazy}></div>
+  <a class="pc-img" href="/prime/{it['id']}/" tabindex="-1" aria-hidden="true"><img src="/static/prime/{it['image']}?v={VERSION}" width="{iw}" height="{ih}" alt="{E(it['name'])}" {lazy}></a>
   <div class="pc-body">
-    <h3>{E(it['name'])}</h3>
+    <h3><a href="/prime/{it['id']}/">{E(it['name'])}</a></h3>
     <p>{E(it['desc'])}</p>
     {sw}{cname}
-    <div class="pc-price"><span class="prime-price">от ${it['from']}</span></div>
+    <div class="pc-price"><span class="prime-price">от ${it['from']}</span><a class="pc-more" href="/prime/{it['id']}/">Подробнее</a></div>
     <div class="pc-btns">
       <a class="btn btn-main pc-tg" href="{prime_tg(pr, prime_msg(it, color, it['variants'][0]['name'] if it.get('variants') else None))}" target="_blank" rel="noopener">{icon('tg')}Связаться с менеджером</a>
       <a class="btn pc-call" href="tel:{m['phone']}">{icon('phone')}Позвонить</a>
@@ -933,7 +933,8 @@ def page_prime():
     dots.forEach(function(d){{ d.addEventListener('click',function(){{
       dots.forEach(function(x){{x.classList.remove('is-on');x.setAttribute('aria-checked','false')}});
       d.classList.add('is-on'); d.setAttribute('aria-checked','true');
-      img.src=d.dataset.img; lab.textContent=d.dataset.name;
+      img.src=d.dataset.img; lab.textContent=d.getAttribute('aria-label');
+      card.querySelectorAll('a[href*="/prime/"]').forEach(function(l){{l.href=l.href.split('#')[0]+'#'+d.dataset.id}});
       a.href=base+'?text='+encodeURIComponent('Здравствуйте! Интересует '+card.dataset.name+', цвет: '+d.dataset.name+' (от $'+card.dataset.from+') из PS Shop Prime. Подскажите точную цену и наличие.');
     }}); }});
   }});
@@ -947,6 +948,127 @@ def page_prime():
 </script>"""
     return layout(title='Консоли и аксессуары PlayStation в Ташкенте: PS5, PS4, DualSense | PS SHOP', path='/prime/', page='prime',
                   desc='Приставки PS5 и PS4, джойстики DualSense, наушники PULSE, рули, PlayStation Portal, PS VR2 и игры на дисках в Ташкенте. Оригинал, проверка при вас, доставка по Ташкенту бесплатно.', body=body)
+
+
+# ---------- Prime: страница товара ----------
+PRIME_REL = {'discs': ['ps5-slim-disc', 'disc-drive', 'dualsense', 'ps4-slim'], 'headsets': ['playstation-link'], 'consoles': []}
+
+
+def prime_pages():
+    """Тексты страниц товаров: data/prime_pages.json (about, specs, box, fits; source: откуда взято, на сайт не выводится)."""
+    return json.load(open(os.path.join(ROOT, 'data', 'prime_pages.json'), encoding='utf-8'))
+
+
+def prime_photos(image):
+    """Все фото товара или цвета: основное и <имя>-2.webp, -3.webp... Фото без прозрачности (сцена) занимает весь кадр."""
+    from PIL import Image
+    d = os.path.join(ROOT, 'src', 'static', 'prime')
+    stem = image[:-5]
+    names = [image] + [f'{stem}-{n}.webp' for n in range(2, 9) if os.path.exists(os.path.join(d, f'{stem}-{n}.webp'))]
+    return [[f'/static/prime/{n}?v={VERSION}', 0 if 'A' in Image.open(os.path.join(d, n)).mode else 1] for n in names]
+
+
+def prime_similar(it, items):
+    by = {x['id']: x for x in items}
+    same = sorted((x for x in items if x['section'] == it['section'] and x['id'] != it['id']), key=lambda x: abs(x['from'] - it['from']))
+    out = [by[i] for i in PRIME_REL.get(it['section'], []) if i != it['id']] + same
+    return list({x['id']: x for x in out}.values())[:4]
+
+
+def page_prime_item(it, pr, pg):
+    m, t = pr['manager'], i18n_uz.tr
+    if it.get('colors'):
+        sets = {c['id']: prime_photos(c['image']) for c in it['colors']}
+        photos = sets[it['colors'][0]['id']]
+    else:
+        photos = prime_photos(it['image'])
+        sets = {}
+    name = E(it['name'])
+    slides = ''.join(f'<div class="pi-slide{" is-scene" if sc else ""}"><img src="{src}" width="960" height="720" alt="{name}" {"fetchpriority=high" if i == 0 else "loading=lazy"}></div>' for i, (src, sc) in enumerate(photos))
+    thumbs = ''.join(f'<button type="button" class="pi-th{" is-on" if i == 0 else ""}{" is-scene" if sc else ""}" aria-label="Фото {i + 1}"><img src="{src}" width="96" height="72" alt="" loading="lazy"></button>' for i, (src, sc) in enumerate(photos))
+    opts, color, var = '', None, None
+    if it.get('colors'):
+        color = it['colors'][0]['name']
+        opts = f'<div class="pi-opt"><div class="pi-lab">Цвет: <b id="pi-color">{E(color)}</b></div><div class="pc-sw" role="radiogroup" aria-label="Цвет">' + ''.join(
+            f'<button type="button" class="pc-dot{" is-on" if i == 0 else ""}" role="radio" aria-checked="{"true" if i == 0 else "false"}" style="--c:{c["hex"]}" data-id="{c["id"]}" data-name="{E(c["name"])}" aria-label="{E(c["name"])}"></button>' for i, c in enumerate(it['colors'])) + '</div></div>'
+    if it.get('variants'):
+        var = it['variants'][0]['name']
+        opts = '<div class="pi-opt"><div class="pi-lab">Вариант</div><div class="pc-sw" role="radiogroup" aria-label="Вариант">' + ''.join(
+            f'<button type="button" class="pc-var{" is-on" if i == 0 else ""}" role="radio" aria-checked="{"true" if i == 0 else "false"}" data-from="{v["from"]}" data-name="{E(v["name"])}">{E(v["name"])}</button>' for i, v in enumerate(it['variants'])) + '</div></div>'
+
+    ck = icon('check')
+
+    def lst(title, rows):
+        return f'<section class="pi-box glass"><h2>{title}</h2><ul>{"".join(f"<li>{ck}<span>{E(x)}</span></li>" for x in rows)}</ul></section>' if rows else ''
+    specs = ''.join(f'<div><dt>{E(k)}</dt><dd>{E(v)}</dd></div>' for k, v in pg['specs'])
+    side = lst('Что в комплекте', pg.get('box')) + lst('С чем совместимо', pg.get('fits'))
+    sim = ''.join(f'''<a class="pi-sim glass" href="/prime/{x['id']}/"><span class="pc-img"><img src="/static/prime/{x['image']}?v={VERSION}" width="960" height="720" alt="" loading="lazy"></span><b>{E(x['name'])}</b><span class="pi-sim-p">от ${x['from']}</span></a>''' for x in prime_similar(it, pr['items']))
+    body = f'''<div class="wrap prime pi">
+  <nav class="crumbs" aria-label="Навигация"><a href="/prime/">Консоли и аксессуары</a><span>/</span><a href="/prime/#{it['section']}">{E(next(x['name'] for x in pr['sections'] if x['id'] == it['section']))}</a></nav>
+  <div class="pi-top">
+    <div class="pi-gal">
+      <div class="pi-stage"><div class="pi-track" id="pi-track" tabindex="0" aria-label="Фото товара">{slides}</div>
+        <button type="button" class="pi-arr pi-prev" aria-label="Предыдущее фото"{" hidden" if len(photos) < 2 else ""}>‹</button><button type="button" class="pi-arr pi-next" aria-label="Следующее фото"{" hidden" if len(photos) < 2 else ""}>›</button></div>
+      <div class="pi-ths" id="pi-ths"{" hidden" if len(photos) < 2 else ""}>{thumbs}</div>
+    </div>
+    <div class="pi-info">
+      <h1>{name}</h1>
+      <p class="pi-about">{E(pg['about'])}</p>
+      {opts}
+      <div class="pi-price"><span class="prime-price" id="pi-price">от ${it['from']}</span></div>
+      <div class="pi-btns">
+        <a class="btn btn-main" id="pi-tg" href="{prime_tg(pr, prime_msg(it, color, var))}" target="_blank" rel="noopener">{icon('tg')}Связаться с менеджером</a>
+        <a class="btn" href="tel:{m['phone']}">{icon('phone')}Позвонить</a>
+      </div>
+      <p class="prime-note">Точную цену и наличие подтвердит менеджер {m['name']}.</p>
+    </div>
+  </div>
+  <div class="pi-more{'' if side else ' is-one'}">
+    <section class="pi-box glass"><h2>Характеристики</h2><dl class="pi-specs">{specs}</dl></section>
+    {f'<div class="pi-side">{side}</div>' if side else ''}
+  </div>
+  <section class="sec"><div class="sec-head"><h2>Похожие товары</h2><a href="/prime/">Все товары</a></div><div class="pi-sims">{sim}</div></section>
+</div>
+<script>
+(function(){{
+  var S={json.dumps(sets, ensure_ascii=False)},NAME={json.dumps(it['name'], ensure_ascii=False)},FROM={it['from']},BASE={json.dumps(m['tg'])};
+  var tr=document.getElementById('pi-track'),th=document.getElementById('pi-ths'),tg=document.getElementById('pi-tg'),arr=document.querySelectorAll('.pi-arr'),alt=tr.querySelector('img').alt,wish=0;
+  function cur(){{return Math.round(tr.scrollLeft/tr.clientWidth)}}
+  function mark(i){{th.querySelectorAll('.pi-th').forEach(function(b,k){{b.classList.toggle('is-on',k===i)}})}}
+  function go(i,fast){{var n=tr.children.length;wish=(i+n)%n;tr.scrollTo({{left:wish*tr.clientWidth,behavior:fast?'auto':'smooth'}});mark(wish)}}
+  tr.addEventListener('scroll',function(){{clearTimeout(tr._t);tr._t=setTimeout(function(){{wish=cur();mark(wish)}},90)}});
+  window.addEventListener('resize',function(){{go(wish,true)}});
+  th.addEventListener('click',function(e){{var b=e.target.closest('.pi-th');if(b)go([].indexOf.call(th.children,b))}});
+  arr[0].onclick=function(){{go(wish-1)}};arr[1].onclick=function(){{go(wish+1)}};
+  function msg(extra,from){{tg.href=BASE+'?text='+encodeURIComponent('Здравствуйте! Интересует '+NAME+extra+' (от $'+from+') из PS Shop Prime. Подскажите точную цену и наличие.')}}
+  function on(list,x){{list.forEach(function(b){{var y=b===x;b.classList.toggle('is-on',y);b.setAttribute('aria-checked',y)}})}}
+  var dots=document.querySelectorAll('.pi-info .pc-dot'),vars=document.querySelectorAll('.pi-info .pc-var');
+  function pick(d){{
+    on(dots,d);document.getElementById('pi-color').textContent=d.getAttribute('aria-label');
+    var p=S[d.dataset.id],lab=th.querySelector('.pi-th').getAttribute('aria-label').replace(/\\d+/,'');
+    tr.innerHTML='';th.innerHTML='';
+    p.forEach(function(x,i){{
+      var s=document.createElement('div'),b=document.createElement('button');s.className='pi-slide'+(x[1]?' is-scene':'');b.type='button';b.className='pi-th'+(x[1]?' is-scene':'');
+      [s,b].forEach(function(el,k){{var im=new Image();im.width=k?96:960;im.height=k?72:720;im.alt=k?'':alt;im.src=x[0];el.appendChild(im)}});
+      b.setAttribute('aria-label',lab+(i+1));tr.appendChild(s);th.appendChild(b);
+    }});
+    th.hidden=p.length<2;arr.forEach(function(a){{a.hidden=p.length<2}});go(0,true);
+    msg(', цвет: '+d.dataset.name,FROM);
+    try{{history.replaceState(null,'','#'+d.dataset.id)}}catch(e){{}}
+  }}
+  dots.forEach(function(d){{d.addEventListener('click',function(){{pick(d)}});if(location.hash==='#'+d.dataset.id)pick(d)}});
+  vars.forEach(function(v){{v.addEventListener('click',function(){{on(vars,v);var p=document.getElementById('pi-price');p.textContent=p.textContent.replace(/\\d+/,v.dataset.from);msg(', вариант: '+v.dataset.name,v.dataset.from)}})}});
+}})();
+</script>'''
+    title, desc = f"{it['name']} в Ташкенте: цена от ${it['from']} | PS SHOP", f"{it['name']}: цена от ${it['from']}, характеристики, комплект и фото. {pg['about']}"
+    # заголовок и описание собраны из частей: их перевод собираем из тех же частей
+    i18n_uz.UZ[title] = f"Toshkentda {t(it['name'])}: narxi ${it['from']} dan | PS SHOP"
+    i18n_uz.UZ[desc] = f"{t(it['name'])}: narxi ${it['from']} dan, xususiyatlari, to‘plami va rasmlari. {t(pg['about'])}"
+    prices = [v['from'] for v in it.get('variants', [])] or [it['from']]
+    ld = {'@context': 'https://schema.org', '@type': 'Product', 'name': it['name'], 'description': pg['about'],
+          'image': [SITE_URL + p[0] for p in photos], 'offers': {'@type': 'AggregateOffer', 'priceCurrency': 'USD', 'lowPrice': min(prices)} | ({'highPrice': max(prices)} if len(prices) > 1 else {})}
+    return layout(title=title, desc=desc, path=f"/prime/{it['id']}/", page='prime', og_image=SITE_URL + photos[0][0], og_type='product', body=body,
+                  extra_head=f'<script type="application/ld+json" data-tr>{json.dumps(ld, ensure_ascii=False)}</script>\n', lcp=photos[0][0])
 
 
 GUARANTEES = [
@@ -1041,8 +1163,14 @@ def to_uz(page):
 
     revs = {str(r['id']): r for r in load_reviews()}
 
+    def ld_uz(x):
+        return {k: ld_uz(v) for k, v in x.items()} if isinstance(x, dict) else i18n_uz.tr(x) if isinstance(x, str) else x
+
     def hold(m):  # скрипты не трогаем, отзывы берём в переводе из data/reviews.json
         block = m.group(0)
+        if block.startswith('<script type="application/ld+json" data-tr>'):
+            a = block.index('>') + 1
+            block = block[:a] + json.dumps(ld_uz(json.loads(block[a:-9])), ensure_ascii=False) + '</script>'
         rid = re.match(r'<article class="rev glass" data-rid="(\d+)"', block)
         if rid and rid.group(1) in revs:
             block = review_card(revs[rid.group(1)], clamp='is-clamp' in block, lang='uz')
@@ -1112,6 +1240,9 @@ def main():
     write('subscriptions/index.html', page_subs(sv))
     write('rent/index.html', page_rent(sv))
     write('prime/index.html', page_prime())
+    pr, pages = load_prime(), prime_pages()
+    for it in pr['items']:
+        write(f'prime/{it["id"]}/index.html', page_prime_item(it, pr, pages[it['id']]))
     write('install/index.html', page_install())
     write('reviews/index.html', page_reviews(load_reviews()))
     write('about/index.html', page_about())
@@ -1133,7 +1264,7 @@ def main():
         rows.append({'id': p['id'], 't': ('PS Plus ' if p['id'].startswith('ps-plus') else '') + p['name'], 'k': 'sub',
                      'o': [[months(m), v] for m, v in p['prices'].items()], 'pl': [], 'm': min(p['prices'].values()), 'f': [], 's': ''})
     write('static/catalog.json', json.dumps(rows, ensure_ascii=False, separators=(',', ':')))
-    urls = ['/', '/catalog/', '/subscriptions/', '/rent/', '/prime/', '/install/', '/reviews/', '/about/', '/promos/'] + [f'/game/{g["id"]}/' for g in games]
+    urls = ['/', '/catalog/', '/subscriptions/', '/rent/', '/prime/', '/install/', '/reviews/', '/about/', '/promos/'] + [f'/prime/{x["id"]}/' for x in pr['items']] + [f'/game/{g["id"]}/' for g in games]
     write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
           + ''.join(f'<url><loc>{SITE_URL}{u}</loc></url>\n<url><loc>{SITE_URL}/ru{u}</loc></url>\n' for u in urls) + '</urlset>\n')
     # подтверждение прав в Яндекс Вебмастере (файл в корне сайта)
