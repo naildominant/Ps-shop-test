@@ -11,7 +11,7 @@
    "id": "ps5-slim-digital",
    "name": "PS5 Slim Digital",
    "desc": "Без дисковода, игры в цифровом виде. 1 ТБ или 825 ГБ",
-   "from": 500,
+   "from": 1030,
    "image": "ps5-slim-digital.webp",
    "section": "consoles"
   },
@@ -19,7 +19,7 @@
    "id": "ps5-slim-disc",
    "name": "PS5 Slim с дисководом",
    "desc": "Игры на дисках и цифровые. 1 ТБ или 825 ГБ",
-   "from": 560,
+   "from": 1080,
    "image": "ps5-slim-disc.webp",
    "section": "consoles"
   },
@@ -27,7 +27,7 @@
    "id": "ps5-pro",
    "name": "PS5 Pro",
    "desc": "Самая мощная PS5, 2 ТБ: 4K и высокая частота кадров",
-   "from": 800,
+   "from": 1850,
    "image": "ps5-pro.webp",
    "section": "consoles"
   },
@@ -35,7 +35,7 @@
    "id": "ps5-fat",
    "name": "PS5 первой версии",
    "desc": "С дисководом или Digital, 825 ГБ, классический корпус",
-   "from": 450,
+   "from": 930,
    "image": "ps5-fat.webp",
    "section": "consoles"
   },
@@ -43,7 +43,7 @@
    "id": "ps4-pro",
    "name": "PS4 Pro",
    "desc": "Мощная PS4 с поддержкой 4K",
-   "from": 330,
+   "from": 250,
    "image": "ps4-pro.webp",
    "section": "consoles"
   },
@@ -51,7 +51,7 @@
    "id": "ps4-slim",
    "name": "PS4 Slim",
    "desc": "Компактная PS4, тысячи игр",
-   "from": 270,
+   "from": 200,
    "image": "ps4-slim.webp",
    "section": "consoles"
   },
@@ -59,7 +59,7 @@
    "id": "dualsense",
    "name": "DualSense",
    "desc": "Беспроводной геймпад PS5, 7 цветов",
-   "from": 70,
+   "from": 95,
    "image": "dualsense-white.webp",
    "colors": [
     {
@@ -111,7 +111,7 @@
    "id": "dualsense-chroma",
    "name": "DualSense: коллекционные цвета",
    "desc": "Chroma Indigo, Pearl, Teal, Sterling Silver, Volcanic Red, Grey Camouflage и другие",
-   "from": 75,
+   "from": 110,
    "image": "ds-indigo.webp",
    "section": "pads",
    "colors": [
@@ -247,7 +247,7 @@
    "id": "dualshock4",
    "name": "DualShock 4",
    "desc": "Геймпад для PS4, 4 цвета",
-   "from": 45,
+   "from": 85,
    "image": "dualshock4.webp",
    "section": "pads",
    "colors": [
@@ -281,7 +281,7 @@
    "id": "pulse-elite",
    "name": "Наушники PULSE Elite",
    "desc": "Беспроводные наушники с планарными динамиками",
-   "from": 150,
+   "from": 240,
    "image": "pulse-elite.webp",
    "section": "headsets"
   },
@@ -289,7 +289,7 @@
    "id": "pulse-3d",
    "name": "Наушники PULSE 3D",
    "desc": "Беспроводные наушники с объёмным звуком 3D",
-   "from": 100,
+   "from": 160,
    "image": "pulse-3d.webp",
    "section": "headsets"
   },
@@ -297,7 +297,7 @@
    "id": "pulse-explore",
    "name": "Наушники PULSE Explore",
    "desc": "Беспроводные наушники-вкладыши",
-   "from": 170,
+   "from": 220,
    "image": "pulse-explore.webp",
    "section": "headsets"
   },
@@ -369,7 +369,7 @@
    "id": "ps-vr2",
    "name": "PS VR2",
    "desc": "Виртуальная реальность для PS5 в 4K HDR",
-   "from": 400,
+   "from": 500,
    "image": "ps-vr2.webp",
    "section": "acc"
   },
@@ -385,7 +385,7 @@
    "id": "charging-station",
    "name": "Зарядная станция DualSense",
    "desc": "Заряжает два геймпада одновременно",
-   "from": 35,
+   "from": 85,
    "image": "charging-station.webp",
    "section": "acc"
   },
