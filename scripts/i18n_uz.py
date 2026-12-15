@@ -530,4 +530,5 @@ PATTERNS.extend([
     (r'^([\d\s×.,]+) (мм|кг|г|м|Нм|мА·ч)$', lambda m: f'{m.group(1)} {_ED[m.group(2)]}'),
     (r'^([\d,]+) или ([\d,]+) кг, зависит от версии$', r'\1 yoki \2 kg, versiyasiga bog‘liq'),
     (r'^Фото (\d+)$', r'\1-rasm'),
+    (r'^Посмотреть список игр (Essential|Extra|Deluxe|EA Play)$', r'\1 o‘yinlari ro‘yxati'),
 ])

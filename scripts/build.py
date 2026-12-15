@@ -733,18 +733,20 @@ def days_word(n):
     return 'сутки' if n == 1 else 'суток'
 
 
-def ea_games():
-    """Свежие игры с ea.com (data/ea_play.json) первыми, затем проверенный список из services.json."""
-    base = load_services()['eaplay']['games']
-    path = os.path.join(ROOT, 'data', 'ea_play.json')
-    fresh = json.load(open(path, encoding='utf-8')).get('fresh', []) if os.path.exists(path) else []
-    out, seen = [], set()
-    for t in fresh + base:
-        k = re.sub(r'[^a-z0-9]', '', t.lower().replace('ea sports', ''))
-        if k not in seen:
-            seen.add(k)
-            out.append(t)
-    return out
+SUB_LISTS = {  # какие списки из data/sub_games.json показывает окно каждой подписки
+    'ps-plus-essential': ['monthly'],
+    'ps-plus-extra': ['monthly', 'catalog'],
+    'ps-plus-deluxe': ['monthly', 'catalog', 'classics', 'trials'],
+    'ea-play': ['ea'],
+}
+
+
+def sub_games_json():
+    """Списки игр подписок для окна на /subscriptions/ (data/sub_games.json, обновляет scripts/sub_games.py)."""
+    data = json.load(open(os.path.join(ROOT, 'data', 'sub_games.json'), encoding='utf-8'))
+    pre = 'https://image.api.playstation.com/'
+    return {k: {'at': v['at'], 'games': [[g['t'], g['i'].removeprefix(pre) if g['i'].startswith(pre) else '', ' '.join(g['p'])] for g in v['games']]}
+            for k, v in data.items()}
 
 
 def page_subs(sv):
@@ -760,6 +762,7 @@ def page_subs(sv):
         about = f'<p>{E(p["about"])}</p>' if p.get('about') else ''
         return f'''<article class="sub glass">
   <header><span class="sub-kind">{kind}</span><h3>{E(p['name'])}</h3>{about}</header>
+  <button class="btn sub-list" type="button" data-lists="{' '.join(SUB_LISTS[p['id']])}" data-name="{E(('PS Plus ' if kind == 'PS Plus' else '') + p['name'])}" aria-haspopup="dialog">Посмотреть список игр {E(p['name'].split(' (')[0])}</button>
   <div class="sub-rows">{rows}</div>
 </article>'''
     ea = sv['eaplay']
@@ -768,13 +771,15 @@ def page_subs(sv):
   <section class="sec"><div class="sec-head"><h2 class="with-plus">PS Plus{PLUS_ICON}</h2></div><div class="subs">{''.join(plan(p, 'PS Plus') for p in sv['psplus'])}</div></section>
   <section class="sec"><div class="sec-head"><h2>EA Play</h2></div>
     <div class="subs subs-ea">{plan(ea, 'EA Play')}
-      <article class="sub glass ea-games"><header><h3>Что входит</h3><p>Большая коллекция игр EA: спорт, гонки, экшен и кооператив.</p></header>
-        <ul>{''.join(f'<li>{E(x)}</li>' for x in ea_games())}</ul>
-        <a class="link-quiet" href="https://www.ea.com/ru-ru/ea-play/games#playstation" target="_blank" rel="noopener">Полный список на сайте EA</a></article>
     </div>
   </section>
   <p class="sec hint">Подписки оформляются так же, как игры: добавьте в корзину и отправьте заявку. Подключим дистанционно.</p>
-</div>'''
+</div>
+<dialog class="sg" id="sub-games" aria-labelledby="sg-title">
+  <div class="sg-head"><div><h2 id="sg-title"></h2><p id="sg-meta"></p></div><button class="icon-btn" type="button" data-sg-close aria-label="Закрыть">{icon('close')}</button></div>
+  <div class="sg-tools"><input id="sg-q" type="search" placeholder="Найти игру" aria-label="Найти игру" autocomplete="off"><div class="sg-tabs" id="sg-tabs"></div></div>
+  <div class="sg-body" id="sg-body" tabindex="-1"></div>
+</dialog>'''
     return layout(title='Подписки PS Plus и EA Play в Ташкенте — PS SHOP', path='/subscriptions/', page='subs',
                   desc='PS Plus Essential, Extra и Deluxe (Premium) на 1, 3 и 12 месяцев, EA Play. Цены в сумах, подключим дистанционно.', body=body)
 
@@ -1264,6 +1269,7 @@ def main():
         rows.append({'id': p['id'], 't': ('PS Plus ' if p['id'].startswith('ps-plus') else '') + p['name'], 'k': 'sub',
                      'o': [[months(m), v] for m, v in p['prices'].items()], 'pl': [], 'm': min(p['prices'].values()), 'f': [], 's': ''})
     write('static/catalog.json', json.dumps(rows, ensure_ascii=False, separators=(',', ':')))
+    write('static/sub-games.json', json.dumps(sub_games_json(), ensure_ascii=False, separators=(',', ':')))
     urls = ['/', '/catalog/', '/subscriptions/', '/rent/', '/prime/', '/install/', '/reviews/', '/about/', '/promos/'] + [f'/prime/{x["id"]}/' for x in pr['items']] + [f'/game/{g["id"]}/' for g in games]
     write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
           + ''.join(f'<url><loc>{SITE_URL}{u}</loc></url>\n<url><loc>{SITE_URL}/ru{u}</loc></url>\n' for u in urls) + '</urlset>\n')

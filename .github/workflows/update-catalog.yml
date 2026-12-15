@@ -36,8 +36,11 @@ jobs:
         if: github.event_name != 'push'
         run: |
           python3 scripts/catalog.py
-          python3 scripts/ea_play.py || echo 'EA недоступен, оставляю прежний список'
           timeout 300 python3 scripts/releases.py || echo 'Даты выхода обновлены не полностью, продолжим в следующий раз'
+
+      # Списки игр PS Plus и EA Play берём у PlayStation при каждой сборке; не пришли, остаётся прежний список.
+      - name: Update subscription games
+        run: timeout 300 python3 scripts/sub_games.py || echo '::warning::Списки игр подписок обновлены не полностью'
 
       - name: Save catalog changes
         if: github.event_name != 'push'

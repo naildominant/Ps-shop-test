@@ -43,6 +43,12 @@ jobs:
               if len(data) < 50: bad.append('в каталоге слишком мало игр')
           except Exception as e:
               bad.append(f'каталог не читается ({e})')
+          try:
+              subs = json.loads(get(f'https://psshop.uz/static/sub-games.json?t={int(time.time())}').read())
+              days = max((datetime.date.today() - datetime.date.fromisoformat(v['at'])).days for v in subs.values())
+              if days > 3: bad.append(f'списки игр PS Plus и EA Play не обновлялись {days} дн')
+          except Exception as e:
+              bad.append(f'списки игр подписок не читаются ({e})')
           # Свежесть каталога: последний успешный запуск update-catalog не от пуша (расписание GitHub или сервер Cloudflare).
           try:
               url = f"https://api.github.com/repos/{os.environ['REPO']}/actions/workflows/update-catalog.yml/runs?status=success&per_page=100"

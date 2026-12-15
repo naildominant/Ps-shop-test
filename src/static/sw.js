@@ -33,7 +33,7 @@ self.addEventListener('fetch', (e) => {
     })());
     return;
   }
-  if (url.pathname === '/static/catalog.json') { e.respondWith(fetch(req).then((r) => put(req, r)).catch(() => caches.match(req))); return; }
+  if (url.pathname === '/static/catalog.json' || url.pathname === '/static/sub-games.json') { e.respondWith(fetch(req).then((r) => put(req, r)).catch(() => caches.match(req))); return; }
   if (url.pathname.startsWith('/static/')) {
     e.respondWith(caches.match(req).then((c) => { const net = fetch(req).then((r) => put(req, r)).catch(() => c); return c || net; }));
   }

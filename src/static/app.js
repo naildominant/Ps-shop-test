@@ -284,6 +284,54 @@
     setTimeout(() => { const W = window.Telegram?.WebApp; if (TGD && W?.openTelegramLink && url.startsWith('https://t.me/')) W.openTelegramLink(url); else location.href = url; }, 900);
   }
 
+  /* ---------- окно «список игр» подписки: свежий файл при каждом открытии ---------- */
+  const sg = $('#sub-games');
+  if (sg) {
+    const NAMES = {
+      monthly: [T('Игры месяца', 'Oy o‘yinlari'), T('Раздают в этом месяце. Игра остаётся у вас, пока действует подписка.', 'Shu oyda beriladi. Obuna amal qilguncha o‘yin sizda qoladi.')],
+      catalog: [T('Каталог игр', 'O‘yinlar katalogi'), T('Полные версии игр для PS4 и PS5.', 'PS4 va PS5 uchun to‘liq o‘yinlar.')],
+      classics: [T('Классика', 'Klassika'), T('Игры прошлых поколений PlayStation.', 'PlayStation’ning oldingi avlod o‘yinlari.')],
+      trials: [T('Пробные версии', 'Sinov versiyalari'), T('Можно поиграть ограниченное время до покупки.', 'Sotib olishdan oldin cheklangan vaqt o‘ynash mumkin.')],
+      ea: ['EA Play', T('Полные версии игр по подписке EA Play.', 'EA Play obunasi bo‘yicha to‘liq o‘yinlar.')],
+    };
+    const q = $('#sg-q'); const body = $('#sg-body'); const tabs = $('#sg-tabs');
+    const norm = (s) => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '');
+    let lists = []; let data = null; let tab = ''; let opener = null; let turn = 0;
+    const draw = () => {
+      const n = norm(q.value);
+      const parts = lists.filter((k) => data[k] && (!tab || tab === k)).map((k) => [k, data[k].games.filter((g) => !n || norm(g[0]).includes(n))]).filter(([, g]) => g.length);
+      body.innerHTML = parts.length ? parts.map(([k, games]) => `<section><h3>${NAMES[k][0]} <span>${games.length}</span></h3><p>${NAMES[k][1]}</p><ul class="${k === 'trials' ? 'sg-text' : 'sg-grid'}">${games.map(([t, i, p]) => (k === 'trials' ? `<li>${esc(t)}</li>`
+        : `<li><span class="sg-pic">${i ? `<img src="https://image.api.playstation.com/${esc(i)}?w=240&amp;thumb=false" alt="" width="240" height="240" loading="lazy" decoding="async">` : ''}</span><b>${esc(t)}</b><small>${esc(p.replace(' ', ', '))}</small></li>`)).join('')}</ul></section>`).join('')
+        : `<p class="sg-none">${T('В этой подписке такой игры нет', 'Bu obunada bunday o‘yin yo‘q')}</p>`;
+      body.scrollTop = 0;
+    };
+    const open = async (b) => {
+      const my = ++turn; opener = b; lists = b.dataset.lists.split(' '); tab = ''; q.value = '';
+      $('#sg-title').textContent = b.dataset.name; $('#sg-meta').textContent = ''; tabs.innerHTML = '';
+      body.innerHTML = `<p class="sg-none">${T('Загружаем список', 'Ro‘yxat yuklanmoqda')}</p>`;
+      sg.showModal(); document.documentElement.classList.add('sg-open'); body.focus({ preventScroll: true });
+      history.pushState({ sg: 1 }, ''); track('sub_games', { sub: b.dataset.name });
+      try {
+        const r = await fetch(`${B}/static/sub-games.json`, { cache: 'no-cache' }); if (!r.ok) throw new Error(r.status);
+        const d = await r.json(); if (my !== turn || !sg.open) return;
+        data = d; lists = lists.filter((k) => d[k]);
+        const at = lists.map((k) => d[k].at).sort()[0].split('-').reverse().join('.');
+        const total = lists.reduce((s, k) => s + (k === 'trials' ? 0 : d[k].games.length), 0);
+        const tr = lists.includes('trials') ? d.trials.games.length : 0;
+        $('#sg-meta').textContent = T(`Игр: ${total}${tr ? `, пробных версий: ${tr}` : ''}. По данным PlayStation на ${at}`, `O‘yinlar: ${total}${tr ? `, sinov versiyalari: ${tr}` : ''}. PlayStation ma’lumoti, ${at}`);
+        if (lists.length > 1) tabs.innerHTML = [['', T('Все', 'Barchasi')], ...lists.map((k) => [k, NAMES[k][0]])].map(([k, t]) => `<button type="button" data-k="${k}" aria-pressed="${!k}">${t}</button>`).join('');
+        draw();
+      } catch { if (my === turn) body.innerHTML = `<p class="sg-none">${T('Список не загрузился. Проверьте интернет и откройте ещё раз.', 'Ro‘yxat yuklanmadi. Internetni tekshirib, qayta oching.')}</p>`; }
+    };
+    $$('[data-lists]').forEach((b) => b.addEventListener('click', () => open(b)));
+    q.addEventListener('input', () => data && draw());
+    tabs.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; tab = b.dataset.k; $$('button', tabs).forEach((x) => x.setAttribute('aria-pressed', String(x === b))); draw(); });
+    sg.addEventListener('click', (e) => { if (e.target === sg || e.target.closest('[data-sg-close]')) sg.close(); });
+    // «Назад» на телефоне закрывает окно, а не уходит со страницы
+    sg.addEventListener('close', () => { turn++; document.documentElement.classList.remove('sg-open'); if (history.state?.sg) history.back(); opener?.focus({ preventScroll: true }); });
+    addEventListener('popstate', () => { if (sg.open) sg.close(); });
+  }
+
   /* ---------- события ---------- */
   document.addEventListener('click', (e) => {
     const t = e.target.closest('[data-add],[data-order],[data-rm],[data-close-cart],.opt,[data-track],[data-f]');
