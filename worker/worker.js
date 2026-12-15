@@ -1820,17 +1820,31 @@ async function handleAgentPreview(req, env) {
   const post = String(fd.get('post') || ''), html = String(fd.get('html') || ''), image = fd.get('image'), plain = String(fd.get('plain') || '').slice(0, 100), update = String(fd.get('update') || '').replace(/\D/g, '');
   if (!/^[\w.-]{1,80}$/.test(post) || !html) return json({ ok: false, error: 'bad input' }, 400);
   const chat = env.TGPOST_OWNER;
+  // альбом (Наиль 15.12: прислал 9 картинок, в превью пришла одна): image + image2 … image10, порядок сохраняется
+  const images = [image, ...Array.from({ length: 9 }, (_, i) => fd.get(`image${i + 2}`))].filter((x) => x && typeof x !== 'string');
   await clearWait(env);
+  let photos = 0; // сколько картинок реально ушло владельцу (bot.py сверяет с папкой поста)
   const send = async (body) => {
     const ids = [];
     const short = visibleLen(body) <= 1024;
-    if (image && typeof image !== 'string') {
+    if (images.length > 1) {
       const f = new FormData();
-      f.append('chat_id', chat); f.append('photo', image, image.name || 'image.jpg');
+      f.append('chat_id', chat);
+      f.append('media', JSON.stringify(images.map((_, i) => ({ type: 'photo', media: `attach://p${i}`, ...(i === 0 && short ? { caption: body, parse_mode: 'HTML' } : {}) }))));
+      images.forEach((x, i) => f.append(`p${i}`, x, x.name || `image${i + 1}.jpg`));
+      const g = await tgForm(env, 'sendMediaGroup', f);
+      if (!g.ok) return { r: g };
+      ids.push(...g.result.map((x) => x.message_id));
+      photos = g.result.length;
+      if (short) return { r: { ok: true, result: g.result[0] }, ids };
+    } else if (images.length) {
+      const f = new FormData();
+      f.append('chat_id', chat); f.append('photo', images[0], images[0].name || 'image.jpg');
       if (short) { f.append('caption', body); f.append('parse_mode', 'HTML'); }
       const r = await tgForm(env, 'sendPhoto', f);
       if (!r.ok) return { r };
       ids.push(r.result.message_id);
+      photos = 1;
       if (short) return { r, ids };
     }
     const r = await tg(env, 'sendMessage', { chat_id: chat, text: body, parse_mode: 'HTML', link_preview_options: { is_disabled: true } });
@@ -1843,7 +1857,7 @@ async function handleAgentPreview(req, env) {
   if (!res.r.ok) { firstErr = res.r.description || ''; res = await send(ps.html.replace(/<tg-emoji[^>]*>(.*?)<\/tg-emoji>/g, '$1')); } // запасной вариант: обычные эмодзи
   if (!res.r.ok) return json({ ok: false, error: res.r.description, firstErr }, 502);
   const got = premCount(res.r);
-  const premInfo = { want, prem: got, dropped: ps.dropped, firstErr };
+  const premInfo = { photos, want, prem: got, dropped: ps.dropped, firstErr };
   const premWarn = (want && got < want) ? `\n\n⚠️ Премиум-эмоджи: ${got} из ${want}${ps.dropped.length ? ` (Telegram не знает id: ${ps.dropped.join(', ')})` : ''}${firstErr ? ` — ошибка: ${firstErr}` : ''}` : '';
   const plainNote = premWarn + (plain ? `\n\nОбычные (не премиум) эмоджи: ${plain}\nЧтобы заменить, пришлите: ${[...plain.matchAll(/\S+/gu)][0]?.[0] || ''} -> премиум-эмоджи` : '');
   if (update) {
