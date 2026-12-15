@@ -77,7 +77,7 @@ def cart_hits():
 
 def load_deal():
     """Игра дня (ПОСТИК, задача №36): data/deal.json пишет ПОСТИК после опроса в канале.
-    Действует до until (23:59 Ташкент), потом обычная цена. Сайт пересобирается в 00:01 (СТАЦИОНАРНЫЙ, launchd)."""
+    Действует до until (03:00 ночи Ташкент, Наиль 16.12), потом обычная цена. Сайт пересобирается в 03:01 (СТАЦИОНАРНЫЙ, launchd)."""
     path = os.path.join(ROOT, 'data', 'deal.json')
     if not os.path.exists(path):
         return None
@@ -95,7 +95,7 @@ def load_promos():
     path = os.path.join(ROOT, 'data', 'promos.json')
     promos = json.load(open(path, encoding='utf-8')) if os.path.exists(path) else []
     if DEAL:
-        promos.insert(0, {'post': DEAL['post'], 'date': DEAL['date'], 'until': DEAL['date'], 'title': f'Игра дня: −{DEAL["pct"]}% до 23:59',
+        promos.insert(0, {'post': DEAL['post'], 'date': DEAL['date'], 'until': DEAL['until'][:10], 'title': f'Игра дня: −{DEAL["pct"]}% до {DEAL["until"][11:16]}',
                           'items': [{'id': DEAL['id'], 'old': old, 'new': new, 'plat': k if k in ('PS4', 'PS5') else None}
                                     for k, (old, new) in DEAL['prices'].items()][:1]})
     for p in promos:
@@ -690,7 +690,7 @@ def page_game(g, games):
       <div class="opts" role="radiogroup" aria-label="{'Издание' if g.get('editions') else 'Платформа'}">{opts}</div>
       <div class="buy glass" data-game="{g['id']}">
         <div class="buy-price" id="buy-price">{f'<s>{money(o["old"])}</s>' if o.get('old') else ''}<span class="grad-text">{money(o['price'])}</span><small>сум</small></div>
-        {f'<p class="sale-note">Игра дня: −{DEAL["pct"]}% только сегодня, до 23:59</p>' if g.get('deal') else f'<p class="sale-note">Акция до {g["promo_until"].strftime("%d.%m")}</p>' if g.get('promo_until') else ''}
+        {f'<p class="sale-note">Игра дня: −{DEAL["pct"]}%, только до {DEAL["until"][11:16]}</p>' if g.get('deal') else f'<p class="sale-note">Акция до {g["promo_until"].strftime("%d.%m")}</p>' if g.get('promo_until') else ''}
         <p class="buy-note">{'Предзаказ: игра станет доступна в день выхода.' if g['pre'] else 'Цифровая версия. Подключим дистанционно.'}</p>
         <div class="buy-actions">
           <button class="btn btn-main" data-order="{g['id']}" data-opt="{E(o['key'])}">Оформить</button>
