@@ -1163,7 +1163,10 @@ function variants(it, posts) {
   for (const p of sorted) if (!out.some((x) => coreKey(x.t) === coreKey(p.t) || (words(x.t).join(' ') === words(p.t).join(' ')))) out.push(p);
   return out;
 }
+// «1. (ФИФА 2026)» → «ФИФА 2026»: номер пункта и скобки вокруг всей строки не часть названия.
+const cleanGameList = (text) => text.split('\n').map((l) => l.trim().replace(/^(?:\d{1,2}[.)]|[•*–—-])\s+/, '').replace(/^\(([^()]*)\)$/, '$1').replace(/(фифа|fifa|fc|фк)\s*20(\d\d)$/i, '$1 $2').trim()).filter(Boolean).join('\n');
 async function resolveGames(env, text) {
+  text = cleanGameList(text);
   const idx = uniqueCatalog(JSON.parse(await env.STORE.get('tgpost:chindex') || '[]'));
   const sup = JSON.parse(await env.STORE.get('tgpost:supindex') || '[]');
   const byId = new Map(idx.map((x) => [x.id, x]));
@@ -1174,7 +1177,7 @@ async function resolveGames(env, text) {
 ${HINTS}
 Текст: «${text.slice(0, 600)}»
 Перечисли КАЖДУЮ названную игру по порядку, ни одной не пропусти и не добавляй лишних. "official" — ВСЕГДА официальное английское название латиницей; номер части — цифрой, только если владелец его назвал; год и издание не выдумывай. "ru" — как игру называют по-русски (например «Ведьмак 3: Дикая Охота»), если есть. "series": true, если назвал серию без номера части.
-Ответ — только JSON-массив: [{"said": "как сказал", "official": "...", "ru": "...", "series": false}]`, 600);
+Ответ — только JSON-массив: [{"said": "как сказал", "official": "...", "ru": "...", "series": false}]`, 1500);
       if (Array.isArray(arr) && arr.length) items = arr.slice(0, 15).map((x) => ({ asked: String(x.said || x.official || ''), official: String(x.official || x.said || ''), ru: String(x.ru || ''), series: !!x.series, posts: [] }));
     } catch { items = null; }
   }
@@ -1507,7 +1510,24 @@ async function transcribe(env, fileId) {
   return String(r?.text || '').trim();
 }
 
+// Списки, заголовки и другое «богатое» форматирование Telegram шлёт без m.text, в m.rich_message (Bot API 10.1).
+// Превращаем в обычный текст: пункт списка = строка «1. Игра» (16.12, №63: бот не видел список из 9 игр).
+function richInline(x) {
+  if (x == null) return '';
+  if (typeof x === 'string') return x;
+  if (Array.isArray(x)) return x.map(richInline).join('');
+  return richInline(x.text) || x.alternative_text || x.expression || '';
+}
+function richBlocks(blocks) {
+  return (blocks || []).map((b) => {
+    if (b.type === 'list') return (b.items || []).map((i) => `${i.label || '•'} ${richBlocks(i.blocks)}`.trim()).join('\n');
+    if (b.type === 'table') return (b.cells || []).map((row) => row.map((c) => richInline(c.text)).join(' | ')).join('\n');
+    return [richInline(b.summary), richInline(b.text) || b.expression || '', richBlocks(b.blocks), richInline(b.caption?.text)].filter(Boolean).join('\n');
+  }).filter(Boolean).join('\n');
+}
+
 async function ownerMessage(env, m) {
+  if (!m.text && m.rich_message) m = { ...m, text: richBlocks(m.rich_message.blocks).trim() };
   // Telegram шлёт одиночный 🎯 (кнопка «Подбор по жанру») как анимацию-дротик (dice), а не текст (26.11).
   if (m.dice && !m.text) { tg(env, 'deleteMessage', { chat_id: m.chat.id, message_id: m.message_id }).catch(() => {}); m = { ...m, text: m.dice.emoji }; }
   const chat = m.chat.id;
