@@ -530,5 +530,22 @@ PATTERNS.extend([
     (r'^([\d\s×.,]+) (мм|кг|г|м|Нм|мА·ч)$', lambda m: f'{m.group(1)} {_ED[m.group(2)]}'),
     (r'^([\d,]+) или ([\d,]+) кг, зависит от версии$', r'\1 yoki \2 kg, versiyasiga bog‘liq'),
     (r'^Фото (\d+)$', r'\1-rasm'),
+    (r'^Добавляется каталог: (\d+) игр, отдельно покупать их не нужно\.$', r'\1 ta o‘yinli katalog qo‘shiladi, ularni alohida sotib olish shart emas.'),
+    (r'^Добавляются классика \((\d+) игр\) и пробные версии \((\d+)\): новинку можно попробовать до покупки\.$', r'Klassika (\1 ta o‘yin) va sinov versiyalari (\2 ta) qo‘shiladi: yangi o‘yinni sotib olishdan oldin sinab ko‘rish mumkin.'),
+    (r'^Дороже (Essential|Extra) на ([\d\s]+) сум в год$', r'\1 dan yiliga \2 so‘m qimmat'),
     (r'^Посмотреть список игр (Essential|Extra|Deluxe|EA Play)$', r'\1 o‘yinlari ro‘yxati'),
 ])
+
+# Сравнение PS Plus на /subscriptions/, 16.12
+UZ.update({
+    'Какую PS Plus выбрать': 'Qaysi PS Plus’ni tanlash kerak',
+    'Для игры онлайн': 'Onlayn o‘ynash uchun', 'Чем лучше Essential': 'Essential’dan nimasi yaxshi', 'Чем лучше Extra': 'Extra’dan nimasi yaxshi',
+    'Если играете с друзьями в FC, UFC или GTA Online, а игры покупаете сами.': 'Do‘stlar bilan FC, UFC yoki GTA Online o‘ynasangiz va o‘yinlarni o‘zingiz sotib olsangiz.',
+    'Самая доступная': 'Eng hamyonbop', 'Есть': 'Bor', 'Нет': 'Yo‘q',
+    'Сравнение PS Plus Essential, Extra и Deluxe': 'PS Plus Essential, Extra va Deluxe taqqoslash',
+    'Всего игр сейчас': 'Hozir jami o‘yinlar', 'Игра онлайн с друзьями': 'Do‘stlar bilan onlayn o‘yin', 'Новые игры каждый месяц': 'Har oy yangi o‘yinlar',
+    'Сохранения в облаке': 'Bulutli saqlash', 'Скидки для подписчиков в PS Store': 'PS Store’da obunachilar uchun chegirmalar',
+    'Каталог игр PS4 и PS5': 'PS4 va PS5 o‘yinlari katalogi', 'Игры Ubisoft: Assassin’s Creed, Far Cry': 'Ubisoft o‘yinlari: Assassin’s Creed, Far Cry',
+    'Классика прошлых PlayStation': 'Oldingi PlayStation klassikasi', 'Пробные версии игр до покупки': 'Sotib olishdan oldin sinov versiyalari',
+    'Цена за 12 месяцев, сум': '12 oylik narxi, so‘m',
+})

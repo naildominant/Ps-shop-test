@@ -122,6 +122,7 @@
 - Источники официальные: Extra с полки PS Store (список на playstation.com отстаёт на день и больше), остальное playstation.com/bin/imagic/gameslist (регион en-tr, там тариф Deluxe), страница ps-plus/games (пробные версии), полка PS Store «Explore The Play List» (EA Play, регион en-us: в других регионах полка неполная, 11 игр).
 - Браузер клиента напрямую к PlayStation сходить не может (запрет с их стороны), поэтому берёт сборка.
 - site-health пишет владельцу, если списки старше 3 дней. `scripts/ea_play.py` и `data/ea_play.json` больше не используются.
+- Там же блок «Какую PS Plus выбрать» (`plus_compare` в build.py): чем Extra лучше Essential, а Deluxe лучше Extra, и таблица. Число игр и разница в цене считаются сами из sub_games.json и services.json; состав тарифов с playstation.com/en-tr/ps-plus. Облачного стриминга в Deluxe нет (он только в Premium), не обещать.
 
 ## 16.12 Страница каждого товара (задача №56)
 - Адреса: /prime/<id>/ (uz) и /ru/prime/<id>/ (ru), 35 штук, есть в sitemap. С карточки ведут фото, название и «Подробнее»; выбранный на карточке цвет передаётся в адресе (#cobalt-blue).

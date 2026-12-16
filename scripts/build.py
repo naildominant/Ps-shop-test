@@ -749,6 +749,39 @@ def sub_games_json():
             for k, v in data.items()}
 
 
+def plus_compare(sv):
+    """Сравнение Essential, Extra и Deluxe. Состав тарифов: playstation.com/en-tr/ps-plus (сверено 16.12.2026), число игр из data/sub_games.json."""
+    n = {k: len(v['games']) for k, v in sub_games_json().items()}
+    year = [p['prices']['12'] for p in sv['psplus']]
+    names = ['Essential', 'Extra', 'Deluxe']
+    yes = f'<span class="cmp-yes" role="img" aria-label="Есть">{icon("check")}</span>'
+    no = '<span class="cmp-no" role="img" aria-label="Нет">×</span>'
+    total = [n['monthly'], n['monthly'] + n['catalog'], n['monthly'] + n['catalog'] + n['classics']]
+    rows = [
+        ('Всего игр сейчас', [f'<b>{x}</b>' for x in total]),
+        ('Игра онлайн с друзьями', [yes] * 3),
+        ('Новые игры каждый месяц', [yes] * 3),
+        ('Сохранения в облаке', [yes] * 3),
+        ('Скидки для подписчиков в PS Store', [yes] * 3),
+        ('Каталог игр PS4 и PS5', [no, n['catalog'], n['catalog']]),
+        ('Игры Ubisoft: Assassin’s Creed, Far Cry', [no, yes, yes]),
+        ('Классика прошлых PlayStation', [no, no, n['classics']]),
+        ('Пробные версии игр до покупки', [no, no, n['trials']]),
+        ('Цена за 12 месяцев, сум', [f'<b class="cmp-price">{money(x)}</b>' for x in year]),
+    ]
+    who = [
+        ('Essential', 'Для игры онлайн', 'Если играете с друзьями в FC, UFC или GTA Online, а игры покупаете сами.', 'Самая доступная'),
+        ('Extra', 'Чем лучше Essential', f'Добавляется каталог: {n["catalog"]} игр, отдельно покупать их не нужно.', f'Дороже Essential на {money(year[1] - year[0])} сум в год'),
+        ('Deluxe', 'Чем лучше Extra', f'Добавляются классика ({n["classics"]} игр) и пробные версии ({n["trials"]}): новинку можно попробовать до покупки.', f'Дороже Extra на {money(year[2] - year[1])} сум в год'),
+    ]
+    return f'''<section class="sec" id="compare"><div class="sec-head"><h2>Какую PS Plus выбрать</h2></div>
+    <div class="cmp-who">{''.join(f'<article class="glass"><h3>{a}</h3><b>{b}</b><p>{E(c)}</p><small>{d}</small></article>' for a, b, c, d in who)}</div>
+    <div class="cmp glass"><table aria-label="Сравнение PS Plus Essential, Extra и Deluxe">
+      <thead><tr><td></td>{''.join(f'<th scope="col">{x}</th>' for x in names)}</tr></thead>
+      <tbody>{''.join(f'<tr><th scope="row">{E(a)}</th>{"".join(f"<td>{x}</td>" for x in c)}</tr>' for a, c in rows)}</tbody></table></div>
+  </section>'''
+
+
 def page_subs(sv):
     def plan(p, kind):
         rows = ''
@@ -769,6 +802,7 @@ def page_subs(sv):
     body = f'''<div class="wrap">
   <div class="page-head"><h1>Подписки</h1><p>PS Plus для PS4 и PS5 и EA Play. Подписка на 12 месяцев выходит выгоднее всего: один раз оформили и играете весь год.</p></div>
   <section class="sec"><div class="sec-head"><h2 class="with-plus">PS Plus{PLUS_ICON}</h2></div><div class="subs">{''.join(plan(p, 'PS Plus') for p in sv['psplus'])}</div></section>
+  {plus_compare(sv)}
   <section class="sec"><div class="sec-head"><h2>EA Play</h2></div>
     <div class="subs subs-ea">{plan(ea, 'EA Play')}
     </div>

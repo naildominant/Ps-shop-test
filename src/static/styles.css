@@ -859,3 +859,29 @@ a.pc-img { display: block; }
 /* Кнопка «Посмотреть список игр»: золотая, как значок PS Plus (Наиль 16.12) */
 .btn.sub-list { color: #2a1a00; background: var(--gold-grad); border-color: transparent; font-weight: 700; box-shadow: 0 8px 24px rgba(242, 180, 58, .22); }
 .btn.sub-list:hover { color: #2a1a00; background: linear-gradient(100deg, #ffe39a 0%, #f6c453 55%, #f2b43a 100%); }
+
+/* Сравнение PS Plus */
+.cmp-who { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
+.cmp-who article { display: flex; flex-direction: column; gap: 8px; padding: 20px 22px; }
+.cmp-who h3 { margin: 0; font: 700 20px/1.2 var(--f-display); }
+.cmp-who b { color: var(--gold); font-size: 15px; }
+.cmp-who p { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.5; }
+.cmp-who small { margin-top: auto; padding-top: 4px; font-size: 14px; font-weight: 600; }
+.cmp { padding: 8px 22px; }
+.cmp table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.cmp th, .cmp td { padding: 14px 6px; text-align: center; border-bottom: 1px solid var(--edge); font-size: 15px; font-variant-numeric: tabular-nums; }
+.cmp tbody tr:last-child > * { border-bottom: 0; }
+.cmp thead td { width: 40%; }
+.cmp thead th { font: 700 16px var(--f-display); }
+.cmp tbody th { text-align: left; padding-left: 0; font-weight: 500; line-height: 1.35; }
+.cmp th:last-child:not([scope="row"]), .cmp td:last-child { background: rgba(246, 196, 83, .06); }
+.cmp-yes { display: inline-grid; color: var(--ok); } .cmp-yes svg { width: 20px; height: 20px; }
+.cmp-no { color: var(--faint); font-size: 20px; line-height: 1; }
+.cmp-price { color: var(--gold); white-space: nowrap; }
+@media (max-width: 700px) {
+  .cmp-who { grid-template-columns: 1fr; gap: 12px; }
+  .cmp { padding: 4px 10px 4px 14px; }
+  .cmp thead td { width: 34%; }
+  .cmp thead th { font-size: 11px; } .cmp th, .cmp td { padding: 12px 2px; font-size: 13px; }
+  .cmp tbody th { font-size: 13px; overflow-wrap: anywhere; } .cmp-price { font-size: 12px; }
+}
