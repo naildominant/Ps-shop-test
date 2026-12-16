@@ -856,3 +856,6 @@ a.pc-img { display: block; }
   .sg-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 10px; }
   .sg-grid b { font-size: 13px; }
 }
+/* Кнопка «Посмотреть список игр»: золотая, как значок PS Plus (Наиль 16.12) */
+.btn.sub-list { color: #2a1a00; background: var(--gold-grad); border-color: transparent; font-weight: 700; box-shadow: 0 8px 24px rgba(242, 180, 58, .22); }
+.btn.sub-list:hover { color: #2a1a00; background: linear-gradient(100deg, #ffe39a 0%, #f6c453 55%, #f2b43a 100%); }
