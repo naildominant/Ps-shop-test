@@ -118,7 +118,8 @@
 ## 16.12 Подписки: окно «Посмотреть список игр» (задача №60)
 - /subscriptions/: у Essential, Extra, Deluxe и EA Play кнопка открывает окно (`<dialog id="sub-games">`, код в app.js «окно «список игр»»). Поиск, вкладки, обложки грузятся с image.api.playstation.com. Старый список EA Play на странице убран.
 - Данные: `scripts/sub_games.py` -> `data/sub_games.json` -> `/static/sub-games.json` (окно берёт свежий файл при каждом открытии). Обновляется в update-catalog при каждой сборке: каждый день в 08:00 и при любом push. Источник не ответил или список короткий: остаётся прежний.
-- Источники официальные: playstation.com/bin/imagic/gameslist (регион en-tr, там тариф Deluxe), страница ps-plus/games (пробные версии), полка PS Store «Explore The Play List» (EA Play, регион en-us: в других регионах полка неполная, 11 игр).
+- Когда Sony меняет списки: Essential в первый вторник месяца, Extra и Deluxe в третий (часть игр и в другие дни), EA Play без расписания. Поэтому обновляем каждый день: бесплатно, 10 секунд, вместе с каталогом (16.12).
+- Источники официальные: Extra с полки PS Store (список на playstation.com отстаёт на день и больше), остальное playstation.com/bin/imagic/gameslist (регион en-tr, там тариф Deluxe), страница ps-plus/games (пробные версии), полка PS Store «Explore The Play List» (EA Play, регион en-us: в других регионах полка неполная, 11 игр).
 - Браузер клиента напрямую к PlayStation сходить не может (запрет с их стороны), поэтому берёт сборка.
 - site-health пишет владельцу, если списки старше 3 дней. `scripts/ea_play.py` и `data/ea_play.json` больше не используются.
 
