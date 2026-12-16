@@ -1,18 +1,18 @@
 {
- "date": "2026-12-15",
- "id": "god-of-war-ragnarok",
- "title": "GOD OF WAR: RAGNAROK",
+ "date": "2026-12-16",
+ "id": "ghost-of-tsushima",
+ "title": "GHOST OF TSUSHIMA",
  "pct": 30,
- "until": "2026-12-15T23:59:59+05:00",
- "post": 1398,
+ "until": "2026-12-17T03:00:00+05:00",
+ "post": 1425,
  "prices": {
   "PS4": [
-   259000,
-   181000
+   249000,
+   174000
   ],
   "PS5": [
-   349000,
-   244000
+   249000,
+   174000
   ]
  }
 }
