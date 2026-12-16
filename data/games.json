@@ -1,5 +1,37 @@
 [
  {
+  "title": "LIKE A DRAGON INFINITE WEALTH",
+  "post": 1424,
+  "date": "2026-12-16",
+  "ps4": 299000,
+  "ps5": 379000,
+  "editions": null,
+  "preorder": false,
+  "release_post": null,
+  "lang": "subs",
+  "edition": "Standard",
+  "players": "1-2",
+  "notes": [],
+  "gameplay": "https://www.youtube.com/watch?v=dWXAxOKdQ6c",
+  "id": "like-a-dragon-infinite-wealth"
+ },
+ {
+  "title": "ELDEN RING NIGHTREIGN",
+  "post": 1423,
+  "date": "2026-12-16",
+  "ps4": 239000,
+  "ps5": 289000,
+  "editions": null,
+  "preorder": false,
+  "release_post": null,
+  "lang": "subs",
+  "edition": "Standard",
+  "players": "1-3 (онлайн)",
+  "notes": [],
+  "gameplay": "https://youtu.be/GxNScPiBkGk",
+  "id": "elden-ring-nightreign"
+ },
+ {
   "title": "BALDUR'S GATE 3",
   "post": 1399,
   "date": "2026-12-15",
@@ -3901,7 +3933,7 @@
   "edition": "Standard",
   "players": "игроки в восторге",
   "notes": [],
-  "gameplay": "https://youtu.be/YqDpa6gHAZg?si=fyurbmR-EjQmJ5Zu",
+  "gameplay": "https://youtu.be/mpNKmynyynE",
   "id": "far-cry-6"
  },
  {
@@ -4068,7 +4100,7 @@
   "id": "sniper-elite-resistance"
  },
  {
-  "title": "Atomic Heart: Enchantment Under the Sea",
+  "title": "ATOMIC HEART: ENCHANTMENT UNDER THE SEA",
   "post": 232,
   "date": "2025-04-28",
   "ps4": 222000,
@@ -4077,10 +4109,10 @@
   "preorder": false,
   "release_post": null,
   "lang": "voice",
-  "edition": null,
+  "edition": "Standard",
   "players": null,
   "notes": [],
-  "gameplay": "https://youtu.be/0WrFfrgeCFs?si=Eg5nY94Uouuc2XQx",
+  "gameplay": "https://youtu.be/4frVQPUABFE",
   "id": "atomic-heart-enchantment-under-the-sea"
  },
  {
@@ -4101,7 +4133,7 @@
   "id": "dark-souls-iii"
  },
  {
-  "title": "Dragon’s Dogma 2",
+  "title": "DRAGON’S DOGMA 2",
   "post": 223,
   "date": "2025-04-25",
   "ps4": null,
@@ -4110,14 +4142,14 @@
   "preorder": false,
   "release_post": null,
   "lang": "subs",
-  "edition": null,
+  "edition": "Standard",
   "players": null,
   "notes": [],
-  "gameplay": "https://youtu.be/FSjOtp3QbiQ?si=OcWdhdJW6D48R9zp",
+  "gameplay": "https://youtu.be/TLcJ72R3kvc",
   "id": "dragon-s-dogma-2"
  },
  {
-  "title": "Dragon Age: The Veilguard",
+  "title": "DRAGON AGE: THE VEILGUARD",
   "post": 222,
   "date": "2025-04-25",
   "ps4": null,
@@ -4126,10 +4158,10 @@
   "preorder": false,
   "release_post": null,
   "lang": "subs",
-  "edition": null,
+  "edition": "Standard",
   "players": null,
   "notes": [],
-  "gameplay": "https://youtu.be/NdtmtuzICOI?si=hu8k5espq6J20HKN",
+  "gameplay": "https://youtu.be/nkeBx8vV6PU",
   "id": "dragon-age-the-veilguard"
  },
  {

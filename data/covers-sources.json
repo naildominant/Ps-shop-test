@@ -573,6 +573,12 @@
   "score": 1.0,
   "source": "steam"
  },
+ "elden-ring-nightreign": {
+  "appid": 2622380,
+  "match": "ELDEN RING NIGHTREIGN",
+  "score": 1.0,
+  "source": "steam"
+ },
  "expeditions-a-mudrunner-game": {
   "appid": 2477340,
   "match": "Expeditions: A MudRunner Game",
@@ -938,6 +944,12 @@
  "lies-of-p-overture-edition": {
   "source": "channel",
   "why": "не найдено"
+ },
+ "like-a-dragon-infinite-wealth": {
+  "appid": 2072450,
+  "match": "Like a Dragon: Infinite Wealth",
+  "score": 1.0,
+  "source": "steam"
  },
  "limbo-inside-bundle": {
   "source": "channel",
