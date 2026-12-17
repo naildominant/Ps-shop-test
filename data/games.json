@@ -1,5 +1,37 @@
 [
  {
+  "title": "BIOMUTANT",
+  "post": 1429,
+  "date": "2026-12-17",
+  "ps4": 249000,
+  "ps5": 269000,
+  "editions": null,
+  "preorder": false,
+  "release_post": null,
+  "lang": "voice",
+  "edition": "Standard",
+  "players": "1",
+  "notes": [],
+  "gameplay": "https://www.youtube.com/watch?v=tG8DJPEJDro",
+  "id": "biomutant"
+ },
+ {
+  "title": "DRAGON BALL: SPARKING! ZERO",
+  "post": 1428,
+  "date": "2026-12-17",
+  "ps4": null,
+  "ps5": 439000,
+  "editions": null,
+  "preorder": false,
+  "release_post": null,
+  "lang": "subs",
+  "edition": "Standard",
+  "players": "1-2",
+  "notes": [],
+  "gameplay": "https://www.youtube.com/watch?v=wV-dsMTKgH4",
+  "id": "dragon-ball-sparking-zero"
+ },
+ {
   "title": "LIKE A DRAGON INFINITE WEALTH",
   "post": 1424,
   "date": "2026-12-16",

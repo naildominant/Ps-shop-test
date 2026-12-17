@@ -231,6 +231,12 @@
   "score": 1.0,
   "source": "steam"
  },
+ "biomutant": {
+  "appid": 597820,
+  "match": "BIOMUTANT",
+  "score": 1.0,
+  "source": "steam"
+ },
  "black-desert-standard-edition": {
   "match": "Black Desert Online",
   "score": 0.77,
@@ -518,6 +524,12 @@
  "dragon-age-the-veilguard": {
   "appid": 1845910,
   "match": "Dragon Age™: The Veilguard",
+  "score": 1.0,
+  "source": "steam"
+ },
+ "dragon-ball-sparking-zero": {
+  "appid": 1790600,
+  "match": "DRAGON BALL: Sparking! ZERO",
   "score": 1.0,
   "source": "steam"
  },
