@@ -864,8 +864,16 @@ def prime_tg(pr, text):
 
 
 def prime_msg(it, color=None, variant=None):
-    what = it['name'] + (f', цвет: {color}' if color else '') + (f', вариант: {variant}' if variant else '')
+    what = it['name'] + (f', {"дизайн" if it.get("designs") else "цвет"}: {color}' if color else '') + (f', вариант: {variant}' if variant else '')
     return f"Здравствуйте! Интересует {what} (от ${it['from']}) из PS Shop Prime. Подскажите точную цену и наличие."
+
+
+def design_btn(c, i, names=False):
+    """Кнопка дизайна (кастомы DualSense): маленькое фото из static/prime/th вместо кружка цвета."""
+    on = i == 0
+    cap = f'<span>{E(c["name"])}</span>' if names else ''
+    return (f'<button type="button" class="pc-dot pc-ds{" is-on" if on else ""}" role="radio" aria-checked="{"true" if on else "false"}" data-img="/static/prime/{c["image"]}?v={VERSION}" '
+            f'data-id="{c["id"]}" data-name="{E(c["name"])}" data-from="{c["from"]}" aria-label="{E(c["name"])}"><img src="/static/prime/th/{c["image"]}?v={VERSION}" width="200" height="150" alt="" loading="lazy">{cap}</button>')
 
 
 def prime_home_banner():
@@ -900,6 +908,8 @@ def page_prime():
                 f'<button type="button" class="pc-dot{" is-on" if i == 0 else ""}" role="radio" aria-checked="{"true" if i == 0 else "false"}" style="--c:{c["hex"]}" '
                 f'data-img="/static/prime/{c["image"]}?v={VERSION}" data-id="{c["id"]}" data-name="{E(c["name"])}" aria-label="{E(c["name"])}"></button>' for i, c in enumerate(it['colors'])) + '</div>'
             color = it['colors'][0]['name']
+        if it.get('designs'):
+            sw = '<div class="pc-sw pc-strip" role="radiogroup" aria-label="Дизайн">' + ''.join(design_btn(c, i) for i, c in enumerate(it['colors'])) + '</div>'
         if it.get('variants'):
             sw = '<div class="pc-sw" role="radiogroup" aria-label="Вариант">' + ''.join(
                 f'<button type="button" class="pc-var{" is-on" if i == 0 else ""}" role="radio" aria-checked="{"true" if i == 0 else "false"}" '
@@ -974,7 +984,8 @@ def page_prime():
       d.classList.add('is-on'); d.setAttribute('aria-checked','true');
       img.src=d.dataset.img; lab.textContent=d.getAttribute('aria-label');
       card.querySelectorAll('a[href*="/prime/"]').forEach(function(l){{l.href=l.href.split('#')[0]+'#'+d.dataset.id}});
-      a.href=base+'?text='+encodeURIComponent('Здравствуйте! Интересует '+card.dataset.name+', цвет: '+d.dataset.name+' (от $'+card.dataset.from+') из PS Shop Prime. Подскажите точную цену и наличие.');
+      var from=d.dataset.from||card.dataset.from, pr=card.querySelector('.prime-price'); pr.textContent=pr.textContent.replace(/\\d+/,from);
+      a.href=base+'?text='+encodeURIComponent('Здравствуйте! Интересует '+card.dataset.name+(d.dataset.from?', дизайн: ':', цвет: ')+d.dataset.name+' (от $'+from+') из PS Shop Prime. Подскажите точную цену и наличие.');
     }}); }});
   }});
   document.querySelectorAll('.pc-var').forEach(function(v){{ v.addEventListener('click',function(){{
@@ -1030,6 +1041,8 @@ def page_prime_item(it, pr, pg):
         color = it['colors'][0]['name']
         opts = f'<div class="pi-opt"><div class="pi-lab">Цвет: <b id="pi-color">{E(color)}</b></div><div class="pc-sw" role="radiogroup" aria-label="Цвет">' + ''.join(
             f'<button type="button" class="pc-dot{" is-on" if i == 0 else ""}" role="radio" aria-checked="{"true" if i == 0 else "false"}" style="--c:{c["hex"]}" data-id="{c["id"]}" data-name="{E(c["name"])}" aria-label="{E(c["name"])}"></button>' for i, c in enumerate(it['colors'])) + '</div></div>'
+        if it.get('designs'):
+            opts = f'<div class="pi-opt"><div class="pi-lab">Дизайн: <b id="pi-color">{E(color)}</b></div><div class="pc-sw pc-grid" role="radiogroup" aria-label="Дизайн">' + ''.join(design_btn(c, i, True) for i, c in enumerate(it['colors'])) + '</div></div>'
     if it.get('variants'):
         var = it['variants'][0]['name']
         opts = '<div class="pi-opt"><div class="pi-lab">Вариант</div><div class="pc-sw" role="radiogroup" aria-label="Вариант">' + ''.join(
@@ -1092,7 +1105,8 @@ def page_prime_item(it, pr, pg):
       b.setAttribute('aria-label',lab+(i+1));tr.appendChild(s);th.appendChild(b);
     }});
     th.hidden=p.length<2;arr.forEach(function(a){{a.hidden=p.length<2}});go(0,true);
-    msg(', цвет: '+d.dataset.name,FROM);
+    if(d.dataset.from){{var q=document.getElementById('pi-price');q.textContent=q.textContent.replace(/\\d+/,d.dataset.from)}}
+    msg((d.dataset.from?', дизайн: ':', цвет: ')+d.dataset.name,d.dataset.from||FROM);
     try{{history.replaceState(null,'','#'+d.dataset.id)}}catch(e){{}}
   }}
   dots.forEach(function(d){{d.addEventListener('click',function(){{pick(d)}});if(location.hash==='#'+d.dataset.id)pick(d)}});
@@ -1103,7 +1117,7 @@ def page_prime_item(it, pr, pg):
     # заголовок и описание собраны из частей: их перевод собираем из тех же частей
     i18n_uz.UZ[title] = f"Toshkentda {t(it['name'])}: narxi ${it['from']} dan | PS SHOP"
     i18n_uz.UZ[desc] = f"{t(it['name'])}: narxi ${it['from']} dan, xususiyatlari, to‘plami va rasmlari. {t(pg['about'])}"
-    prices = [v['from'] for v in it.get('variants', [])] or [it['from']]
+    prices = [v['from'] for v in it.get('variants', [])] or [c['from'] for c in it.get('colors', []) if c.get('from')] or [it['from']]
     ld = {'@context': 'https://schema.org', '@type': 'Product', 'name': it['name'], 'description': pg['about'],
           'image': [SITE_URL + p[0] for p in photos], 'offers': {'@type': 'AggregateOffer', 'priceCurrency': 'USD', 'lowPrice': min(prices)} | ({'highPrice': max(prices)} if len(prices) > 1 else {})}
     return layout(title=title, desc=desc, path=f"/prime/{it['id']}/", page='prime', og_image=SITE_URL + photos[0][0], og_type='product', body=body,
@@ -1282,6 +1296,12 @@ def main():
     pr, pages = load_prime(), prime_pages()
     for it in pr['items']:
         write(f'prime/{it["id"]}/index.html', page_prime_item(it, pr, pages[it['id']]))
+    # лимитированные серии объединены с кастомами (№74): старый адрес ведёт на новую страницу
+    for pref, lang in (('', 'uz'), ('ru', 'ru')):
+        out = os.path.join(DIST, pref, 'prime', 'dualsense-limited', 'index.html')
+        os.makedirs(os.path.dirname(out), exist_ok=True)
+        with open(out, 'w', encoding='utf-8') as f:
+            f.write(redirect_stub(f'{"/" + pref if pref else ""}/prime/dualsense-custom/').replace('lang="uz"', f'lang="{lang}"'))
     write('install/index.html', page_install())
     write('reviews/index.html', page_reviews(load_reviews()))
     write('about/index.html', page_about())

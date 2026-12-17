@@ -172,66 +172,195 @@
    ]
   },
   {
-   "id": "dualsense-limited",
-   "name": "DualSense: лимитированные серии",
-   "desc": "Astro Bot, GTA VI, Gran Turismo 30th",
-   "from": 100,
-   "image": "ds-astro.webp",
+   "id": "dualsense-custom",
+   "name": "DualSense кастом",
+   "desc": "26 официальных дизайнов: Wolverine, GTA VI, Astro Bot, The Last of Us и другие",
+   "from": 125,
+   "image": "ds-wolverine-yellow.webp",
    "section": "pads",
+   "designs": true,
    "colors": [
     {
-     "id": "astro",
-     "name": "Astro Bot",
-     "hex": "#3a6df0",
-     "image": "ds-astro.webp"
+     "id": "wolverine-yellow",
+     "name": "Wolverine Battle Yellow",
+     "hex": "#705e2b",
+     "image": "ds-wolverine-yellow.webp",
+     "from": 125
+    },
+    {
+     "id": "wolverine-adamantium",
+     "name": "Wolverine Adamantium",
+     "hex": "#545557",
+     "image": "ds-wolverine-adamantium.webp",
+     "from": 125
     },
     {
      "id": "gta-black",
      "name": "GTA VI Black",
      "hex": "#2a2a35",
-     "image": "ds-gta-black.webp"
+     "image": "ds-gta-black.webp",
+     "from": 185
     },
     {
      "id": "gta-white",
      "name": "GTA VI White",
      "hex": "#e8e8f0",
-     "image": "ds-gta-white.webp"
+     "image": "ds-gta-white.webp",
+     "from": 185
+    },
+    {
+     "id": "astro-bot",
+     "name": "Astro Bot",
+     "hex": "#8895ad",
+     "image": "ds-astro-bot.webp",
+     "from": 125
+    },
+    {
+     "id": "astro",
+     "name": "Astro Bot Joyful",
+     "hex": "#3a6df0",
+     "image": "ds-astro.webp",
+     "from": 125
+    },
+    {
+     "id": "tlou",
+     "name": "The Last of Us",
+     "hex": "#52545b",
+     "image": "ds-tlou.webp",
+     "from": 125
+    },
+    {
+     "id": "spider-man-2",
+     "name": "Spider-Man 2",
+     "hex": "#3b2d35",
+     "image": "ds-spider-man-2.webp",
+     "from": 125
+    },
+    {
+     "id": "gow-ragnarok",
+     "name": "God of War Ragnarök",
+     "hex": "#636f95",
+     "image": "ds-gow-ragnarok.webp",
+     "from": 125
+    },
+    {
+     "id": "gow-20",
+     "name": "God of War 20th Anniversary",
+     "hex": "#ac999e",
+     "image": "ds-gow-20.webp",
+     "from": 125
+    },
+    {
+     "id": "yotei-gold",
+     "name": "Ghost of Yōtei Gold",
+     "hex": "#b6ac9b",
+     "image": "ds-yotei-gold.webp",
+     "from": 125
+    },
+    {
+     "id": "yotei-black",
+     "name": "Ghost of Yōtei Black",
+     "hex": "#a2a09e",
+     "image": "ds-yotei-black.webp",
+     "from": 125
     },
     {
      "id": "gt30",
      "name": "Gran Turismo 30th",
      "hex": "#f2f2f2",
-     "image": "ds-gt30.webp"
-    }
-   ]
-  },
-  {
-   "id": "dualsense-custom",
-   "name": "DualSense кастом",
-   "desc": "Геймпад в индивидуальном оформлении. На фото обычный DualSense, примеры кастома покажет менеджер",
-   "from": 125,
-   "image": "dualsense-white.webp",
-   "section": "pads",
-   "variants": [
-    {
-     "id": "light",
-     "name": "Лёгкий",
+     "image": "ds-gt30.webp",
      "from": 125
     },
     {
-     "id": "medium",
-     "name": "Средний",
-     "from": 145
+     "id": "ps-30th",
+     "name": "PlayStation 30th Anniversary",
+     "hex": "#81868e",
+     "image": "ds-ps-30th.webp",
+     "from": 125
     },
     {
-     "id": "power",
-     "name": "Мощный",
-     "from": 175
+     "id": "007",
+     "name": "007 First Light",
+     "hex": "#85765c",
+     "image": "ds-007.webp",
+     "from": 125
     },
     {
-     "id": "gta6",
-     "name": "GTA 6",
-     "from": 185
+     "id": "death-stranding-2",
+     "name": "Death Stranding 2",
+     "hex": "#383230",
+     "image": "ds-death-stranding-2.webp",
+     "from": 125
+    },
+    {
+     "id": "helldivers-2",
+     "name": "Helldivers 2",
+     "hex": "#333432",
+     "image": "ds-helldivers-2.webp",
+     "from": 125
+    },
+    {
+     "id": "hogwarts",
+     "name": "Hogwarts Legacy",
+     "hex": "#2e2f30",
+     "image": "ds-hogwarts.webp",
+     "from": 125
+    },
+    {
+     "id": "fortnite",
+     "name": "Fortnite",
+     "hex": "#4e7e9a",
+     "image": "ds-fortnite.webp",
+     "from": 125
+    },
+    {
+     "id": "genshin",
+     "name": "Genshin Impact",
+     "hex": "#96a0a2",
+     "image": "ds-genshin.webp",
+     "from": 125
+    },
+    {
+     "id": "monster-hunter",
+     "name": "Monster Hunter Wilds",
+     "hex": "#7c2037",
+     "image": "ds-monster-hunter.webp",
+     "from": 125
+    },
+    {
+     "id": "ff16",
+     "name": "Final Fantasy XVI",
+     "hex": "#2b2c31",
+     "image": "ds-ff16.webp",
+     "from": 125
+    },
+    {
+     "id": "marathon",
+     "name": "Marathon",
+     "hex": "#abb3b1",
+     "image": "ds-marathon.webp",
+     "from": 125
+    },
+    {
+     "id": "concord",
+     "name": "Concord",
+     "hex": "#3a2c30",
+     "image": "ds-concord.webp",
+     "from": 125
+    },
+    {
+     "id": "lebron",
+     "name": "LeBron James",
+     "hex": "#2e3035",
+     "image": "ds-lebron.webp",
+     "from": 125
+    },
+    {
+     "id": "lisa",
+     "name": "LISA",
+     "hex": "#bec2cd",
+     "image": "ds-lisa.webp",
+     "from": 125
     }
    ]
   },

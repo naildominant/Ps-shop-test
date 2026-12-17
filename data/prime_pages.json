@@ -55,19 +55,12 @@
   "fits": ["PS5", "Компьютеры Windows и Mac", "Телефоны и планшеты Android и iOS"],
   "source": ["https://www.playstation.com/en-us/accessories/dualsense-wireless-controller/", "https://direct.playstation.com/en-us/buy-accessories/dualsense-wireless-controller-white-for-ps5-pc-mac-mobile", "https://www.playstation.com/content/dam/global_pdc/en/corporate/support/manuals/accessories/ps5-accessories/dualsense-wireless-controller-cfi-zct1w/bond-6a/CFI-ZCT2_PS5_Wireless%20Controller_Instruction_Manual$en.pdf", "https://direct.playstation.com/en-us/buy-accessories/dualsense-wireless-controller-chroma-indigo-for-ps5-pc-mac-mobile"]
  },
- "dualsense-limited": {
-  "about": "Оригинальный DualSense из лимитированных серий. По возможностям это обычный DualSense, отличается только оформление. Кабель USB в комплект не входит.",
+ "dualsense-custom": {
+  "about": "Оригинальный DualSense в дизайне любимой игры: 26 официальных лимитированных серий. По возможностям это обычный DualSense, отличается только оформление. Какие дизайны есть сейчас, подскажет менеджер. Кабель USB в комплект не входит.",
   "specs": [["Подключение", "Bluetooth или кабель USB-C"], ["Вибрация", "Тактильная отдача"], ["Курки", "Адаптивные, с разным сопротивлением"], ["Звук", "Встроенный динамик и микрофон, разъём 3,5 мм"], ["Управление", "Тачпад, гироскоп и акселерометр"], ["Аккумулятор", "1560 мА·ч"], ["Вес", "280 г"]],
   "box": ["Беспроводной геймпад DualSense", "Инструкция"],
   "fits": ["PS5", "Компьютеры Windows и Mac", "Телефоны и планшеты Android и iOS"],
   "source": ["https://www.playstation.com/en-us/accessories/dualsense-wireless-controller/", "https://direct.playstation.com/en-us/buy-accessories/dualsense-wireless-controller-white-for-ps5-pc-mac-mobile", "https://www.playstation.com/content/dam/global_pdc/en/corporate/support/manuals/accessories/ps5-accessories/dualsense-wireless-controller-cfi-zct1w/bond-6a/CFI-ZCT2_PS5_Wireless%20Controller_Instruction_Manual$en.pdf", "https://direct.playstation.com/en-us/buy-accessories/dualsense-wireless-controller-gran-turismo-limited-edition-for-ps5-pc-mac-mobile", "https://direct.playstation.com/en-us/buy-accessories/dualsense-wireless-controller-grand-theft-auto-vi-black-limited-edition-for-ps5-pc-mac-mobile", "https://direct.playstation.com/en-us/buy-accessories/dualsense-wireless-controller-grand-theft-auto-vi-white-limited-edition-for-ps5-pc-mac-mobile"]
- },
- "dualsense-custom": {
-  "about": "Геймпад DualSense в индивидуальном оформлении. Есть варианты Лёгкий, Средний, Мощный и GTA 6: что входит в каждый, подскажет менеджер. На фото обычный DualSense, ниже указаны его характеристики.",
-  "specs": [["Подключение", "Bluetooth или кабель USB-C"], ["Вибрация", "Тактильная отдача"], ["Курки", "Адаптивные, с разным сопротивлением"], ["Звук", "Встроенный динамик и микрофон, разъём 3,5 мм"], ["Управление", "Тачпад, гироскоп и акселерометр"], ["Аккумулятор", "1560 мА·ч"], ["Вес", "280 г"]],
-  "box": [],
-  "fits": ["PS5", "Компьютеры Windows и Mac", "Телефоны и планшеты Android и iOS"],
-  "source": ["https://www.playstation.com/en-us/accessories/dualsense-wireless-controller/", "https://direct.playstation.com/en-us/buy-accessories/dualsense-wireless-controller-white-for-ps5-pc-mac-mobile", "https://www.playstation.com/content/dam/global_pdc/en/corporate/support/manuals/accessories/ps5-accessories/dualsense-wireless-controller-cfi-zct1w/bond-6a/CFI-ZCT2_PS5_Wireless%20Controller_Instruction_Manual$en.pdf"]
  },
  "dualsense-edge": {
   "about": "Геймпад для PS5 с гибкой настройкой. Можно переназначить кнопки, менять ход курков, чувствительность и колпачки стиков, сохранять профили для разных игр. Модули стиков съёмные.",
