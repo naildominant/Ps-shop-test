@@ -378,6 +378,9 @@ UZ.update({
 UZ.update({
     'Консоли и аксессуары': 'Konsollar va aksessuarlar',
     'Консоли и аксессуары PlayStation': 'PlayStation konsollari va aksessuarlari',
+    'Новый завоз': 'Yangi tovarlar keldi',
+    'Приставки, джойстики и наушники PlayStation': 'PlayStation konsollari, geympadlari va quloqchinlari',
+    'Приставки, джойстики и наушники PlayStation в коробках': 'PlayStation konsollari, geympadlari va quloqchinlari qutilarda',
     'Консоли и аксессуары PlayStation в Ташкенте: PS5, PS4, DualSense | PS SHOP': 'Toshkentda PlayStation konsollari va aksessuarlari: PS5, PS4, DualSense | PS SHOP',
     'Приставки PS5 и PS4, джойстики DualSense, наушники PULSE, рули, PlayStation Portal, PS VR2 и игры на дисках в Ташкенте. Оригинал, проверка при вас, доставка по Ташкенту бесплатно.': 'Toshkentda PS5 va PS4 konsollari, DualSense geympadlari, PULSE quloqchinlari, rullar, PlayStation Portal, PS VR2 va diskdagi o‘yinlar. Original, sizning ko‘z o‘ngingizda tekshiruv, Toshkent bo‘ylab yetkazib berish bepul.',
     'PS5 и PS4, джойстики, наушники, рули, аксессуары и игры на дисках. Пишите менеджеру: уточнит точную цену и наличие.': 'PS5 va PS4, geympadlar, quloqchinlar, rullar, aksessuarlar va diskdagi o‘yinlar. Menejerga yozing: aniq narx va mavjudligini aytadi.',

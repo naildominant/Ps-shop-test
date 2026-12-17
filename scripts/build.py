@@ -936,6 +936,7 @@ def page_prime():
     general = prime_tg(pr, 'Здравствуйте! Хочу купить приставку или аксессуар из PS Shop Prime.')
     body = f"""<div class="wrap prime">
   <div class="prime-hero">
+   <div class="prime-hero-txt">
     <span class="prime-kicker">{icon('crown')}PS SHOP PRIME</span>
     <h1>Консоли и аксессуары PlayStation</h1>
     <p>PS5 и PS4, джойстики, наушники, рули, аксессуары и игры на дисках. Пишите менеджеру: уточнит точную цену и наличие.</p>
@@ -944,8 +945,13 @@ def page_prime():
       <a class="btn" href="tel:{m['phone']}">{icon('phone')}Позвонить</a>
     </div>
     <p class="prime-contact">Менеджер {m['name']}: <a href="tel:{m['phone']}">{m['phone_view']}</a></p>
+   </div>
+   <a class="prime-news" href="#tovary">
+    <img src="/static/prime/novyy-zavoz.webp?v={VERSION}" width="1120" height="630" alt="Приставки, джойстики и наушники PlayStation в коробках" fetchpriority="high">
+    <span class="prime-news-txt"><b>Новый завоз</b><span>Приставки, джойстики и наушники PlayStation</span></span>
+   </a>
   </div>
-  <section class="sec"><div class="sec-head"><h2>Что у нас есть</h2></div>
+  <section class="sec" id="tovary"><div class="sec-head"><h2>Что у нас есть</h2></div>
     <div class="ptabs" role="tablist" aria-label="Разделы">{''.join(f'<button type="button" class="ptab{" is-on" if i == 0 else ""}" role="tab" aria-selected="{"true" if i == 0 else "false"}" data-sec="{x["id"]}">{E(x["name"])}</button>' for i, x in enumerate(pr["sections"]))}</div>
     <div class="pgrid">{cards}</div>
     <p class="prime-note">Цены указаны «от». Точную цену и наличие подтвердит менеджер.</p>
