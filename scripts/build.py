@@ -1066,7 +1066,7 @@ def page_prime_item(it, pr, pg):
   <div class="pi-top">
     <div class="pi-gal">
       <div class="pi-stage"><div class="pi-track" id="pi-track" tabindex="0" aria-label="Фото товара">{slides}</div>
-        <button type="button" class="pi-arr pi-prev" aria-label="Предыдущее фото"{" hidden" if len(photos) < 2 else ""}>‹</button><button type="button" class="pi-arr pi-next" aria-label="Следующее фото"{" hidden" if len(photos) < 2 else ""}>›</button></div>
+        <button type="button" class="pi-arr pi-prev" aria-label="Предыдущее фото"{" hidden" if len(photos) < 2 and not it.get("designs") else ""}>‹</button><button type="button" class="pi-arr pi-next" aria-label="Следующее фото"{" hidden" if len(photos) < 2 and not it.get("designs") else ""}>›</button></div>
       <div class="pi-ths" id="pi-ths"{" hidden" if len(photos) < 2 else ""}>{thumbs}</div>
     </div>
     <div class="pi-info">
@@ -1097,11 +1097,15 @@ def page_prime_item(it, pr, pg):
   tr.addEventListener('scroll',function(){{clearTimeout(tr._t);tr._t=setTimeout(function(){{wish=cur();mark(wish)}},90)}});
   window.addEventListener('resize',function(){{go(wish,true)}});
   th.addEventListener('click',function(e){{var b=e.target.closest('.pi-th');if(b)go([].indexOf.call(th.children,b))}});
-  arr[0].onclick=function(){{go(wish-1)}};arr[1].onclick=function(){{go(wish+1)}};
+  var ds=document.querySelectorAll('.pi-info .pc-ds');
+  function step(k){{var n=tr.children.length,j=wish+k;if(ds.length>1&&(j<0||j>=n)){{var c=[].indexOf.call(ds,document.querySelector('.pi-info .pc-ds.is-on'));pick(ds[(c+k+ds.length)%ds.length],k<0);return}}go(j)}}
+  arr[0].onclick=function(){{step(-1)}};arr[1].onclick=function(){{step(1)}};
+  var tx=null,tw=0;tr.addEventListener('touchstart',function(e){{tx=e.touches[0].clientX;tw=cur()}},{{passive:true}});
+  tr.addEventListener('touchend',function(e){{if(tx===null)return;var dx=e.changedTouches[0].clientX-tx,n=tr.children.length;tx=null;if(ds.length>1&&((dx<-40&&tw===n-1)||(dx>40&&tw===0)))step(dx<0?1:-1)}},{{passive:true}});
   function msg(extra,from){{tg.href=BASE+'?text='+encodeURIComponent('Здравствуйте! Интересует '+NAME+extra+' (от $'+from+') из PS Shop Prime. Подскажите точную цену и наличие.')}}
   function on(list,x){{list.forEach(function(b){{var y=b===x;b.classList.toggle('is-on',y);b.setAttribute('aria-checked',y)}})}}
   var dots=document.querySelectorAll('.pi-info .pc-dot'),vars=document.querySelectorAll('.pi-info .pc-var');
-  function pick(d){{
+  function pick(d,last){{
     on(dots,d);document.getElementById('pi-color').textContent=d.getAttribute('aria-label');
     var p=S[d.dataset.id],lab=th.querySelector('.pi-th').getAttribute('aria-label').replace(/\\d+/,'');
     tr.innerHTML='';th.innerHTML='';
@@ -1110,7 +1114,7 @@ def page_prime_item(it, pr, pg):
       [s,b].forEach(function(el,k){{var im=new Image();im.width=k?96:960;im.height=k?72:720;im.alt=k?'':alt;im.src=x[0];el.appendChild(im)}});
       b.setAttribute('aria-label',lab+(i+1));tr.appendChild(s);th.appendChild(b);
     }});
-    th.hidden=p.length<2;arr.forEach(function(a){{a.hidden=p.length<2}});go(0,true);
+    th.hidden=p.length<2;arr.forEach(function(a){{a.hidden=p.length<2&&ds.length<2}});go(last?p.length-1:0,true);
     if(d.dataset.from){{var q=document.getElementById('pi-price');q.textContent=q.textContent.replace(/\\d+/,d.dataset.from)}}
     msg((d.dataset.from?', дизайн: ':', цвет: ')+d.dataset.name,d.dataset.from||FROM);
     try{{history.replaceState(null,'','#'+d.dataset.id)}}catch(e){{}}
