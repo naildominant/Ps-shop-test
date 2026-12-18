@@ -421,7 +421,7 @@ async function clientStart(env, msg, code) {
   o.client = chat;
   o.clientName = msg.from?.username ? `@${msg.from.username}` : [msg.from?.first_name, msg.from?.last_name].filter(Boolean).join(' ');
   await env.STORE.put(`order:${n}`, JSON.stringify(o), { expirationTtl: 60 * 60 * 24 * 180 });
-  await ordTg(env, 'sendMessage', { chat_id: chat, text: clientConfirm(o, n), reply_markup: { inline_keyboard: [[{ text: L(o, 'write'), url: `${MANAGER}?text=${encodeURIComponent(managerText(o, n))}` }]] } });
+  await ordTg(env, 'sendMessage', { chat_id: chat, text: clientConfirm(o, n), reply_markup: { inline_keyboard: [[{ text: L(o, 'write'), url: `${mgrOf(o)}?text=${encodeURIComponent(managerText(o, n))}` }]] } });
   if (first) await ordRender(env, n, o);
 }
 async function clientHelp(env, chat, o) {

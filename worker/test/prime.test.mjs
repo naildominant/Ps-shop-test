@@ -54,3 +54,23 @@ test('чужой человек или группа без Prime не перех
     assert.equal(await env.STORE.get('prime:chat'), '-5');
   } finally { tg.restore(); }
 });
+
+// 18.12: заявка №1132 (Prime) — клиент открыл бота по ссылке с сайта, кнопка «Написать менеджеру» вела Наилю. Должна вести на @para_dise08.
+for (const [prime, mgr] of [[true, 'https://t.me/para_dise08'], [false, 'https://t.me/Gaynullin_Nail']]) test(`/start с кодом: кнопка менеджера ${prime ? 'Prime → Руслан' : 'игры → Наиль'}`, async () => {
+  const h = await import('./helpers.mjs');
+  const tg = h.mockTelegram(); const env = h.makeEnv();
+  try {
+    await env.STORE.put('orderbot:secret', 'sec');
+    const rec = prime
+      ? { lang: 'ru', prime: 1, usd: 1030, total: 0, items: [{ id: 'prime:ps5-slim-digital', title: 'PRIME · PS5 Slim Digital', option: 'от $1030', price: 0 }], name: 'Тест', row: [] }
+      : { lang: 'ru', total: 500000, console: 'PS5', items: [{ id: 'g1', title: 'Игра Один', option: 'PS5', price: 500000 }], name: 'Тест', row: [] };
+    await env.STORE.put('ordc:code1132abcd', '32'); await env.STORE.put('order:32', JSON.stringify(rec));
+    const W2 = await h.loadWorker();
+    await W2.fetch(h.post('/orderbot', { message: { chat: { id: h.BUYER, type: 'private' }, from: { id: h.BUYER, language_code: 'ru' }, text: '/start code1132abcd' } }, { 'X-Telegram-Bot-Api-Secret-Token': 'sec' }), env, h.ctx);
+    const m = tg.sent(h.BUYER).find((x) => /Заявка №1132 принята/.test(x.body.text));
+    assert.ok(m, 'нет подтверждения клиенту');
+    const url = m.body.reply_markup.inline_keyboard[0][0].url;
+    assert.ok(url.startsWith(mgr + '?text='), url);
+    assert.ok(decodeURIComponent(url).includes('Заявка №1132'));
+  } finally { tg.restore(); }
+});

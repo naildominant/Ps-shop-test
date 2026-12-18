@@ -92,6 +92,7 @@
   /* ---------- корзина ---------- */
   // 18.12 две корзины: на страницах Prime (консоли и аксессуары) своя корзина 'ps.cart.prime', на остальных — игры и подписки 'ps.cart'.
   const IS_PRIME = document.body.dataset.page === 'prime';
+  const MGR = IS_PRIME ? 'https://t.me/para_dise08' : PS.manager; // 18.12: заявки Prime ведёт Руслан
   const isPrimeId = (id) => String(id).startsWith('prime:');
   const CART_KEY = IS_PRIME ? 'ps.cart.prime' : 'ps.cart';
   { // перенос: Prime-товары, положенные раньше в общую корзину, переезжают в корзину Prime (игры не трогаем)
@@ -252,7 +253,7 @@
     track('order_submit', { total: total(), items: items.length });
     visit.mark('order', total());
     const code = Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => 'abcdefghijklmnopqrstuvwxyz0123456789'[b % 36]).join('');
-    let url = `${PS.manager}?text=${encodeURIComponent(text)}`;
+    let url = `${MGR}?text=${encodeURIComponent(text)}`;
     let linked = false; // true: сервер проверил подпись Telegram и сам прислал подтверждение в бота
     let viaManager = false; // true: сервер не ответил, заказ уходит менеджеру текстом
     if (PS.api) {
@@ -279,7 +280,7 @@
         if (!ok) ok = await send();
         if (!ok) {
           try { navigator.sendBeacon?.(`${PS.api}/order`, new Blob([body], { type: 'text/plain;charset=utf-8' })); } catch { /* */ }
-          url = `${PS.manager}?text=${encodeURIComponent(text)}`; viaManager = true; track('order_fail');
+          url = `${MGR}?text=${encodeURIComponent(text)}`; viaManager = true; track('order_fail');
         }
         sending = false; if (btn) btn.disabled = false;
       }
