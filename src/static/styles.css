@@ -780,6 +780,10 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 a.pc-img { display: block; }
 .pc-body h3 a { color: inherit; }
 .pc-price { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.pc-price { flex-wrap: wrap; row-gap: 4px; }
+.pc-price .prime-price { white-space: nowrap; }
+.pc-act { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+.card-add.pc-add { position: static; flex: none; width: 46px; height: 46px; }
 .pc-more { display: inline-flex; align-items: center; min-height: 40px; padding: 0 4px; color: var(--gold); font-weight: 700; font-size: 15px; text-decoration: underline; text-underline-offset: 4px; }
 .pi { padding-top: 18px; }
 .pi-top { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 36px; align-items: start; margin-top: 14px; }

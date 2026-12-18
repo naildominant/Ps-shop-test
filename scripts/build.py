@@ -873,6 +873,11 @@ def prime_opt0(it):
     return it['colors'][0]['id'] if it.get('colors') else it['variants'][0]['name'] if it.get('variants') else ''
 
 
+def prime_add_btn(it):
+    """Круглая кнопка «+» в карточке Prime, как у игр: один клик кладёт в корзину выбранный цвет/вариант (app.js primeOpt)."""
+    return f'<button type="button" class="card-add pc-add" data-add="prime:{it["id"]}" data-opt="{E(prime_opt0(it))}" aria-label="В корзину: {E(it["name"])}">{icon("plus")}</button>'
+
+
 def prime_cart_btn(it):
     """Кнопка «В корзину» для товара Prime: app.js подставляет выбранный цвет/вариант в data-opt."""
     return f'<button type="button" class="btn pc-cart" data-add="prime:{it["id"]}" data-opt="{E(prime_opt0(it))}" data-label="В корзину">В корзину</button>'
@@ -942,10 +947,9 @@ def page_prime():
     <h3><a href="/prime/{it['id']}/">{E(it['name'])}</a></h3>
     <p>{E(it['desc'])}</p>
     {sw}{cname}
-    <div class="pc-price"><span class="prime-price">от ${it['from']}</span><a class="pc-more" href="/prime/{it['id']}/">Подробнее</a></div>
+    <div class="pc-price"><span class="prime-price">от ${it['from']}</span><span class="pc-act"><a class="pc-more" href="/prime/{it['id']}/">Подробнее</a>{prime_add_btn(it)}</span></div>
     <div class="pc-btns">
       <a class="btn btn-main pc-tg" href="{prime_tg(pr, prime_msg(it, color, it['variants'][0]['name'] if it.get('variants') else None))}" target="_blank" rel="noopener">{icon('tg')}Связаться с менеджером</a>
-      {prime_cart_btn(it)}
       <a class="btn pc-call" href="tel:{m['phone']}">{icon('phone')}Позвонить</a>
     </div>
   </div>

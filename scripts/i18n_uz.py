@@ -236,7 +236,7 @@ UZ = {
 PATTERNS = [
     (r'^(\S+) \(онлайн\)$', r'\1 (onlayn)'),
     (r'^(\d+) \(онлайн до (\d+)\)$', r'\1 (onlayn, \2 gacha)'),
-    (r'^В корзину: (.+)$', r'Savatga: \1'),
+    (r'^В корзину: (.+)$', lambda m: f'Savatga: {UZ.get(m.group(1), m.group(1))}'),
     (r'^([\d\s]+) сум$', r'\1 so‘m'),
     (r'^Вы вносите предоплату ([\d\s]+) сум$', r'Siz \1 so‘m oldindan to‘laysiz'),
     (r'^Аренда PlayStation 5 в Ташкенте: ([\d\s]+) сум в сутки, доставка, установка и настройка дома\.$', r'Toshkentda PlayStation 5 ijarasi: sutkasiga \1 so‘m, yetkazib berish, uyda o‘rnatish va sozlash.'),
