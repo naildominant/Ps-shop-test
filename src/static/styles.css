@@ -733,6 +733,8 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .pc-dot { width: 28px; height: 28px; padding: 0; border-radius: 50%; background: var(--c); border: 2px solid rgba(255, 255, 255, .25); cursor: pointer; }
 .pc-dot.is-on { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(246, 196, 83, .35); }
 .pc-img { position: relative; }
+.pcard[data-prime] { cursor: pointer; }
+.pcard[data-prime] .pc-body p, .pcard[data-prime] .pc-color { user-select: none; }
 .pc-hit { position: absolute; top: 10px; left: 10px; background: #ff4f86; color: #fff; font-weight: 700; box-shadow: 0 4px 12px rgba(255, 79, 134, .35); }
 .pi-hit { display: inline-block; margin-bottom: 10px; background: #ff4f86; color: #fff; font-weight: 700; }
 .pc-dot { position: relative; }

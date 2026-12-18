@@ -994,6 +994,11 @@ def page_prime():
       a.href=base+'?text='+encodeURIComponent('Здравствуйте! Интересует '+card.dataset.name+(d.dataset.from?', дизайн: ':', цвет: ')+d.dataset.name+' (от $'+from+') из PS Shop Prime. Подскажите точную цену и наличие.');
     }}); }});
   }});
+  document.querySelectorAll('.pcard[data-prime]').forEach(function(card){{ card.addEventListener('click',function(e){{
+    if(e.target.closest('a,button,input,select,label')) return;
+    var l=card.querySelector('.pc-more'); if(!l) return;
+    if(e.ctrlKey||e.metaKey) window.open(l.href,'_blank'); else location.href=l.href;
+  }}); }});
   document.querySelectorAll('.pc-var').forEach(function(v){{ v.addEventListener('click',function(){{
     var card=v.closest('.pcard'), pr=card.querySelector('.prime-price');
     card.querySelectorAll('.pc-var').forEach(function(x){{var on=x===v;x.classList.toggle('is-on',on);x.setAttribute('aria-checked',on)}});
