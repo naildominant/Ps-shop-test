@@ -869,11 +869,11 @@ def prime_msg(it, color=None, variant=None):
 
 
 def design_btn(c, i, names=False):
-    """Кнопка дизайна (кастомы DualSense): маленькое фото из static/prime/th вместо кружка цвета."""
+    """Кнопка цвета или дизайна: маленькое фото из static/prime/th (200x150) вместо кружка цвета."""
     on = i == 0
     cap = f'<span>{E(c["name"])}</span>' if names else ''
     return (f'<button type="button" class="pc-dot pc-ds{" is-on" if on else ""}{" is-hit" if c.get("hit") else ""}" role="radio" aria-checked="{"true" if on else "false"}" data-img="/static/prime/{c["image"]}?v={VERSION}" '
-            f'data-id="{c["id"]}" data-name="{E(c["name"])}" data-from="{c["from"]}" aria-label="{E(c["name"])}"><img src="/static/prime/th/{c["image"]}?v={VERSION}" width="200" height="150" alt="" loading="lazy">{'<i class="pc-hit-mark">Хит</i>' if c.get('hit') else ''}{cap}</button>')
+            f'data-id="{c["id"]}" data-name="{E(c["name"])}"{f' data-from="{c["from"]}"' if c.get("from") else ""} aria-label="{E(c["name"])}"><img src="/static/prime/th/{c["image"]}?v={VERSION}" width="200" height="150" alt="" loading="lazy">{'<i class="pc-hit-mark">Хит</i>' if c.get('hit') else ''}{cap}</button>')
 
 
 def prime_home_banner():
@@ -904,12 +904,8 @@ def page_prime():
         sw = ''
         color = None
         if it.get('colors'):
-            sw = '<div class="pc-sw" role="radiogroup" aria-label="Цвет">' + ''.join(
-                f'<button type="button" class="pc-dot{" is-on" if i == 0 else ""}{" is-hit" if c.get("hit") else ""}" role="radio" aria-checked="{"true" if i == 0 else "false"}" style="--c:{c["hex"]}" '
-                f'data-img="/static/prime/{c["image"]}?v={VERSION}" data-id="{c["id"]}" data-name="{E(c["name"])}" aria-label="{E(c["name"])}"></button>' for i, c in enumerate(it['colors'])) + '</div>'
+            sw = f'<div class="pc-sw pc-strip" role="radiogroup" aria-label="{"Дизайн" if it.get("designs") else "Цвет"}">' + ''.join(design_btn(c, i) for i, c in enumerate(it['colors'])) + '</div>'
             color = it['colors'][0]['name']
-        if it.get('designs'):
-            sw = '<div class="pc-sw pc-strip" role="radiogroup" aria-label="Дизайн">' + ''.join(design_btn(c, i) for i, c in enumerate(it['colors'])) + '</div>'
         if it.get('variants'):
             sw = '<div class="pc-sw" role="radiogroup" aria-label="Вариант">' + ''.join(
                 f'<button type="button" class="pc-var{" is-on" if i == 0 else ""}" role="radio" aria-checked="{"true" if i == 0 else "false"}" '
@@ -982,13 +978,20 @@ def page_prime():
   }}
   tabs.forEach(function(t){{t.addEventListener('click',function(){{show(t.dataset.sec)}})}});
   var h=location.hash.slice(1); if(h&&document.querySelector('.ptab[data-sec="'+h+'"]')) show(h);
+  var RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function swapIn(im,dir){{if(!im||!im.animate||RM)return;im.classList.add('pc-swap');im.animate([{{opacity:0,transform:'translateX('+(48*dir)+'px) scale(.86) rotate('+(6*dir)+'deg)'}},{{opacity:1,transform:'translateX('+(-5*dir)+'px) scale(1.03) rotate('+(-1*dir)+'deg)',offset:.65}},{{opacity:1,transform:'none'}}],{{duration:460,easing:'cubic-bezier(.2,.8,.2,1)'}})}}
+  function swapOut(im,dir,src,done){{var n=new Image(),ready=0,gone=0,end=0,a;function fin(){{if(ready&&gone&&!end){{end=1;done();if(a)a.cancel()}}}}n.onload=n.onerror=function(){{ready=1;fin()}};n.src=src;if(n.complete)ready=1;
+    if(!im||!im.animate||RM){{gone=1;return fin()}}im.classList.add('pc-swap');a=im.animate([{{opacity:1,transform:'none'}},{{opacity:0,transform:'translateX('+(-40*dir)+'px) scale(.9) rotate('+(-5*dir)+'deg)'}}],{{duration:180,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'}});a.onfinish=function(){{gone=1;fin()}}}}
   document.querySelectorAll('.pcard').forEach(function(card){{
     var dots=card.querySelectorAll('.pc-dot'); if(!dots.length) return;
-    var img=card.querySelector('.pc-img img'), lab=card.querySelector('.pc-color'), a=card.querySelector('.pc-tg');
+    var img=card.querySelector('.pc-img img'), lab=card.querySelector('.pc-color'), a=card.querySelector('.pc-tg'), seq=0;
     dots.forEach(function(d){{ d.addEventListener('click',function(){{
+      var was=[].indexOf.call(dots,card.querySelector('.pc-dot.is-on')),now=[].indexOf.call(dots,d);if(was===now)return;
+      var dir=now>was?1:-1,my=++seq;
       dots.forEach(function(x){{x.classList.remove('is-on');x.setAttribute('aria-checked','false')}});
       d.classList.add('is-on'); d.setAttribute('aria-checked','true');
-      img.src=d.dataset.img; lab.textContent=d.getAttribute('aria-label');
+      if(d.scrollIntoView&&d.parentNode.scrollWidth>d.parentNode.clientWidth){{var p=d.parentNode;p.scrollTo({{left:d.offsetLeft-(p.clientWidth-d.offsetWidth)/2,behavior:'smooth'}})}}
+      swapOut(img,dir,d.dataset.img,function(){{if(my!==seq)return;img.src=d.dataset.img;swapIn(img,dir)}}); lab.textContent=d.getAttribute('aria-label');
       card.querySelectorAll('a[href*="/prime/"]').forEach(function(l){{l.href=l.href.split('#')[0]+'#'+d.dataset.id}});
       var from=d.dataset.from||card.dataset.from, pr=card.querySelector('.prime-price'); pr.textContent=pr.textContent.replace(/\\d+/,from);
       a.href=base+'?text='+encodeURIComponent('Здравствуйте! Интересует '+card.dataset.name+(d.dataset.from?', дизайн: ':', цвет: ')+d.dataset.name+' (от $'+from+') из PS Shop Prime. Подскажите точную цену и наличие.');
@@ -1050,10 +1053,8 @@ def page_prime_item(it, pr, pg):
     opts, color, var = '', None, None
     if it.get('colors'):
         color = it['colors'][0]['name']
-        opts = f'<div class="pi-opt"><div class="pi-lab">Цвет: <b id="pi-color">{E(color)}</b></div><div class="pc-sw" role="radiogroup" aria-label="Цвет">' + ''.join(
-            f'<button type="button" class="pc-dot{" is-on" if i == 0 else ""}{" is-hit" if c.get("hit") else ""}" role="radio" aria-checked="{"true" if i == 0 else "false"}" style="--c:{c["hex"]}" data-id="{c["id"]}" data-name="{E(c["name"])}" aria-label="{E(c["name"])}"></button>' for i, c in enumerate(it['colors'])) + '</div></div>'
-        if it.get('designs'):
-            opts = f'<div class="pi-opt"><div class="pi-lab">Дизайн: <b id="pi-color">{E(color)}</b></div><div class="pc-sw pc-grid" role="radiogroup" aria-label="Дизайн">' + ''.join(design_btn(c, i, True) for i, c in enumerate(it['colors'])) + '</div></div>'
+        kind = 'Дизайн' if it.get('designs') else 'Цвет'
+        opts = f'<div class="pi-opt"><div class="pi-lab">{kind}: <b id="pi-color">{E(color)}</b></div><div class="pc-sw pc-grid" role="radiogroup" aria-label="{kind}">' + ''.join(design_btn(c, i, True) for i, c in enumerate(it['colors'])) + '</div></div>'
     if it.get('variants'):
         var = it['variants'][0]['name']
         opts = '<div class="pi-opt"><div class="pi-lab">Вариант</div><div class="pc-sw" role="radiogroup" aria-label="Вариант">' + ''.join(
@@ -1064,6 +1065,8 @@ def page_prime_item(it, pr, pg):
     def lst(title, rows):
         return f'<section class="pi-box glass"><h2>{title}</h2><ul>{"".join(f"<li>{ck}<span>{E(x)}</span></li>" for x in rows)}</ul></section>' if rows else ''
     specs = ''.join(f'<div><dt>{E(k)}</dt><dd>{E(v)}</dd></div>' for k, v in pg['specs'])
+    feats = ''.join(f'<li class="pi-feat glass"><b class="pi-feat-n">{i:02d}</b><h3>{E(a)}</h3><p>{E(b)}</p></li>' for i, (a, b) in enumerate(pg.get('features', []), 1))
+    feats = f'<section class="sec pi-feats-sec"><div class="sec-head"><h2>Главное</h2></div><ul class="pi-feats">{feats}</ul></section>' if feats else ''
     side = lst('Что в комплекте', pg.get('box')) + lst('С чем совместимо', pg.get('fits'))
     sim = ''.join(f'''<a class="pi-sim glass" href="/prime/{x['id']}/"><span class="pc-img"><img src="/static/prime/{x['image']}?v={VERSION}" width="960" height="720" alt="" loading="lazy"></span><b>{E(x['name'])}</b><span class="pi-sim-p">от ${x['from']}</span></a>''' for x in prime_similar(it, pr['items']))
     body = f'''<div class="wrap prime pi">
@@ -1071,7 +1074,7 @@ def page_prime_item(it, pr, pg):
   <div class="pi-top">
     <div class="pi-gal">
       <div class="pi-stage"><div class="pi-track" id="pi-track" tabindex="0" aria-label="Фото товара">{slides}</div>
-        <button type="button" class="pi-arr pi-prev" aria-label="Предыдущее фото"{" hidden" if len(photos) < 2 and not it.get("designs") else ""}>‹</button><button type="button" class="pi-arr pi-next" aria-label="Следующее фото"{" hidden" if len(photos) < 2 and not it.get("designs") else ""}>›</button></div>
+        <button type="button" class="pi-arr pi-prev" aria-label="Предыдущее фото"{" hidden" if len(photos) < 2 and not it.get("colors") else ""}>‹</button><button type="button" class="pi-arr pi-next" aria-label="Следующее фото"{" hidden" if len(photos) < 2 and not it.get("colors") else ""}>›</button></div>
       <div class="pi-ths" id="pi-ths"{" hidden" if len(photos) < 2 else ""}>{thumbs}</div>
     </div>
     <div class="pi-info">
@@ -1086,6 +1089,7 @@ def page_prime_item(it, pr, pg):
       <p class="prime-note">Точную цену и наличие подтвердит менеджер {m['name']}.</p>
     </div>
   </div>
+  {feats}
   <div class="pi-more{'' if side else ' is-one'}">
     <section class="pi-box glass"><h2>Характеристики</h2><dl class="pi-specs">{specs}</dl></section>
     {f'<div class="pi-side">{side}</div>' if side else ''}
@@ -1128,7 +1132,16 @@ def page_prime_item(it, pr, pg):
     try{{history.replaceState(null,'','#'+d.dataset.id)}}catch(e){{}}
     if(ds.length>1)pre();
   }}
-  dots.forEach(function(d){{d.addEventListener('click',function(){{pick(d)}});if(location.hash==='#'+d.dataset.id)pick(d)}});
+  var RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function swapIn(im,dir){{if(!im||!im.animate||RM)return;im.classList.add('pc-swap');im.animate([{{opacity:0,transform:'translateX('+(48*dir)+'px) scale(.86) rotate('+(6*dir)+'deg)'}},{{opacity:1,transform:'translateX('+(-5*dir)+'px) scale(1.03) rotate('+(-1*dir)+'deg)',offset:.65}},{{opacity:1,transform:'none'}}],{{duration:460,easing:'cubic-bezier(.2,.8,.2,1)'}})}}
+  function swapOut(im,dir,src,done){{var n=new Image(),ready=0,gone=0,end=0,a;function fin(){{if(ready&&gone&&!end){{end=1;done();if(a)a.cancel()}}}}n.onload=n.onerror=function(){{ready=1;fin()}};n.src=src;if(n.complete)ready=1;
+    if(!im||!im.animate||RM){{gone=1;return fin()}}im.classList.add('pc-swap');a=im.animate([{{opacity:1,transform:'none'}},{{opacity:0,transform:'translateX('+(-40*dir)+'px) scale(.9) rotate('+(-5*dir)+'deg)'}}],{{duration:180,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'}});a.onfinish=function(){{gone=1;fin()}}}}
+  function pickAnim(d){{
+    var was=[].indexOf.call(dots,document.querySelector('.pi-info .pc-dot.is-on')),now=[].indexOf.call(dots,d);if(was===now||busy)return;
+    var dir=now>was?1:-1,sl=tr.children[wish],im=sl&&sl.querySelector('img');busy=1;on(dots,d);document.getElementById('pi-color').textContent=d.getAttribute('aria-label');
+    swapOut(im,dir,S[d.dataset.id][0][0],function(){{pick(d);var n=tr.children[0]&&tr.children[0].querySelector('img');swapIn(n,dir);[].forEach.call(th.querySelectorAll('img'),function(x,i){{if(x.animate&&!RM)x.animate([{{opacity:0,transform:'translateY(8px)'}},{{opacity:1,transform:'none'}}],{{duration:260,delay:40*i,easing:'ease-out',fill:'backwards'}})}});busy=0}});
+  }}
+  dots.forEach(function(d){{d.addEventListener('click',function(){{pickAnim(d)}});if(location.hash==='#'+d.dataset.id)pick(d)}});
   if(ds.length>1)setTimeout(pre,1500);
   vars.forEach(function(v){{v.addEventListener('click',function(){{on(vars,v);var p=document.getElementById('pi-price');p.textContent=p.textContent.replace(/\\d+/,v.dataset.from);msg(', вариант: '+v.dataset.name,v.dataset.from)}})}});
 }})();
