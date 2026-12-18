@@ -365,6 +365,16 @@
   const primeSync = () => $$('[data-add^="prime:"]').forEach(primeOpt);
   document.addEventListener('click', (e) => { if (e.target.closest('.pc-dot, .pc-var')) primeSync(); });
   primeSync();
+  // Prime: жёлтая кнопка «Связаться с менеджером» открывает меню Telegram / Позвонить
+  const mgrFab = $('#mgr-fab'); const mgrMenu = $('#mgr-menu');
+  if (mgrFab && mgrMenu) {
+    const mgrSet = (on) => { mgrMenu.hidden = !on; mgrFab.setAttribute('aria-expanded', on); };
+    mgrFab.addEventListener('click', () => mgrSet(mgrMenu.hidden));
+    mgrMenu.addEventListener('click', (e) => { if (e.target.closest('a')) setTimeout(() => mgrSet(false), 0); });
+    document.addEventListener('click', (e) => { if (!mgrMenu.hidden && !e.target.closest('#mgr')) mgrSet(false); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !mgrMenu.hidden) { mgrSet(false); mgrFab.focus(); } });
+    $('#chat-fab')?.addEventListener('click', () => mgrSet(false));
+  }
   $('#cart-open')?.addEventListener('click', openCart);
   scrim?.addEventListener('click', closeCart);
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && drawer.classList.contains('is-open')) closeCart(); });

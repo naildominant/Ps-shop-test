@@ -274,7 +274,7 @@ def layout(*, title, desc, body, path, page='', og_image=None, og_type='website'
 </main>
 {footer()}
 {cart_drawer()}
-{chat_widget()}
+{prime_mgr_fab() if page == 'prime' else ''}{chat_widget()}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>window.PS={{base:{json.dumps(BASE)},api:{json.dumps(ORDER_API.rstrip('/'))},manager:{json.dumps(CONTACTS["manager"])},bot:"https://t.me/psshop_zayavki_bot"}};</script>
 <script src="/static/app.js?v={VERSION}" defer></script>
@@ -317,6 +317,21 @@ def footer():
   </div>
   <div class="wrap foot-note">PS SHOP — независимый магазин. PlayStation, PS4 и PS5 — товарные знаки их владельцев.</div>
 </footer>'''
+
+
+def prime_mgr_fab():
+    """Жёлтая кнопка «Связаться с менеджером» над «Помощником» на страницах Prime: меню Telegram / Позвонить (app.js #mgr-fab)."""
+    pr = load_prime()
+    m = pr['manager']
+    tg = prime_tg(pr, 'Здравствуйте! Хочу купить приставку или аксессуар из PS Shop Prime.')
+    return f'''<div class="mgr" id="mgr">
+  <div class="mgr-menu glass" id="mgr-menu" hidden>
+    <a href="{tg}" target="_blank" rel="noopener" data-track="prime_mgr_tg">{icon('tg')}Telegram</a>
+    <a href="tel:{m['phone']}" data-track="prime_mgr_call">{icon('phone')}Позвонить</a>
+  </div>
+  <button type="button" class="mgr-fab" id="mgr-fab" aria-expanded="false" aria-controls="mgr-menu">{icon('chat')}<span class="mgr-long">Связаться с менеджером</span><span class="mgr-short">Менеджер</span></button>
+</div>
+'''
 
 
 def chat_widget():
@@ -942,16 +957,12 @@ def page_prime():
                 f'data-from="{v["from"]}" data-name="{E(v["name"])}">{E(v["name"])}</button>' for i, v in enumerate(it['variants'])) + '</div>'
         cname = f'<div class="pc-color">{E(color)}</div>' if color else ''
         cards += f"""<article class="pcard glass" data-sec="{it.get('section', '')}"{' data-hit="1"' if it.get('hit') else ''} data-prime="{it['id']}" data-name="{E(it['name'])}" data-from="{it['from']}">
-  <a class="pc-img" href="/prime/{it['id']}/" tabindex="-1" aria-hidden="true"><img src="/static/prime/{it['image']}?v={VERSION}" width="{iw}" height="{ih}" alt="{E(it['name'])}" {lazy}>{'<span class="tag tag-hit pc-hit">Хит продаж</span>' if it.get('hit') else ''}</a>
+  <div class="pc-media"><a class="pc-img" href="/prime/{it['id']}/" tabindex="-1" aria-hidden="true"><img src="/static/prime/{it['image']}?v={VERSION}" width="{iw}" height="{ih}" alt="{E(it['name'])}" {lazy}>{'<span class="tag tag-hit pc-hit">Хит продаж</span>' if it.get('hit') else ''}</a>{prime_add_btn(it)}<span class="pc-tip" aria-hidden="true"><span class="pc-tip-add">Добавить в корзину</span><span class="pc-tip-in">В корзине</span></span></div>
   <div class="pc-body">
     <h3><a href="/prime/{it['id']}/">{E(it['name'])}</a></h3>
     <p>{E(it['desc'])}</p>
     {sw}{cname}
-    <div class="pc-price"><span class="prime-price">от ${it['from']}</span><span class="pc-act"><a class="pc-more" href="/prime/{it['id']}/">Подробнее</a>{prime_add_btn(it)}</span></div>
-    <div class="pc-btns">
-      <a class="btn btn-main pc-tg" href="{prime_tg(pr, prime_msg(it, color, it['variants'][0]['name'] if it.get('variants') else None))}" target="_blank" rel="noopener">{icon('tg')}Связаться с менеджером</a>
-      <a class="btn pc-call" href="tel:{m['phone']}">{icon('phone')}Позвонить</a>
-    </div>
+    <div class="pc-price"><span class="prime-price">от ${it['from']}</span><a class="pc-more" href="/prime/{it['id']}/">Подробнее</a></div>
   </div>
 </article>"""
     cards += f"""<article class="pcard pcard-cta glass"><div class="pc-body"><h3>Не нашли нужную модель?</h3><p>Напишите менеджеру, он подберёт технику под ваш бюджет.</p>
@@ -1014,7 +1025,7 @@ def page_prime():
     if(!im||!im.animate||RM){{gone=1;return fin()}}im.classList.add('pc-swap');a=im.animate([{{opacity:1,transform:'none'}},{{opacity:0,transform:'translateX('+(-40*dir)+'px) scale(.9) rotate('+(-5*dir)+'deg)'}}],{{duration:180,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'}});a.onfinish=function(){{gone=1;fin()}}}}
   document.querySelectorAll('.pcard').forEach(function(card){{
     var dots=card.querySelectorAll('.pc-dot'); if(!dots.length) return;
-    var img=card.querySelector('.pc-img img'), lab=card.querySelector('.pc-color'), a=card.querySelector('.pc-tg'), seq=0;
+    var img=card.querySelector('.pc-img img'), lab=card.querySelector('.pc-color'), seq=0;
     dots.forEach(function(d){{ d.addEventListener('click',function(){{
       var was=[].indexOf.call(dots,card.querySelector('.pc-dot.is-on')),now=[].indexOf.call(dots,d);if(was===now)return;
       var dir=now>was?1:-1,my=++seq;
@@ -1024,7 +1035,6 @@ def page_prime():
       swapOut(img,dir,d.dataset.img,function(){{if(my!==seq)return;img.src=d.dataset.img;swapIn(img,dir)}}); lab.textContent=d.getAttribute('aria-label');
       card.querySelectorAll('a[href*="/prime/"]').forEach(function(l){{l.href=l.href.split('#')[0]+'#'+d.dataset.id}});
       var from=d.dataset.from||card.dataset.from, pr=card.querySelector('.prime-price'); pr.textContent=pr.textContent.replace(/\\d+/,from);
-      a.href=base+'?text='+encodeURIComponent('Здравствуйте! Интересует '+card.dataset.name+(d.dataset.from?', дизайн: ':', цвет: ')+d.dataset.name+' (от $'+from+') из PS Shop Prime. Подскажите точную цену и наличие.');
     }}); }});
   }});
   document.querySelectorAll('.pcard[data-prime]').forEach(function(card){{ card.addEventListener('click',function(e){{
@@ -1036,7 +1046,6 @@ def page_prime():
     var card=v.closest('.pcard'), pr=card.querySelector('.prime-price');
     card.querySelectorAll('.pc-var').forEach(function(x){{var on=x===v;x.classList.toggle('is-on',on);x.setAttribute('aria-checked',on)}});
     pr.textContent=pr.textContent.replace(/\\d+/,v.dataset.from);
-    card.querySelector('.pc-tg').href=base+'?text='+encodeURIComponent('Здравствуйте! Интересует '+card.dataset.name+', вариант: '+v.dataset.name+' (от $'+v.dataset.from+') из PS Shop Prime. Подскажите точную цену и наличие.');
   }}); }});
 }})();
 </script>"""

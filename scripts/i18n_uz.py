@@ -291,6 +291,8 @@ UZ.update({
     'PS5, геймпады, наушники, Portal и PS VR2. Пишите менеджеру: уточнит точную цену и наличие.': 'PS5, geympadlar, quloqchinlar, Portal va PS VR2. Menejerga yozing: aniq narx va mavjudligini aytadi.',
     'Связаться с менеджером': 'Menejer bilan bog‘lanish',
     'Позвонить': 'Qo‘ng‘iroq qilish',
+    'Добавить в корзину': 'Savatga qo‘shish',
+    'Менеджер': 'Menejer',
     'Менеджер Руслан:': 'Menejer Ruslan:',
     'Что у нас есть': 'Bizda nima bor',
     'Цены указаны «от». Точную цену и наличие подтвердит менеджер.': 'Narxlar «dan» ko‘rinishida. Aniq narx va mavjudligini menejer tasdiqlaydi.',
