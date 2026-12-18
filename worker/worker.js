@@ -46,29 +46,37 @@ async function tooMany(env, ip) {
   return false;
 }
 
+// 18.12 Prime (консоли и аксессуары): своя корзина на сайте, без выбора консоли, цены «от $N»; заявка уходит в рабочую группу Prime.
+const isPrimeOrder = (o) => Array.isArray(o.items) && o.items.length > 0 && o.items.every((i) => /^prime:/.test(String(i.id || '')) || /^PRIME · /.test(String(i.title || '')));
+const itemLine = (i, k, e = (x) => x) => `${k + 1}. ${e(i.title)} (${e(i.option)})${Number(i.price) ? ` — ${money(i.price)} uzs` : ''}`;
+const PRIME_MANAGER = 'https://t.me/para_dise08';
+async function primeChat(env) { // куда слать заявки Prime: PRIME_CHAT_ID в настройках, иначе группа, куда Наиль добавил бота (KV prime:chat), иначе Наилю
+  return env.PRIME_CHAT_ID || (env.STORE ? await env.STORE.get('prime:chat') : '') || '';
+}
 function orderMessage(o, n) {
-  const items = (o.items || []).slice(0, 30).map((i, n) => `${n + 1}. ${esc(i.title)} (${esc(i.option)}) — ${money(i.price)} uzs`).join('\n');
+  const prime = isPrimeOrder(o);
+  const items = (o.items || []).slice(0, 30).map((i, k) => itemLine(i, k, esc)).join('\n');
   const contact = String(o.contact || '').trim();
   const tgUser = contact.match(/^@?([a-zA-Z][a-zA-Z0-9_]{4,31})$/);
   const phone = contact.replace(/[^\d+]/g, '');
   const link = tgUser ? `https://t.me/${tgUser[1]}` : (phone.length >= 9 ? `tel:${phone}` : '');
   const time = new Date().toLocaleString('ru-RU', { timeZone: 'Asia/Tashkent', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
   return [
-    `🛒 <b>Новая заявка с сайта${n ? ` №${ON(n)}` : ''}</b>`,
+    prime ? `👑 <b>Новая заявка Prime с сайта${n ? ` №${ON(n)}` : ''}</b>` : `🛒 <b>Новая заявка с сайта${n ? ` №${ON(n)}` : ''}</b>`,
     '',
     `👤 ${esc(o.name)}`,
     `📞 ${esc(contact)}${link ? `  ${link}` : ''}`,
-    `🎮 Консоль: ${esc(o.console)}`,
+    ...(prime ? [] : [`🎮 Консоль: ${esc(o.console)}`]),
     '',
     items,
     '',
-    `💰 <b>Итого: ${money(o.total)} uzs</b>`,
+    prime ? `💰 <b>Итого: ${Number(o.usd) > 0 ? `от $${Number(o.usd)}` : 'цену уточнить'}</b> (точную цену и наличие подтверждает менеджер)` : `💰 <b>Итого: ${money(o.total)} uzs</b>`,
     `🕒 ${time} (Ташкент)`,
   ].join('\n');
 }
 
-async function sendTelegram(env, text, extra) {
-  const r = await ordTg(env, 'sendMessage', { chat_id: env.CHAT_ID, text, parse_mode: 'HTML', disable_web_page_preview: true, ...extra });
+async function sendTelegram(env, text, extra, chat) {
+  const r = await ordTg(env, 'sendMessage', { chat_id: chat || env.CHAT_ID, text, parse_mode: 'HTML', disable_web_page_preview: true, ...extra });
   return r.ok ? r.result.message_id : 0;
 }
 
@@ -91,7 +99,7 @@ const ORDER_HEADER = ['Дата', 'Имя', 'Контакт', 'Консоль', 
 // Номер для людей = внутренний n + 1100 (T3 23.11): KV order:<n>, кнопки ord:<n>, а в сообщениях и CRM «№ заявки» — n+1100.
 const ON = (n) => Number(n) + 1100;
 function orderRow(o, n) {
-  const items = (o.items || []).slice(0, 30).map((i) => `${i.title} (${i.option}) — ${money(i.price)} uzs`).join('\n');
+  const items = (o.items || []).slice(0, 30).map((i) => `${i.title} (${i.option})${Number(i.price) ? ` — ${money(i.price)} uzs` : ''}`).join('\n');
   return [Date.now(), o.name, o.contact, o.console, items, Number(o.total) || 0, o.lang || 'ru', 'Новая', '', String(o.vid || '').slice(0, 12), n ? String(ON(n)) : '', '', ''];
 }
 
@@ -194,7 +202,9 @@ async function handleOrder(req, env, h, ctx) {
   if (o.website) return json({ ok: true }, 200, h); // ловушка для ботов: делаем вид, что всё хорошо
   const name = String(o.name || '').trim();
   const contact = String(o.contact || '').trim();
-  if (name.length < 2 || name.length > 60 || contact.length < 5 || contact.length > 60 || !['PS4', 'PS5'].includes(o.console)
+  const prime = isPrimeOrder(o);
+  if (prime) o.console = '';
+  if (name.length < 2 || name.length > 60 || contact.length < 5 || contact.length > 60 || (!prime && !['PS4', 'PS5'].includes(o.console))
       || !Array.isArray(o.items) || !o.items.length) {
     return json({ ok: false, error: 'invalid' }, 400, h);
   }
@@ -206,7 +216,8 @@ async function handleOrder(req, env, h, ctx) {
   const n = await nextOrderNo(env);
   const html = orderMessage({ ...o, name, contact }, n);
   const row = orderRow({ ...o, name, contact }, n);
-  const mid = await sendTelegram(env, html, n ? { reply_markup: ordKb(n, undefined, contact) } : {});
+  const chat = prime ? await primeChat(env) : '';
+  const mid = await sendTelegram(env, html, n ? { reply_markup: ordKb(n, undefined, contact, prime) } : {}, chat);
   const code = /^[a-z0-9]{8,32}$/.test(o.code || '') ? o.code : '';
   // Мини-приложение Telegram: заказ пришёл с подписанными данными (initData). Подпись верна → сами связываем заявку с покупателем.
   // Подпись неверна, устарела или данных нет → обычный путь (покупатель откроет бота по ссылке с кодом), заказ не ломается.
@@ -216,11 +227,11 @@ async function handleOrder(req, env, h, ctx) {
     const keep = { expirationTtl: 60 * 60 * 24 * 180 };
     const lang = o.lang === 'uz' ? 'uz' : 'ru';
     const items = (o.items || []).slice(0, 30).map((i) => ({ title: String(i.title || '').slice(0, 120), option: String(i.option || '').slice(0, 40), price: Number(i.price) || 0 }));
-    const rec = { html, row, mid, lang, items, total: Number(o.total) || 0, console: o.console, name, contact };
+    const rec = { html, row, mid, lang, items, total: Number(o.total) || 0, console: o.console, name, contact, ...(prime ? { prime: 1, usd: Number(o.usd) || 0, ...(chat ? { chat: String(chat) } : {}) } : {}) };
     await env.STORE.put(`order:${n}`, JSON.stringify(rec), keep);
     if (code) await env.STORE.put(`ordc:${code}`, String(n), keep);
     if (tgu && mid) {
-      const r = await ordTg(env, 'sendMessage', { chat_id: tgu.id, text: clientConfirm(rec, n), reply_markup: { inline_keyboard: [[{ text: L(rec, 'write'), url: `${MANAGER}?text=${encodeURIComponent(managerText(rec, n))}` }]] } });
+      const r = await ordTg(env, 'sendMessage', { chat_id: tgu.id, text: clientConfirm(rec, n), reply_markup: { inline_keyboard: [[{ text: L(rec, 'write'), url: `${mgrOf(rec)}?text=${encodeURIComponent(managerText(rec, n))}` }]] } });
       if (r.ok) { // покупатель уже общался с ботом: подтверждение дошло
         rec.client = tgu.id;
         rec.clientName = tgu.username ? `@${tgu.username}` : [tgu.first_name, tgu.last_name].filter(Boolean).join(' ');
@@ -334,10 +345,10 @@ function writeUrl(contact) {
   if (d.length === 9) d = '998' + d;
   return d.length >= 11 && d.length <= 15 ? `https://t.me/+${d}` : '';
 }
-function ordKb(n, cur, contact) {
+function ordKb(n, cur, contact, prime) {
   const b = (k) => ({ text: `${cur === k ? '• ' : ''}${ORD_ST[k].icon} ${ORD_ST[k].label}`, callback_data: `ord:${n}:${k}` });
   const url = writeUrl(contact);
-  return { inline_keyboard: [...(url ? [[{ text: '✍️ Написать клиенту', url }]] : []), [b('buy'), b('disc')], [b('wait'), b('no')]] };
+  return { inline_keyboard: [...(url ? [[{ text: '✍️ Написать клиенту', url }]] : []), ...(prime ? [[b('buy')]] : [[b('buy'), b('disc')]]), [b('wait'), b('no')]] };
 }
 const parseSum = (t) => {
   const s = String(t || '').toLowerCase().replace(/сум|uzs|so'm|сўм/g, '').trim();
@@ -352,13 +363,19 @@ const CL = {
   site: { ru: '🎮 Каталог игр', uz: '🎮 O‘yinlar katalogi' },
 };
 const L = (o, k) => CL[k][o.lang === 'uz' ? 'uz' : 'ru'];
+const mgrOf = (o) => (o && o.prime ? PRIME_MANAGER : MANAGER);
 const CLIENT_MSG = {
   buy: { ru: (n) => `🎉 Спасибо за покупку! Заявка №${ON(n)} выполнена. Приятной игры! 🎮`, uz: (n) => `🎉 Xaridingiz uchun rahmat! Buyurtma №${ON(n)} bajarildi. Yoqimli o‘yin! 🎮` },
   disc: { ru: (n) => `🎉 Спасибо за покупку! Заявка №${ON(n)} выполнена. Приятной игры! 🎮`, uz: (n) => `🎉 Xaridingiz uchun rahmat! Buyurtma №${ON(n)} bajarildi. Yoqimli o‘yin! 🎮` },
   wait: { ru: (n) => `⏳ Заявка №${ON(n)} в работе. Менеджер с вами свяжется.`, uz: (n) => `⏳ Buyurtma №${ON(n)} ko‘rib chiqilmoqda. Menejer siz bilan bog‘lanadi.` },
 };
 function ordItems(o) {
-  return (o.items || []).map((i, k) => `${k + 1}. ${i.title} (${i.option}) — ${money(i.price)} uzs`).join('\n');
+  return (o.items || []).map((i, k) => itemLine(i, k)).join('\n');
+}
+function ordSum(o) { // строки «Итого» и «Консоль» для клиента и менеджера
+  const uz = o.lang === 'uz';
+  if (o.prime) return [`${uz ? 'Jami' : 'Итого'}: ${o.usd ? (uz ? `$${o.usd} dan` : `от $${o.usd}`) : ''}${uz ? ', aniq narxni menejer tasdiqlaydi' : ', точную цену подтвердит менеджер'}`];
+  return [`${uz ? 'Jami' : 'Итого'}: ${money(o.total)} uzs`, `${uz ? 'Konsol' : 'Консоль'}: ${o.console || ''}`];
 }
 function clientConfirm(o, n) {
   const uz = o.lang === 'uz';
@@ -367,8 +384,7 @@ function clientConfirm(o, n) {
     '',
     ordItems(o),
     '',
-    `${uz ? 'Jami' : 'Итого'}: ${money(o.total)} uzs`,
-    `${uz ? 'Konsol' : 'Консоль'}: ${o.console || ''}`,
+    ...ordSum(o),
     '',
     uz ? 'Menejer tez orada siz bilan bog‘lanadi. Tezroq bo‘lishi uchun pastdagi tugmani bosing va buyurtma matnini yuboring. Buyurtma holati shu yerga keladi.'
       : 'Менеджер скоро с вами свяжется. Если хотите быстрее, нажмите кнопку ниже и отправьте текст заказа. Статус заявки будет приходить сюда.',
@@ -377,7 +393,7 @@ function clientConfirm(o, n) {
 function managerText(o, n) {
   const uz = o.lang === 'uz';
   return [uz ? `Assalomu alaykum! Saytdagi buyurtma №${ON(n)}:` : `Здравствуйте! Заявка №${ON(n)} с сайта:`, '', ordItems(o), '',
-    `${uz ? 'Jami' : 'Итого'}: ${money(o.total)} uzs`, `${uz ? 'Konsol' : 'Консоль'}: ${o.console || ''}`, `${uz ? 'Ism' : 'Имя'}: ${o.name || ''}`].join('\n');
+    ...ordSum(o), `${uz ? 'Ism' : 'Имя'}: ${o.name || ''}`].join('\n');
 }
 async function ordRender(env, n, o) {
   if (!o.mid) return;
@@ -386,7 +402,7 @@ async function ordRender(env, n, o) {
   const lines = [o.html];
   if (o.client) lines.push('', `📲 Клиент подтвердил в боте${o.clientName ? ` (${esc(o.clientName)})` : ''}, статусы ему приходят`);
   if (st) lines.push('', `<b>Статус: ${st.icon} ${st.label}</b>${sum ? ` — ${money(sum)} uzs` : ''}`);
-  await ordTg(env, 'editMessageText', { chat_id: env.CHAT_ID, message_id: o.mid, text: lines.join('\n'), parse_mode: 'HTML', disable_web_page_preview: true, reply_markup: ordKb(n, o.status, o.contact || o.row?.[2]) });
+  await ordTg(env, 'editMessageText', { chat_id: o.chat || env.CHAT_ID, message_id: o.mid, text: lines.join('\n'), parse_mode: 'HTML', disable_web_page_preview: true, reply_markup: ordKb(n, o.status, o.contact || o.row?.[2], o.prime) });
 }
 async function clientStart(env, msg, code) {
   const chat = msg.chat.id;
@@ -428,7 +444,7 @@ async function setOrderStatus(env, n, key, paid) {
   await toSheet(env, o.row);
   if (o.client && !o.quiet && o.notified !== key && CLIENT_MSG[key]) {
     const t = CLIENT_MSG[key][o.lang === 'uz' ? 'uz' : 'ru'](n);
-    const r = await ordTg(env, 'sendMessage', { chat_id: o.client, text: t, reply_markup: { inline_keyboard: [[{ text: L(o, 'write'), url: MANAGER }]] } });
+    const r = await ordTg(env, 'sendMessage', { chat_id: o.client, text: t, reply_markup: { inline_keyboard: [[{ text: L(o, 'write'), url: mgrOf(o) }]] } });
     if (r.ok) { o.notified = key; await env.STORE.put(`order:${n}`, JSON.stringify(o), { expirationTtl: 60 * 60 * 24 * 180 }); }
   }
   return { ok: true, text: `${st.icon} ${st.label}${o.client ? '' : ' (клиент не в боте, ему не пришло)'}`, o };
@@ -443,11 +459,17 @@ async function handleOrderBot(req, env, ctx) {
     const ans = (text, alert) => json({ method: 'answerCallbackQuery', callback_query_id: q.id, text, show_alert: !!alert }, 200);
     const ck = /^chk:([a-z0-9]{8,32})$/.exec(q.data || '');
     if (ck && q.message?.chat) { await clientStart(env, { chat: q.message.chat, from: q.from }, ck[1]); return ans(''); }
-    if (String(q.from?.id) !== owner) return ans('Нет доступа');
-    if (/^mx:/.test(q.data || '')) return maxBtn(env, q, ans);
+    const pc = await primeChat(env);
+    const inPrime = !!pc && q.message?.chat && String(q.message.chat.id) === String(pc) && String(pc) !== owner;
+    if (String(q.from?.id) !== owner && !inPrime) return ans('Нет доступа');
+    if (!inPrime && /^mx:/.test(q.data || '')) return maxBtn(env, q, ans);
     const m = /^ord:(\d+):(buy|disc|wait|no)$/.exec(q.data || '');
     if (!m) return ans('');
     const [, n, key] = m;
+    if (inPrime) { // в группе Prime: только заявки Prime и без «со скидкой»
+      const rec = JSON.parse(await env.STORE.get(`order:${n}`) || 'null');
+      if (!rec || !rec.prime || key === 'disc') return ans('Нет доступа');
+    }
     if (key === 'disc') {
       await env.STORE.put('orderbot:await', n, { expirationTtl: 3600 });
       await ordTg(env, 'sendMessage', { chat_id: owner, reply_to_message_id: q.message?.message_id, text: `💸 Заявка №${ON(n)}: на какую сумму купили со скидкой? Напишите число, например 950000 или 950к.`, reply_markup: { force_reply: true, input_field_placeholder: 'Сумма, например 950000' } });
@@ -457,6 +479,19 @@ async function handleOrderBot(req, env, ctx) {
     return ans(r.text, !r.ok);
   }
   const msg = u.message;
+  if (msg && /group/.test(msg.chat?.type || '') && env.STORE) { // группа Prime: Наиль добавил бота в группу со словом Prime или написал там /prime
+    const cur = await env.STORE.get('prime:chat');
+    if (msg.migrate_to_chat_id && cur && String(msg.chat.id) === cur) { await env.STORE.put('prime:chat', String(msg.migrate_to_chat_id)); return new Response('ok'); }
+    const byOwner = String(msg.from?.id) === owner;
+    const added = Array.isArray(msg.new_chat_members) && msg.new_chat_members.some((m) => m.is_bot);
+    const cmd = /^\/prime(@\w+)?\s*$/i.test(msg.text || '');
+    if (byOwner && ((added && /prime/i.test(msg.chat.title || '')) || cmd)) {
+      await env.STORE.put('prime:chat', String(msg.chat.id));
+      await ordTg(env, 'sendMessage', { chat_id: msg.chat.id, text: '👑 Готово: сюда будут приходить заявки Prime с сайта psshop.uz (консоли и аксессуары). Под заявкой кнопки статуса.' });
+      await ordTg(env, 'sendMessage', { chat_id: owner, text: `👑 Заявки Prime с сайта теперь идут в группу «${msg.chat.title || msg.chat.id}».` });
+    }
+    return new Response('ok');
+  }
   if (msg && msg.chat?.type === 'private') {
     const st = /^\/start(?:\s+(\S+))?/.exec(msg.text || '');
     if (String(msg.chat.id) === owner && (/^\/orderapp(?:@\w+)?\s*$/.test(msg.text || '') || (st && !st[1]))) { await ownerPanel(env, msg.chat.id, new URL(req.url).origin); return new Response('ok'); }

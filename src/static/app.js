@@ -90,7 +90,19 @@
   }
 
   /* ---------- корзина ---------- */
-  let cart = store.get('ps.cart', []);
+  // 18.12 две корзины: на страницах Prime (консоли и аксессуары) своя корзина 'ps.cart.prime', на остальных — игры и подписки 'ps.cart'.
+  const IS_PRIME = document.body.dataset.page === 'prime';
+  const isPrimeId = (id) => String(id).startsWith('prime:');
+  const CART_KEY = IS_PRIME ? 'ps.cart.prime' : 'ps.cart';
+  { // перенос: Prime-товары, положенные раньше в общую корзину, переезжают в корзину Prime (игры не трогаем)
+    const old = store.get('ps.cart', []);
+    if (Array.isArray(old) && old.some((i) => isPrimeId(i.id))) {
+      const pc = store.get('ps.cart.prime', []);
+      old.filter((i) => isPrimeId(i.id) && !pc.some((x) => x.id === i.id && x.opt === i.opt)).forEach((i) => pc.push(i));
+      store.set('ps.cart.prime', pc); store.set('ps.cart', old.filter((i) => !isPrimeId(i.id)));
+    }
+  }
+  let cart = store.get(CART_KEY, []).filter((i) => isPrimeId(i.id) === IS_PRIME);
   const keyOf = (i) => `${i.id}|${i.opt}`;
   const has = (id, opt) => cart.some((i) => i.id === id && i.opt === opt);
   function info(i) {
@@ -103,7 +115,7 @@
   }
   function save() {
     if (CATALOG) cart = cart.filter((i) => info(i));
-    store.set('ps.cart', cart);
+    store.set(CART_KEY, cart);
     const c = $('#cart-count');
     if (c) { c.textContent = cart.length; c.hidden = !cart.length; }
     $$('[data-add]').forEach(syncBtn);
@@ -116,6 +128,11 @@
     } else if (b.dataset.label) b.textContent = on ? T('В корзине', 'Savatda') : (b.dataset.label === 'В корзину' ? T('В корзину', 'Savatga') : b.dataset.label);
   }
   function add(id, opt, quiet) {
+    if (isPrimeId(id) !== IS_PRIME) { // товар из другой корзины (на всякий случай): кладём туда, текущую не трогаем
+      const k = isPrimeId(id) ? 'ps.cart.prime' : 'ps.cart'; const other = store.get(k, []);
+      if (other.some((i) => i.id === id && i.opt === opt)) return false;
+      other.push({ id, opt }); store.set(k, other); if (!quiet) toast(T('Добавлено в корзину', 'Savatga qo‘shildi')); return true;
+    }
     if (has(id, opt)) return false;
     cart.push({ id, opt }); save();
     play($('#cart-count'), 'bump'); play($('#cart-open'), 'bump');
@@ -147,7 +164,7 @@
   function renderCart() {
     const body = $('#cart-body');
     if (!cart.length) {
-      body.innerHTML = `<div class="cart-empty"><p>${T('В корзине пока пусто', 'Savat hozircha bo‘sh')}</p><a class="btn btn-main" href="${P}/catalog/">${T('Открыть каталог', 'Katalogni ochish')}</a></div>`;
+      body.innerHTML = `<div class="cart-empty"><p>${T('В корзине пока пусто', 'Savat hozircha bo‘sh')}</p>${IS_PRIME ? `<a class="btn btn-main" href="${P}/prime/">${T('Смотреть консоли и аксессуары', 'Konsollar va aksessuarlarni ko‘rish')}</a>` : `<a class="btn btn-main" href="${P}/catalog/">${T('Открыть каталог', 'Katalogni ochish')}</a>`}</div>`;
       return;
     }
     const me0 = store.get('ps.me', {}); const tgu = tgUser();
@@ -168,10 +185,10 @@
       <form class="form" id="order" novalidate>
         <div class="field"><label for="o-name">${T('Имя', 'Ism')}</label><input id="o-name" name="name" autocomplete="given-name" required value="${esc(me.name || '')}"></div>
         <div class="field"><label for="o-contact">${T('Телефон или Telegram', 'Telefon yoki Telegram')}</label><input id="o-contact" name="contact" autocomplete="tel" placeholder="+998 90 123 45 67 ${T('или', 'yoki')} @username" required value="${esc(me.contact || '')}"></div>
-        <div class="field"><fieldset><legend>${games ? T('Консоль', 'Konsol') : T('Для какой консоли', 'Qaysi konsol uchun')}</legend><div class="seg">
+        ${IS_PRIME ? '' : `<div class="field"><fieldset><legend>${T('Консоль', 'Konsol')}</legend><div class="seg">
           <label><input type="radio" name="console" value="PS4" ${guess === 'PS4' ? 'checked' : ''}><span>PS4</span></label>
           <label><input type="radio" name="console" value="PS5" ${guess === 'PS5' ? 'checked' : ''}><span>PS5</span></label>
-        </div></fieldset></div>
+        </div></fieldset></div>`}
         <div class="hp" aria-hidden="true"><label for="o-site">Сайт</label><input id="o-site" name="website" tabindex="-1" autocomplete="off"></div>
         <p class="err" id="o-err" hidden></p>
         <button class="btn btn-main btn-block" type="submit">${T('Оформить заказ', 'Buyurtma berish')}</button>
@@ -188,7 +205,7 @@
     const sums = [...(games ? [`${T('Итого', 'Jami')}${pr.n ? T(' за игры и подписки', ' (o‘yinlar va obunalar)') : ''}: ${money(total())} ${CUR}`] : []),
       ...(pr.n ? [`${T('Консоли и аксессуары', 'Konsollar va aksessuarlar')}: ${usdFrom(pr.usd)}, ${T('точную цену подтвердит менеджер', 'aniq narxni menejer tasdiqlaydi')}`] : [])];
     return [T('Здравствуйте! Хочу оформить заказ с сайта PS SHOP:', 'Assalomu alaykum! PS SHOP saytidan buyurtma bermoqchiman:'), '', ...lines, '', ...sums,
-      `${T('Консоль', 'Konsol')}: ${d.console}`, `${T('Имя', 'Ism')}: ${d.name}`, `${T('Контакт', 'Aloqa')}: ${d.contact}`].join('\n');
+      ...(IS_PRIME ? [] : [`${T('Консоль', 'Konsol')}: ${d.console}`]), `${T('Имя', 'Ism')}: ${d.name}`, `${T('Контакт', 'Aloqa')}: ${d.contact}`].join('\n');
   }
   // Контакт: Telegram @username или телефон. Узбекский номер: +998 и ровно 9 цифр (можно без +998 или с 8 в начале).
   // Возвращает { ok, value, why }: value — номер в виде +998 90 123 45 67.
@@ -220,7 +237,7 @@
     else if (c.why === 'short') bad.push(['#o-contact', T('Номер неполный: после +998 нужно 9 цифр, например +998 90 123 45 67', 'Raqam to‘liq emas: +998 dan keyin 9 ta raqam kerak, masalan +998 90 123 45 67')]);
     else if (c.why === 'long') bad.push(['#o-contact', T('В номере лишние цифры: после +998 нужно 9 цифр, например +998 90 123 45 67', 'Raqamda ortiqcha raqamlar bor: +998 dan keyin 9 ta raqam kerak, masalan +998 90 123 45 67')]);
     else bad.push(['#o-contact', T('Укажите телефон (+998 90 123 45 67) или Telegram @username', 'Telefon (+998 90 123 45 67) yoki Telegram @username kiriting')]);
-    if (!d.console) bad.push([null, T('Выберите консоль: PS4 или PS5', 'Konsolni tanlang: PS4 yoki PS5')]);
+    if (!IS_PRIME && !d.console) bad.push([null, T('Выберите консоль: PS4 или PS5', 'Konsolni tanlang: PS4 yoki PS5')]);
     if (bad.length) {
       bad.forEach(([s]) => s && $(s).setAttribute('aria-invalid', 'true'));
       err.textContent = bad.map((b) => b[1]).join('. '); err.hidden = false;
@@ -229,7 +246,7 @@
     }
     err.hidden = true;
     if (d.website) return; // ловушка для ботов
-    store.set('ps.me', { name: d.name, contact: d.contact, console: d.console });
+    store.set('ps.me', { ...store.get('ps.me', {}), name: d.name, contact: d.contact, ...(IS_PRIME ? {} : { console: d.console }) });
     const text = orderText(d);
     const items = cart.map((i) => { const x = info(i); return x.prime ? { id: i.id, title: `PRIME · ${x.title}`, option: `${x.opt ? `${x.opt}, ` : ''}${usdFrom(x.usd)}`.slice(0, 40), price: 0 } : { id: i.id, title: x.title, option: x.opt, price: x.price }; });
     track('order_submit', { total: total(), items: items.length });
@@ -240,7 +257,7 @@
     let viaManager = false; // true: сервер не ответил, заказ уходит менеджеру текстом
     if (PS.api) {
       url = `${PS.bot}?start=${code}`;
-      const payload = { name: d.name, contact: d.contact, console: d.console, items, total: total(), page: location.pathname, lang: UZ ? 'uz' : 'ru', vid: store.get('ps.vid', ''), code, website: d.website };
+      const payload = { name: d.name, contact: d.contact, ...(IS_PRIME ? { usd: primeSum().usd } : { console: d.console }), items, total: total(), page: location.pathname, lang: UZ ? 'uz' : 'ru', vid: store.get('ps.vid', ''), code, website: d.website };
       if (TGD) { // внутри Telegram: ждём ответ, чтобы знать, связала ли заявка с покупателем (двойное нажатие закрыто)
         if (sending) return; sending = true;
         const btn = $('button[type=submit]', f); if (btn) btn.disabled = true;
