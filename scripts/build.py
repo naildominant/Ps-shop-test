@@ -915,7 +915,7 @@ def page_prime():
                 f'<button type="button" class="pc-var{" is-on" if i == 0 else ""}" role="radio" aria-checked="{"true" if i == 0 else "false"}" '
                 f'data-from="{v["from"]}" data-name="{E(v["name"])}">{E(v["name"])}</button>' for i, v in enumerate(it['variants'])) + '</div>'
         cname = f'<div class="pc-color">{E(color)}</div>' if color else ''
-        cards += f"""<article class="pcard glass" data-sec="{it.get('section', '')}" data-prime="{it['id']}" data-name="{E(it['name'])}" data-from="{it['from']}">
+        cards += f"""<article class="pcard glass" data-sec="{it.get('section', '')}"{' data-hit="1"' if it.get('hit') else ''} data-prime="{it['id']}" data-name="{E(it['name'])}" data-from="{it['from']}">
   <a class="pc-img" href="/prime/{it['id']}/" tabindex="-1" aria-hidden="true"><img src="/static/prime/{it['image']}?v={VERSION}" width="{iw}" height="{ih}" alt="{E(it['name'])}" {lazy}>{'<span class="tag tag-hit pc-hit">Хит продаж</span>' if it.get('hit') else ''}</a>
   <div class="pc-body">
     <h3><a href="/prime/{it['id']}/">{E(it['name'])}</a></h3>
@@ -977,7 +977,7 @@ def page_prime():
   var tabs=document.querySelectorAll('.ptab'), cards=document.querySelectorAll('.pcard[data-sec]:not(.pcard-cta)');
   function show(id){{
     tabs.forEach(function(t){{var on=t.dataset.sec===id;t.classList.toggle('is-on',on);t.setAttribute('aria-selected',on)}});
-    cards.forEach(function(c){{c.hidden=!(id==='all'||c.dataset.sec===id)}});
+    cards.forEach(function(c){{c.hidden=!(id==='all'||c.dataset.sec===id||(id==='hit'&&c.dataset.hit))}});
     try{{history.replaceState(null,'',id==='all'?location.pathname:'#'+id)}}catch(e){{}}
   }}
   tabs.forEach(function(t){{t.addEventListener('click',function(){{show(t.dataset.sec)}})}});
