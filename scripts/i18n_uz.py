@@ -60,7 +60,7 @@ UZ = {
     'На связи 24/7': '24/7 aloqadamiz',
     'Поможем и после покупки': 'Xariddan keyin ham yordam beramiz',
     'Для PS4 и PS5': 'PS4 va PS5 uchun',
-    'Хиты': 'Xitlar', 'Хит': 'Xit',
+    'Хиты': 'Xitlar', 'Хит': 'Xit', 'Хит продаж': 'Savdo xiti',
     'Смотреть все': 'Hammasini ko‘rish',
     'от': 'dan',
     'Новинки': 'Yangiliklar', 'Новинка': 'Yangi',

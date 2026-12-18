@@ -9,6 +9,7 @@
  "items": [
   {
    "id": "ps5-slim-digital",
+   "hit": true,
    "name": "PS5 Slim Digital",
    "desc": "Без дисковода, игры в цифровом виде. 1 ТБ или 825 ГБ",
    "from": 1030,
@@ -57,6 +58,7 @@
   },
   {
    "id": "dualsense",
+   "hit": true,
    "name": "DualSense",
    "desc": "Беспроводной геймпад PS5, 7 цветов",
    "from": 95,
@@ -64,12 +66,14 @@
    "colors": [
     {
      "id": "white",
+     "hit": true,
      "name": "Белый",
      "hex": "#f1f1f4",
      "image": "dualsense-white.webp"
     },
     {
      "id": "midnight-black",
+     "hit": true,
      "name": "Чёрный (Midnight Black)",
      "hex": "#1c1c22",
      "image": "dualsense-midnight-black.webp"
@@ -173,6 +177,7 @@
   },
   {
    "id": "dualsense-custom",
+   "hit": true,
    "name": "DualSense кастом",
    "desc": "26 официальных дизайнов: Wolverine, GTA VI, Astro Bot, The Last of Us и другие",
    "from": 125,
@@ -196,6 +201,7 @@
     },
     {
      "id": "gta-black",
+     "hit": true,
      "name": "GTA VI Black",
      "hex": "#2a2a35",
      "image": "ds-gta-black.webp",
@@ -203,6 +209,7 @@
     },
     {
      "id": "gta-white",
+     "hit": true,
      "name": "GTA VI White",
      "hex": "#e8e8f0",
      "image": "ds-gta-white.webp",
@@ -416,6 +423,7 @@
   },
   {
    "id": "pulse-3d",
+   "hit": true,
    "name": "Наушники PULSE 3D",
    "desc": "Беспроводные наушники с объёмным звуком 3D",
    "from": 160,
@@ -609,6 +617,7 @@
   },
   {
    "id": "vertical-stand",
+   "hit": true,
    "name": "Вертикальная подставка PS5",
    "desc": "Подставка для всех моделей PS5",
    "from": 30,

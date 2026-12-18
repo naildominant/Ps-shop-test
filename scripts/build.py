@@ -872,8 +872,8 @@ def design_btn(c, i, names=False):
     """Кнопка дизайна (кастомы DualSense): маленькое фото из static/prime/th вместо кружка цвета."""
     on = i == 0
     cap = f'<span>{E(c["name"])}</span>' if names else ''
-    return (f'<button type="button" class="pc-dot pc-ds{" is-on" if on else ""}" role="radio" aria-checked="{"true" if on else "false"}" data-img="/static/prime/{c["image"]}?v={VERSION}" '
-            f'data-id="{c["id"]}" data-name="{E(c["name"])}" data-from="{c["from"]}" aria-label="{E(c["name"])}"><img src="/static/prime/th/{c["image"]}?v={VERSION}" width="200" height="150" alt="" loading="lazy">{cap}</button>')
+    return (f'<button type="button" class="pc-dot pc-ds{" is-on" if on else ""}{" is-hit" if c.get("hit") else ""}" role="radio" aria-checked="{"true" if on else "false"}" data-img="/static/prime/{c["image"]}?v={VERSION}" '
+            f'data-id="{c["id"]}" data-name="{E(c["name"])}" data-from="{c["from"]}" aria-label="{E(c["name"])}"><img src="/static/prime/th/{c["image"]}?v={VERSION}" width="200" height="150" alt="" loading="lazy">{'<i class="pc-hit-mark">Хит</i>' if c.get('hit') else ''}{cap}</button>')
 
 
 def prime_home_banner():
@@ -905,7 +905,7 @@ def page_prime():
         color = None
         if it.get('colors'):
             sw = '<div class="pc-sw" role="radiogroup" aria-label="Цвет">' + ''.join(
-                f'<button type="button" class="pc-dot{" is-on" if i == 0 else ""}" role="radio" aria-checked="{"true" if i == 0 else "false"}" style="--c:{c["hex"]}" '
+                f'<button type="button" class="pc-dot{" is-on" if i == 0 else ""}{" is-hit" if c.get("hit") else ""}" role="radio" aria-checked="{"true" if i == 0 else "false"}" style="--c:{c["hex"]}" '
                 f'data-img="/static/prime/{c["image"]}?v={VERSION}" data-id="{c["id"]}" data-name="{E(c["name"])}" aria-label="{E(c["name"])}"></button>' for i, c in enumerate(it['colors'])) + '</div>'
             color = it['colors'][0]['name']
         if it.get('designs'):
@@ -916,7 +916,7 @@ def page_prime():
                 f'data-from="{v["from"]}" data-name="{E(v["name"])}">{E(v["name"])}</button>' for i, v in enumerate(it['variants'])) + '</div>'
         cname = f'<div class="pc-color">{E(color)}</div>' if color else ''
         cards += f"""<article class="pcard glass" data-sec="{it.get('section', '')}" data-prime="{it['id']}" data-name="{E(it['name'])}" data-from="{it['from']}">
-  <a class="pc-img" href="/prime/{it['id']}/" tabindex="-1" aria-hidden="true"><img src="/static/prime/{it['image']}?v={VERSION}" width="{iw}" height="{ih}" alt="{E(it['name'])}" {lazy}></a>
+  <a class="pc-img" href="/prime/{it['id']}/" tabindex="-1" aria-hidden="true"><img src="/static/prime/{it['image']}?v={VERSION}" width="{iw}" height="{ih}" alt="{E(it['name'])}" {lazy}>{'<span class="tag tag-hit pc-hit">Хит продаж</span>' if it.get('hit') else ''}</a>
   <div class="pc-body">
     <h3><a href="/prime/{it['id']}/">{E(it['name'])}</a></h3>
     <p>{E(it['desc'])}</p>
@@ -1046,7 +1046,7 @@ def page_prime_item(it, pr, pg):
     if it.get('colors'):
         color = it['colors'][0]['name']
         opts = f'<div class="pi-opt"><div class="pi-lab">Цвет: <b id="pi-color">{E(color)}</b></div><div class="pc-sw" role="radiogroup" aria-label="Цвет">' + ''.join(
-            f'<button type="button" class="pc-dot{" is-on" if i == 0 else ""}" role="radio" aria-checked="{"true" if i == 0 else "false"}" style="--c:{c["hex"]}" data-id="{c["id"]}" data-name="{E(c["name"])}" aria-label="{E(c["name"])}"></button>' for i, c in enumerate(it['colors'])) + '</div></div>'
+            f'<button type="button" class="pc-dot{" is-on" if i == 0 else ""}{" is-hit" if c.get("hit") else ""}" role="radio" aria-checked="{"true" if i == 0 else "false"}" style="--c:{c["hex"]}" data-id="{c["id"]}" data-name="{E(c["name"])}" aria-label="{E(c["name"])}"></button>' for i, c in enumerate(it['colors'])) + '</div></div>'
         if it.get('designs'):
             opts = f'<div class="pi-opt"><div class="pi-lab">Дизайн: <b id="pi-color">{E(color)}</b></div><div class="pc-sw pc-grid" role="radiogroup" aria-label="Дизайн">' + ''.join(design_btn(c, i, True) for i, c in enumerate(it['colors'])) + '</div></div>'
     if it.get('variants'):
@@ -1070,7 +1070,7 @@ def page_prime_item(it, pr, pg):
       <div class="pi-ths" id="pi-ths"{" hidden" if len(photos) < 2 else ""}>{thumbs}</div>
     </div>
     <div class="pi-info">
-      <h1>{name}</h1>
+      {'<span class="tag tag-hit pi-hit">Хит продаж</span>' if it.get('hit') else ''}<h1>{name}</h1>
       <p class="pi-about">{E(pg['about'])}</p>
       {opts}
       <div class="pi-price"><span class="prime-price" id="pi-price">от ${it['from']}</span></div>
