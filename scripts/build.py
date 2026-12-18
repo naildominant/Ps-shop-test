@@ -868,6 +868,31 @@ def prime_msg(it, color=None, variant=None):
     return f"Здравствуйте! Интересует {what} (от ${it['from']}) из PS Shop Prime. Подскажите точную цену и наличие."
 
 
+def prime_opt0(it):
+    """Ключ выбранного по умолчанию цвета/дизайна/варианта (для корзины)."""
+    return it['colors'][0]['id'] if it.get('colors') else it['variants'][0]['name'] if it.get('variants') else ''
+
+
+def prime_cart_btn(it):
+    """Кнопка «В корзину» для товара Prime: app.js подставляет выбранный цвет/вариант в data-opt."""
+    return f'<button type="button" class="btn pc-cart" data-add="prime:{it["id"]}" data-opt="{E(prime_opt0(it))}" data-label="В корзину">В корзину</button>'
+
+
+def prime_catalog_rows():
+    """Товары Prime для корзины (static/catalog.json, k=prime). o: [ключ, цена от $, название ru, название uz, картинка]."""
+    t = i18n_uz.tr
+    rows = []
+    for it in load_prime()['items']:
+        if it.get('colors'):
+            o = [[c['id'], c.get('from') or it['from'], c['name'], t(c['name']), f'/static/prime/th/{c["image"]}?v={VERSION}'] for c in it['colors']]
+        elif it.get('variants'):
+            o = [[v['name'], v['from'], v['name'], t(v['name']), f'/static/prime/{it["image"]}?v={VERSION}'] for v in it['variants']]
+        else:
+            o = [['', it['from'], '', '', f'/static/prime/{it["image"]}?v={VERSION}']]
+        rows.append({'id': f'prime:{it["id"]}', 't': it['name'], 'tu': t(it['name']), 'k': 'prime', 'o': o, 'pl': [], 'm': it['from'], 'f': [], 's': ''})
+    return rows
+
+
 def design_btn(c, i, names=False):
     """Кнопка цвета или дизайна: маленькое фото из static/prime/th (200x150) вместо кружка цвета."""
     on = i == 0
@@ -920,6 +945,7 @@ def page_prime():
     <div class="pc-price"><span class="prime-price">от ${it['from']}</span><a class="pc-more" href="/prime/{it['id']}/">Подробнее</a></div>
     <div class="pc-btns">
       <a class="btn btn-main pc-tg" href="{prime_tg(pr, prime_msg(it, color, it['variants'][0]['name'] if it.get('variants') else None))}" target="_blank" rel="noopener">{icon('tg')}Связаться с менеджером</a>
+      {prime_cart_btn(it)}
       <a class="btn pc-call" href="tel:{m['phone']}">{icon('phone')}Позвонить</a>
     </div>
   </div>
@@ -1084,6 +1110,7 @@ def page_prime_item(it, pr, pg):
       <div class="pi-price"><span class="prime-price" id="pi-price">от ${it['from']}</span></div>
       <div class="pi-btns">
         <a class="btn btn-main" id="pi-tg" href="{prime_tg(pr, prime_msg(it, color, var))}" target="_blank" rel="noopener">{icon('tg')}Связаться с менеджером</a>
+        {prime_cart_btn(it)}
         <a class="btn" href="tel:{m['phone']}">{icon('phone')}Позвонить</a>
       </div>
       <p class="prime-note">Точную цену и наличие подтвердит менеджер {m['name']}.</p>
@@ -1355,6 +1382,7 @@ def main():
     for p in sv['psplus'] + [sv['eaplay']]:
         rows.append({'id': p['id'], 't': ('PS Plus ' if p['id'].startswith('ps-plus') else '') + p['name'], 'k': 'sub',
                      'o': [[months(m), v] for m, v in p['prices'].items()], 'pl': [], 'm': min(p['prices'].values()), 'f': [], 's': ''})
+    rows += prime_catalog_rows()
     write('static/catalog.json', json.dumps(rows, ensure_ascii=False, separators=(',', ':')))
     write('static/sub-games.json', json.dumps(sub_games_json(), ensure_ascii=False, separators=(',', ':')))
     urls = ['/', '/catalog/', '/subscriptions/', '/rent/', '/prime/', '/install/', '/reviews/', '/about/', '/promos/'] + [f'/prime/{x["id"]}/' for x in pr['items']] + [f'/game/{g["id"]}/' for g in games]

@@ -373,6 +373,11 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .line span { font-size: 13px; color: var(--muted); }
 .line-price { font: 700 15px var(--f-display); white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
 .line-rm { font-size: 13px; color: var(--faint); margin-top: 4px; }
+.line-prime img { object-fit: contain; padding: 4px; }
+.line-tag { display: inline-block; font: 800 10px/1 var(--f-display); letter-spacing: .08em; font-style: normal; color: #ffd36b; border: 1px solid rgba(255, 211, 107, .45); border-radius: 6px; padding: 3px 5px; margin-bottom: 4px; }
+.total-prime { padding-top: 0; }
+.total-prime b { font-size: 22px; }
+.hint.prime-hint { margin: -6px 0 16px; }
 .line-rm:hover { color: var(--sale); }
 .total { display: flex; justify-content: space-between; align-items: baseline; padding: 18px 0; font-weight: 700; }
 .total b { font: 800 26px var(--f-display); }

@@ -97,6 +97,8 @@
     const g = CATALOG && CATALOG.byId[i.id];
     if (!g) return null;
     const o = g.o.find((x) => x[0] === i.opt) || g.o[0];
+    // Prime (консоли и аксессуары): цена «от $N» в долларах, в сумму в сумах не входит; точную цену подтверждает менеджер
+    if (g.k === 'prime') return { prime: true, title: UZ ? g.tu : g.t, opt: (UZ ? o[3] : o[2]) || '', usd: o[1], price: 0, cover: o[4] ? B + o[4] : null, href: `${P}/prime/${g.id.slice(6)}/${o[0] && o[4] && o[4].includes('/th/') ? `#${o[0]}` : ''}` };
     return { title: g.t, opt: o[0], price: o[1], cover: g.k === 'sub' ? null : `${B}/static/covers/sm/${g.id}.webp`, href: g.k === 'sub' ? `${P}/subscriptions/` : `${P}/game/${g.id}/` };
   }
   function save() {
@@ -139,6 +141,8 @@
     tgNav();
   }
   const total = () => cart.reduce((s, i) => s + (info(i)?.price || 0), 0);
+  const usdFrom = (n) => T(`от $${n}`, `$${n} dan`);
+  const primeSum = () => cart.reduce((s, i) => { const x = info(i); if (x?.prime) { s.n++; s.usd += x.usd; } return s; }, { n: 0, usd: 0 });
 
   function renderCart() {
     const body = $('#cart-body');
@@ -150,18 +154,21 @@
     const me = { ...me0, name: me0.name || tgu.name || '', contact: me0.contact || tgu.contact || '' }; // из Telegram — только если своё ещё не вводили; человек может поправить
     const lines = cart.map((i) => {
       const x = info(i);
-      return `<div class="line"><a href="${x.href}">${x.cover ? `<img src="${x.cover}" alt="" width="54" height="72" loading="lazy">` : '<span class="ph">PS+</span>'}</a>
-        <div><b>${esc(x.title)}</b><span>${esc(x.opt)}</span><br><button class="line-rm" data-rm="${esc(keyOf(i))}">${T('Убрать', 'Olib tashlash')}</button></div>
-        <div class="line-price">${money(x.price)} ${CUR}</div></div>`;
+      return `<div class="line${x.prime ? ' line-prime' : ''}"><a href="${x.href}">${x.cover ? `<img src="${x.cover}" alt="" width="54" height="72" loading="lazy">` : '<span class="ph">PS+</span>'}</a>
+        <div>${x.prime ? '<i class="line-tag">PRIME</i>' : ''}<b>${esc(x.title)}</b>${x.opt ? `<span>${esc(x.opt)}</span><br>` : ''}<button class="line-rm" data-rm="${esc(keyOf(i))}">${T('Убрать', 'Olib tashlash')}</button></div>
+        <div class="line-price">${x.prime ? usdFrom(x.usd) : `${money(x.price)} ${CUR}`}</div></div>`;
     }).join('');
+    const pr = primeSum(); const games = cart.length - pr.n;
     const plats = cart.map((i) => info(i).opt).filter((o) => o === 'PS4' || o === 'PS5');
     const guess = me.console || (plats.length && plats.every((o) => o === 'PS4') ? 'PS4' : plats.some((o) => o === 'PS4') ? '' : plats.length ? 'PS5' : '');
     body.innerHTML = `${lines}
-      <div class="total"><span>${T('Итого', 'Jami')}</span><b class="num">${money(total())} ${CUR}</b></div>
+      ${games ? `<div class="total"><span>${pr.n ? T('Итого за игры и подписки', 'O‘yinlar va obunalar uchun jami') : T('Итого', 'Jami')}</span><b class="num">${money(total())} ${CUR}</b></div>` : ''}
+      ${pr.n ? `<div class="total total-prime"><span>${T('Консоли и аксессуары', 'Konsollar va aksessuarlar')}</span><b class="num">${usdFrom(pr.usd)}</b></div>
+      <p class="hint prime-hint">${T('Цены консолей и аксессуаров указаны «от» в долларах. Точную цену и наличие подтвердит менеджер.', 'Konsollar va aksessuarlar narxi dollarda «dan» deb ko‘rsatilgan. Aniq narx va mavjudligini menejer tasdiqlaydi.')}</p>` : ''}
       <form class="form" id="order" novalidate>
         <div class="field"><label for="o-name">${T('Имя', 'Ism')}</label><input id="o-name" name="name" autocomplete="given-name" required value="${esc(me.name || '')}"></div>
         <div class="field"><label for="o-contact">${T('Телефон или Telegram', 'Telefon yoki Telegram')}</label><input id="o-contact" name="contact" autocomplete="tel" placeholder="+998 90 123 45 67 ${T('или', 'yoki')} @username" required value="${esc(me.contact || '')}"></div>
-        <div class="field"><fieldset><legend>${T('Консоль', 'Konsol')}</legend><div class="seg">
+        <div class="field"><fieldset><legend>${games ? T('Консоль', 'Konsol') : T('Для какой консоли', 'Qaysi konsol uchun')}</legend><div class="seg">
           <label><input type="radio" name="console" value="PS4" ${guess === 'PS4' ? 'checked' : ''}><span>PS4</span></label>
           <label><input type="radio" name="console" value="PS5" ${guess === 'PS5' ? 'checked' : ''}><span>PS5</span></label>
         </div></fieldset></div>
@@ -176,8 +183,11 @@
   }
 
   function orderText(d) {
-    const lines = cart.map((i, n) => { const x = info(i); return `${n + 1}. ${x.title} (${x.opt}) — ${money(x.price)} ${CUR}`; });
-    return [T('Здравствуйте! Хочу оформить заказ с сайта PS SHOP:', 'Assalomu alaykum! PS SHOP saytidan buyurtma bermoqchiman:'), '', ...lines, '', `${T('Итого', 'Jami')}: ${money(total())} ${CUR}`,
+    const lines = cart.map((i, n) => { const x = info(i); return x.prime ? `${n + 1}. PRIME · ${x.title}${x.opt ? ` (${x.opt})` : ''} — ${usdFrom(x.usd)}` : `${n + 1}. ${x.title} (${x.opt}) — ${money(x.price)} ${CUR}`; });
+    const pr = primeSum(); const games = cart.length - pr.n;
+    const sums = [...(games ? [`${T('Итого', 'Jami')}${pr.n ? T(' за игры и подписки', ' (o‘yinlar va obunalar)') : ''}: ${money(total())} ${CUR}`] : []),
+      ...(pr.n ? [`${T('Консоли и аксессуары', 'Konsollar va aksessuarlar')}: ${usdFrom(pr.usd)}, ${T('точную цену подтвердит менеджер', 'aniq narxni menejer tasdiqlaydi')}`] : [])];
+    return [T('Здравствуйте! Хочу оформить заказ с сайта PS SHOP:', 'Assalomu alaykum! PS SHOP saytidan buyurtma bermoqchiman:'), '', ...lines, '', ...sums,
       `${T('Консоль', 'Konsol')}: ${d.console}`, `${T('Имя', 'Ism')}: ${d.name}`, `${T('Контакт', 'Aloqa')}: ${d.contact}`].join('\n');
   }
   // Контакт: Telegram @username или телефон. Узбекский номер: +998 и ровно 9 цифр (можно без +998 или с 8 в начале).
@@ -221,7 +231,7 @@
     if (d.website) return; // ловушка для ботов
     store.set('ps.me', { name: d.name, contact: d.contact, console: d.console });
     const text = orderText(d);
-    const items = cart.map((i) => { const x = info(i); return { id: i.id, title: x.title, option: x.opt, price: x.price }; });
+    const items = cart.map((i) => { const x = info(i); return x.prime ? { id: i.id, title: `PRIME · ${x.title}`, option: `${x.opt ? `${x.opt}, ` : ''}${usdFrom(x.usd)}`.slice(0, 40), price: 0 } : { id: i.id, title: x.title, option: x.opt, price: x.price }; });
     track('order_submit', { total: total(), items: items.length });
     visit.mark('order', total());
     const code = Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => 'abcdefghijklmnopqrstuvwxyz0123456789'[b % 36]).join('');
@@ -346,6 +356,15 @@
       $$('.buy [data-opt]').forEach((b) => { b.dataset.opt = t.dataset.key; if (b.dataset.add) syncBtn(b); });
     } else if (t.matches('[data-track]')) track(t.dataset.track);
   });
+  // Prime: кнопка «В корзину» берёт выбранный цвет, дизайн или вариант
+  function primeOpt(b) {
+    const box = b.closest('.pcard, .pi-info'); const on = box && box.querySelector('.pc-dot.is-on, .pc-var.is-on');
+    if (on) b.dataset.opt = on.classList.contains('pc-var') ? on.dataset.name : on.dataset.id;
+    syncBtn(b);
+  }
+  const primeSync = () => $$('[data-add^="prime:"]').forEach(primeOpt);
+  document.addEventListener('click', (e) => { if (e.target.closest('.pc-dot, .pc-var')) primeSync(); });
+  primeSync();
   $('#cart-open')?.addEventListener('click', openCart);
   scrim?.addEventListener('click', closeCart);
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && drawer.classList.contains('is-open')) closeCart(); });
@@ -471,7 +490,7 @@
     };
     const FILTER = { '': () => true, ps5: (g) => g.pl.includes('PS5'), ps4: (g) => g.pl.includes('PS4') };
     function render() {
-      let list = CATALOG.filter((g) => g.k !== 'sub').filter(FILTER[f] || ((g) => g.f.includes(f)));
+      let list = CATALOG.filter((g) => !g.k).filter(FILTER[f] || ((g) => g.f.includes(f)));
       if (q) list = searchList(list, q);
       if (sort === 'price') list = [...list].sort((a, b) => a.m - b.m);
       else if (sort === 'price-desc') list = [...list].sort((a, b) => b.m - a.m);
@@ -573,7 +592,7 @@
       const STOP = new Set(['сколько', 'стоит', 'стоят', 'цена', 'цену', 'есть', 'ли', 'у', 'вас', 'игра', 'игру', 'игры', 'хочу', 'на', 'для', 'ps5', 'ps4', 'пс5', 'пс4', 'а', 'и', 'в', 'подскажите', 'пожалуйста', 'какая', 'наличии', 'нужна', 'нужен', 'qancha', 'turadi', 'narxi', 'narx', 'bormi', 'bor', 'uchun', 'oyin', 'kerak', 'iltimos', 'necha']);
       const w = words.filter((x) => x && !STOP.has(x));
       if (w.length) {
-        const list = searchList(CATALOG.filter((g) => g.k !== 'sub'), w.join(' '));
+        const list = searchList(CATALOG.filter((g) => !g.k), w.join(' '));
         if (list.length) {
           const top = list.slice(0, 4);
           return bot(top.length === 1 ? T('Нашёл:', 'Topdim:') : T(`Вот что нашлось (${list.length}):`, `Mana nimalar topildi (${list.length}):`),
