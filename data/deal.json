@@ -1,14 +1,18 @@
 {
- "date": "2026-12-17",
- "id": "gta-trilogy",
- "title": "GTA TRILOGY",
+ "date": "2026-12-18",
+ "id": "the-last-of-us-part-2-remastered",
+ "title": "THE LAST OF US PART 2 REMASTERED",
  "pct": 30,
- "until": "2026-12-18T03:00:00+05:00",
- "post": 1430,
+ "until": "2026-12-19T03:00:00+05:00",
+ "post": 1437,
  "prices": {
+  "PS4": [
+   319000,
+   223000
+  ],
   "PS5": [
-   309000,
-   216000
+   319000,
+   223000
   ]
  }
 }
