@@ -1098,7 +1098,10 @@ def page_prime_item(it, pr, pg):
   window.addEventListener('resize',function(){{go(wish,true)}});
   th.addEventListener('click',function(e){{var b=e.target.closest('.pi-th');if(b)go([].indexOf.call(th.children,b))}});
   var ds=document.querySelectorAll('.pi-info .pc-ds');
-  function step(k){{var n=tr.children.length,j=wish+k;if(ds.length>1&&(j<0||j>=n)){{var c=[].indexOf.call(ds,document.querySelector('.pi-info .pc-ds.is-on'));pick(ds[(c+k+ds.length)%ds.length],k<0);return}}go(j)}}
+  function step(k){{var n=tr.children.length,j=wish+k;if(ds.length>1&&(j<0||j>=n)){{var c=[].indexOf.call(ds,document.querySelector('.pi-info .pc-ds.is-on'));slide(ds[(c+k+ds.length)%ds.length],k);return}}go(j)}}
+  var busy=0;function img(x){{var s=document.createElement('div'),im=new Image();s.className='pi-slide'+(x[1]?' is-scene':'');im.width=960;im.height=720;im.alt=alt;im.src=x[0];s.appendChild(im);return s}}
+  function slide(d,k){{if(busy)return;busy=1;var p=S[d.dataset.id],s=img(p[k<0?p.length-1:0]),w=tr.clientWidth;tr.style.scrollSnapType='none';var a,b;if(k>0){{tr.appendChild(s);a=tr.scrollLeft;b=(tr.children.length-1)*w}}else{{tr.insertBefore(s,tr.firstChild);a=w;b=0;tr.scrollLeft=w}}on(dots,d);document.getElementById('pi-color').textContent=d.getAttribute('aria-label');var t0=Date.now();(function f(){{var q=Math.min(1,(Date.now()-t0)/380);tr.scrollLeft=a+(b-a)*(1-Math.pow(1-q,3));if(q<1)return setTimeout(f,15);pick(d,k<0);tr.style.scrollSnapType='';busy=0}})()}}
+  function pre(){{var c=[].indexOf.call(ds,document.querySelector('.pi-info .pc-ds.is-on'));if(c<0)return;[1,-1].forEach(function(k){{var p=S[ds[(c+k+ds.length)%ds.length].dataset.id];(new Image()).src=p[k<0?p.length-1:0][0]}})}}
   arr[0].onclick=function(){{step(-1)}};arr[1].onclick=function(){{step(1)}};
   var tx=null,tw=0;tr.addEventListener('touchstart',function(e){{tx=e.touches[0].clientX;tw=cur()}},{{passive:true}});
   tr.addEventListener('touchend',function(e){{if(tx===null)return;var dx=e.changedTouches[0].clientX-tx,n=tr.children.length;tx=null;if(ds.length>1&&((dx<-40&&tw===n-1)||(dx>40&&tw===0)))step(dx<0?1:-1)}},{{passive:true}});
@@ -1118,8 +1121,10 @@ def page_prime_item(it, pr, pg):
     if(d.dataset.from){{var q=document.getElementById('pi-price');q.textContent=q.textContent.replace(/\\d+/,d.dataset.from)}}
     msg((d.dataset.from?', дизайн: ':', цвет: ')+d.dataset.name,d.dataset.from||FROM);
     try{{history.replaceState(null,'','#'+d.dataset.id)}}catch(e){{}}
+    if(ds.length>1)pre();
   }}
   dots.forEach(function(d){{d.addEventListener('click',function(){{pick(d)}});if(location.hash==='#'+d.dataset.id)pick(d)}});
+  if(ds.length>1)setTimeout(pre,1500);
   vars.forEach(function(v){{v.addEventListener('click',function(){{on(vars,v);var p=document.getElementById('pi-price');p.textContent=p.textContent.replace(/\\d+/,v.dataset.from);msg(', вариант: '+v.dataset.name,v.dataset.from)}})}});
 }})();
 </script>'''
