@@ -1,18 +1,18 @@
 {
- "date": "2026-12-18",
- "id": "the-last-of-us-part-2-remastered",
- "title": "THE LAST OF US PART 2 REMASTERED",
+ "date": "2026-12-19",
+ "id": "resident-evil-4",
+ "title": "RESIDENT EVIL 4",
  "pct": 30,
- "until": "2026-12-19T03:00:00+05:00",
- "post": 1437,
+ "until": "2026-12-20T03:00:00+05:00",
+ "post": 1450,
  "prices": {
   "PS4": [
-   319000,
-   223000
+   259000,
+   181000
   ],
   "PS5": [
-   319000,
-   223000
+   289000,
+   202000
   ]
  }
 }
