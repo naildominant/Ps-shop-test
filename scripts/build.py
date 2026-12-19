@@ -216,7 +216,7 @@ TG_BOOT = ("<script>(function(){try{var h=location.hash,k='ps.tg',d=null,s=sessi
 
 def layout(*, title, desc, body, path, page='', og_image=None, og_type='website', extra_head='', lcp=None):
     og = og_image or f'{SITE_URL}/static/img/og-default.jpg'
-    nav = ''.join(f'<a href="{href}"{" aria-current=\"page\"" if key == page else ""}{" class=\"nav-prime\"" if key == "prime" else ""}>{label}</a>' for key, href, label in NAV if key != 'promos' or PROMO_ACTIVE or page == 'promos')
+    nav = ''.join(f'<a href="{href}"{" aria-current=\"page\"" if key == page else ""}{" class=\"nav-prime\"" if key == "prime" else ""}>{icon("crown") if key == "prime" else ""}{label}</a>' for key, href, label in NAV if key != 'promos' or PROMO_ACTIVE or page == 'promos')
     return f'''<!doctype html>
 <html lang="ru" translate="no">
 <head>

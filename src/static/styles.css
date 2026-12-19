@@ -687,9 +687,10 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 
 /* ---------- PS Shop Prime (золотой акцент) ---------- */
 :root { --gold: #f6c453; --gold-hi: #ffe39a; --gold-grad: linear-gradient(100deg, #ffd978 0%, #f2b43a 55%, #e39a1f 100%); }
-.nav a.nav-prime { color: var(--gold); font-weight: 800; }
+.nav a.nav-prime { display: inline-flex; align-items: center; gap: 6px; }
+.nav a.nav-prime svg { flex: none; width: 16px; height: 16px; color: var(--gold); fill: currentColor; fill-opacity: .25; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 @media (max-width: 1500px) { .nav a.nav-prime { width: min-content; white-space: normal; line-height: 1.1; padding-top: 4px; padding-bottom: 4px; min-width: 112px; } .nav { align-items: center; } }
-.nav a.nav-prime:hover, .nav a.nav-prime[aria-current="page"] { color: var(--gold-hi); }
+.nav a.nav-prime:hover svg, .nav a.nav-prime[aria-current="page"] svg { color: var(--gold-hi); }
 .prime-pill { display: none; align-items: center; gap: 6px; height: 40px; padding: 0 12px; border-radius: 999px; color: #2a1a00; background: var(--gold-grad); font: 800 12px/1.1 var(--f-body); box-shadow: 0 4px 16px rgba(240, 180, 60, .35); }
 .prime-pill svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 @media (max-width: 1080px) { .prime-pill { display: inline-flex; } }
