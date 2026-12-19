@@ -295,6 +295,12 @@
   "score": 1.0,
   "source": "steam"
  },
+ "call-of-duty-black-ops-ii": {
+  "appid": 202970,
+  "match": "Call of Duty®: Black Ops II",
+  "score": 1.0,
+  "source": "steam"
+ },
  "call-of-duty-black-ops-iii": {
   "appid": 311210,
   "match": "Call of Duty®: Black Ops III",
@@ -358,6 +364,12 @@
  "cherepashki-nindzya-the-cowabunga-collection": {
   "source": "channel",
   "why": "не найдено"
+ },
+ "code-vein-ii": {
+  "match": "Code Vein II",
+  "score": 1.0,
+  "source": "wikipedia",
+  "url": "https://upload.wikimedia.org/wikipedia/en/9/9d/Code_Vein_2_cover.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
  },
  "crash-bandicoot-4-it-s-about-time": {
   "appid": 1378990,
