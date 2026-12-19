@@ -262,7 +262,7 @@ def layout(*, title, desc, body, path, page='', og_image=None, og_type='website'
       <form class="search" id="search" action="/catalog/" role="search">
         {icon('search')}<input id="search-q" name="q" type="search" placeholder="Найти игру" autocomplete="off" aria-label="Найти игру">
       </form>
-      <a class="prime-pill" href="/prime/" aria-label="Консоли и аксессуары">{icon('pad')}<span>Консоли и аксессуары</span></a>
+      <a class="prime-pill" href="/prime/" aria-label="Консоли и аксессуары">{icon('crown')}<span>Консоли и аксессуары</span></a>
       <a class="icon-btn lang-btn" id="lang-btn" href="{path}" data-alt="{path}" hreflang="uz" aria-label="O‘zbekcha">UZ</a>
       <button class="icon-btn search-open" id="search-open" aria-label="Поиск" aria-expanded="false">{icon('search')}</button>
       <button class="icon-btn" id="cart-open" aria-label="Корзина">{icon('cart')}<span class="cart-count" id="cart-count" hidden>0</span></button>
