@@ -880,6 +880,8 @@ const kb = (rows) => ({ inline_keyboard: rows });
 const textKey = (s) => String(s || '').replace(/<[^>]+>/g, '').replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n))).replace(/&(lt|gt|amp|quot);/g, ' ').replace(/[^\p{L}\p{N}]/gu, '');
 const btnList = async (env) => JSON.parse(await env.STORE.get('tgpost:btn') || '[]').filter((b) => Date.now() - b.ts < 30 * 864e5);
 const saveBtns = (env, list) => env.STORE.put('tgpost:btn', JSON.stringify(list.slice(-20)));
+const BTN_STYLES = ['primary', 'success', 'danger']; // цвет кнопки: синяя / зелёная / красная
+const linkButton = ({ text, url, style }) => ({ text, url, ...(BTN_STYLES.includes(style) ? { style } : {}) });
 const yesNoKb = (post) => kb([[{ text: '✅ Да', callback_data: `go::${post}`.slice(0, 64) }, { text: '❌ Нет', callback_data: `no::${post}`.slice(0, 64) }]]);
 const ctrlKb = (post) => kb([[{ text: '✅ Опубликовать', callback_data: `go::${post}`.slice(0, 64) }], [{ text: '🕒 Отправить позже', callback_data: `later::${post}`.slice(0, 64) }], [{ text: '❌ Нужна доработка', callback_data: `no::${post}`.slice(0, 64) }], [{ text: '📲 Только в историю', callback_data: `sonly::${post}`.slice(0, 64) }], [{ text: '🗑 Отменить пост', callback_data: `del::${post}`.slice(0, 64) }]]);
 async function setStatus(env, post, patch) {
@@ -922,7 +924,7 @@ async function handleTgPost(req, env, ctx) {
     if (ours && key) {
       const list = await btnList(env), b = list.find((x) => x.key === key);
       if (b) {
-        const r = await tg(env, 'editMessageReplyMarkup', { chat_id: cp.chat.id, message_id: cp.message_id, reply_markup: kb([[{ text: b.text, url: b.url }]]) });
+        const r = await tg(env, 'editMessageReplyMarkup', { chat_id: cp.chat.id, message_id: cp.message_id, reply_markup: kb([[linkButton(b)]]) });
         if (r.ok) await saveBtns(env, list.filter((x) => x !== b));
         else await say(env, owner, `⚠️ Пост вышел, но кнопка «${b.text}» не встала: ${r.description}`);
       }
@@ -1951,7 +1953,7 @@ async function handleAgentPreview(req, env) {
   const post = String(fd.get('post') || ''), html = String(fd.get('html') || ''), image = fd.get('image'), plain = String(fd.get('plain') || '').slice(0, 100), update = String(fd.get('update') || '').replace(/\D/g, '');
   if (!/^[\w.-]{1,80}$/.test(post) || !html) return json({ ok: false, error: 'bad input' }, 400);
   const btnText = String(fd.get('button_text') || '').trim().slice(0, 64), btnUrl = String(fd.get('button_url') || '').trim();
-  const button = !update && btnText && /^https:\/\/\S{4,200}$/.test(btnUrl) ? { text: btnText, url: btnUrl } : null;
+  const button = !update && btnText && /^https:\/\/\S{4,200}$/.test(btnUrl) ? linkButton({ text: btnText, url: btnUrl, style: String(fd.get('button_style') || '') }) : null;
   const linkKb = button ? kb([[button]]) : null;
   const chat = env.TGPOST_OWNER;
   // альбом (Наиль 15.12: прислал 9 картинок, в превью пришла одна): image + image2 … image10, порядок сохраняется
@@ -2023,6 +2025,16 @@ async function handleAgentPreview(req, env) {
   await remember(env, { result: `прислал превью поста ${post}` });
   await setStatus(env, post, { status: 'pending' });
   return json({ ok: true, ...premInfo, ...(button ? { button: true, canEdit } : {}) }, 200);
+}
+
+// Поставить или поменять кнопку-ссылку у уже вышедшего поста канала (текст и картинку не трогает).
+async function handleAgentButton(req, env) {
+  if (!(await agentAuth(req, env))) return json({ ok: false }, 403);
+  const b = await req.json().catch(() => ({}));
+  const msg = Number(b.msg), text = String(b.text || '').trim().slice(0, 64), url = String(b.url || '').trim();
+  if (!Number.isInteger(msg) || msg <= 0 || !text || !/^https:\/\/\S{4,200}$/.test(url)) return json({ ok: false, error: 'bad input' }, 400);
+  const r = await tg(env, 'editMessageReplyMarkup', { chat_id: env.TGPOST_CHANNEL || '@psshopgo', message_id: msg, reply_markup: kb([[linkButton({ text, url, style: b.style })]]) });
+  return json({ ok: !!r.ok, error: r.description, button: r.result?.reply_markup?.inline_keyboard?.[0]?.[0] }, 200);
 }
 
 async function handleAgentSay(req, env) {
@@ -2286,6 +2298,7 @@ export default {
     if (req.method === 'POST' && pathname === '/tgpost/register-gh') return handleTgPostRegisterGh(req, env);
     if (req.method === 'POST' && pathname === '/tgpost/preview') return handleAgentPreview(req, env);
     if (req.method === 'POST' && pathname === '/tgpost/say') return handleAgentSay(req, env);
+    if (req.method === 'POST' && pathname === '/tgpost/button') return handleAgentButton(req, env);
     if (req.method === 'POST' && pathname === '/tgpost/review') return handleAgentReview(req, env);
     if (req.method === 'POST' && pathname === '/tgpost/report') return handleAgentReport(req, env);
     if (req.method === 'POST' && pathname === '/tgpost/index') return handleAgentIndex(req, env);

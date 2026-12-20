@@ -47,3 +47,11 @@ test('чужой пост канала не считается вышедшим,
 test('нет права редактировать: предупреждение', () => run(async ({ calls, preview }) => {
   const d = await preview(true); assert.equal(d.canEdit, false); assert.match(calls.at(-1).body.text, /Изменять сообщения/);
 }, { canEdit: false }));
+test('кнопка у вышедшего поста: только с ключом агента, цвет уходит в Telegram', () => run(async ({ env, calls }) => {
+  const send = (auth, style) => W.fetch(post('/tgpost/button', { msg: 1459, text: 'Вступить в группу', url: URL_, style }, { Authorization: auth }), env, ctx);
+  assert.equal((await send('Bearer чужой'.replace('чужой', 'bad'), 'primary')).status, 403); assert.equal(calls.length, 0);
+  await send('Bearer test-gh', 'primary');
+  assert.equal(calls.at(-1).method, 'editMessageReplyMarkup'); assert.equal(calls.at(-1).body.message_id, 1459);
+  assert.deepEqual(rows(calls.at(-1))[0][0], { text: 'Вступить в группу', url: URL_, style: 'primary' });
+  await send('Bearer test-gh', 'pink'); assert.equal(rows(calls.at(-1))[0][0].style, undefined);
+}));
