@@ -199,6 +199,7 @@ def icon(name, cls=''):
 NAV = [('catalog', '/catalog/', 'Каталог'), ('subs', '/subscriptions/', 'Подписки'), ('rent', '/rent/', 'Аренда PS5'), ('prime', '/prime/', 'Консоли и аксессуары'), ('install', '/install/', 'Установка'), ('reviews', '/reviews/', 'Отзывы'), ('promos', '/promos/', 'Акции'), ('about', '/about/', 'О нас')]
 
 
+RENT_ACTIVE = json.load(open(os.path.join(ROOT, 'data', 'services.json'), encoding='utf-8'))['rent'].get('active', True)  # выключатель аренды PS5: data/services.json -> rent.active
 PROMO_ACTIVE = any(p['active'] for p in load_promos())  # нет действующих акций — ссылку «Акции» в меню не показываем
 
 
@@ -216,7 +217,7 @@ TG_BOOT = ("<script>(function(){try{var h=location.hash,k='ps.tg',d=null,s=sessi
 
 def layout(*, title, desc, body, path, page='', og_image=None, og_type='website', extra_head='', lcp=None):
     og = og_image or f'{SITE_URL}/static/img/og-default.jpg'
-    nav = ''.join(f'<a href="{href}"{" aria-current=\"page\"" if key == page else ""}{" class=\"nav-prime\"" if key == "prime" else ""}>{icon("crown") if key == "prime" else ""}{label}</a>' for key, href, label in NAV if key != 'promos' or PROMO_ACTIVE or page == 'promos')
+    nav = ''.join(f'<a href="{href}"{" aria-current=\"page\"" if key == page else ""}{" class=\"nav-prime\"" if key == "prime" else ""}>{icon("crown") if key == "prime" else ""}{label}</a>' for key, href, label in NAV if (key != 'promos' or PROMO_ACTIVE or page == 'promos') and (key != 'rent' or RENT_ACTIVE))
     return f'''<!doctype html>
 <html lang="ru" translate="no">
 <head>
@@ -276,7 +277,7 @@ def layout(*, title, desc, body, path, page='', og_image=None, og_type='website'
 {cart_drawer()}
 {prime_mgr_fab() if page == 'prime' else ''}{chat_widget()}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script>window.PS={{base:{json.dumps(BASE)},api:{json.dumps(ORDER_API.rstrip('/'))},manager:{json.dumps(CONTACTS["manager"])},bot:"https://t.me/psshop_zayavki_bot"}};</script>
+<script>window.PS={{base:{json.dumps(BASE)},api:{json.dumps(ORDER_API.rstrip('/'))},manager:{json.dumps(CONTACTS["manager"])},bot:"https://t.me/psshop_zayavki_bot",rent:{json.dumps(RENT_ACTIVE)}}};</script>
 <script src="/static/app.js?v={VERSION}" defer></script>
 </body>
 </html>
@@ -296,8 +297,7 @@ def footer():
       <ul>
         <li><a href="/catalog/">Каталог игр</a></li>
         <li><a href="/subscriptions/">Подписки PS Plus и EA Play</a></li>
-        <li><a href="/rent/">Аренда PS5</a></li>
-        <li><a href="/prime/">Консоли и аксессуары</a></li>
+{'        <li><a href="/rent/">Аренда PS5</a></li>' + chr(10) if RENT_ACTIVE else ''}        <li><a href="/prime/">Консоли и аксессуары</a></li>
         <li><a href="/install/">Как происходит установка</a></li>
         <li><a href="/reviews/">Отзывы</a></li>
         <li><a href="/about/">О нас</a></li>
@@ -572,19 +572,20 @@ def page_home(games):
   <div class="perk glass"><div class="perk-ic">{icon('chat')}</div><div><b>На связи 24/7</b><span>Поможем и после покупки</span></div></div>
   <div class="perk glass"><div class="perk-ic">{icon('pad')}</div><div><b>{len(games)} игр</b><span>Для PS4 и PS5</span></div></div>
 </section>'''
-    promo = f'''<section class="sec wrap promo">
-  <a class="promo-card glass" href="/subscriptions/">
-    <h3 class="with-plus">PS Plus Essential{PLUS_ICON}</h3>
-    <p>Сотни игр по подписке, онлайн с друзьями и облачные сохранения. Есть EA Play.</p>
-    <div class="big-num grad-text">269&nbsp;000<small>сум / месяц</small></div>
-    <span class="btn btn-sm">Выбрать подписку</span>
-  </a>
+    rent_card = f'''
   <a class="promo-card glass is-blue" href="/rent/">
     <h3>Аренда PS5</h3>
     <p>Привезём консоль с двумя джойстиками, установим и настроим у вас дома в Ташкенте.</p>
     <div class="big-num grad-text">{money(rent_day).replace(" ", "&nbsp;")}<small>сум / сутки</small></div>
     <span class="btn btn-sm">Смотреть цены</span>
-  </a>
+  </a>''' if RENT_ACTIVE else ''
+    promo = f'''<section class="sec wrap promo{'' if RENT_ACTIVE else ' is-single'}">
+  <a class="promo-card glass" href="/subscriptions/">
+    <h3 class="with-plus">PS Plus Essential{PLUS_ICON}</h3>
+    <p>Сотни игр по подписке, онлайн с друзьями и облачные сохранения. Есть EA Play.</p>
+    <div class="big-num grad-text">269&nbsp;000<small>сум / месяц</small></div>
+    <span class="btn btn-sm">Выбрать подписку</span>
+  </a>{rent_card}
 </section>'''
     pre = [g for g in pre if g['id'] != 'grand-theft-auto-vi']
     prime_banner = prime_home_banner()
@@ -594,12 +595,12 @@ def page_home(games):
         + shelf('До 200 000 сум', cheap, '/catalog/?sort=price') + reviews_block(load_reviews()) + shelf('Для VR', vr, '/catalog/?f=vr') + extra_services_block() + guarantees_block()
     # JSON-LD главной: только то, что уже есть на сайте (название, адрес, логотип, ссылки на Telegram, город Ташкент)
     ld = [{'@context': 'https://schema.org', '@type': 'Organization', 'name': 'PS SHOP', 'url': f'{SITE_URL}/', 'logo': f'{SITE_URL}/static/img/icon-512.png',
-           'description': 'Цифровые игры и подписки для PS4 и PS5, аренда PS5 в Ташкенте',
+           'description': 'Цифровые игры и подписки для PS4 и PS5, аренда PS5 в Ташкенте' if RENT_ACTIVE else 'Цифровые игры и подписки для PS4 и PS5 в Ташкенте',
            'areaServed': {'@type': 'City', 'name': 'Ташкент'}, 'sameAs': [CONTACTS['channel'], CONTACTS['community'], CONTACTS['instagram']]},
           {'@context': 'https://schema.org', '@type': 'WebSite', 'name': 'PS SHOP', 'url': f'{SITE_URL}/', 'inLanguage': ['uz', 'ru']}]
     head = ''.join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>\n' for x in ld)
     return layout(title='PS SHOP — игры для PS4 и PS5 в Ташкенте', path='/', page='home', lcp='/static/covers/grand-theft-auto-vi.webp' if gta else None,
-                  desc=f'{len(games)} цифровых игр для PlayStation 4 и 5, подписки PS Plus и аренда PS5. Подключим дистанционно, гарантия, на связи 24/7.',
+                  desc=f'{len(games)} цифровых игр для PlayStation 4 и 5, {'подписки PS Plus и аренда PS5' if RENT_ACTIVE else 'подписки PS Plus и EA Play'}. Подключим дистанционно, гарантия, на связи 24/7.',
                   body=body, extra_head=head)
 
 
@@ -833,7 +834,17 @@ def page_subs(sv):
                   desc='PS Plus Essential, Extra и Deluxe (Premium) на 1, 3 и 12 месяцев, EA Play. Цены в сумах, подключим дистанционно.', body=body)
 
 
+def page_rent_closed():
+    # аренда выключена: старые ссылки открываются, но ничего не предлагаем; из поиска страницу убираем
+    body = '''<div class="wrap"><div class="empty glass" style="margin-top:60px"><h1 style="font-size:26px">В аренду сейчас нет</h1><p>Зато есть игры и подписки для PS4 и PS5.</p>
+<a class="btn btn-main" href="/catalog/">Открыть каталог</a></div></div>'''
+    return layout(title='В аренду сейчас нет — PS SHOP', path='/rent/', page='rent', desc='В аренду сейчас нет. Смотрите каталог игр PS SHOP.',
+                  body=body, extra_head='<meta name="robots" content="noindex, follow">\n')
+
+
 def page_rent(sv):
+    if not RENT_ACTIVE:
+        return page_rent_closed()
     r = sv['rent']
 
     def table(rows, title):
@@ -1398,7 +1409,7 @@ def main():
     rows += prime_catalog_rows()
     write('static/catalog.json', json.dumps(rows, ensure_ascii=False, separators=(',', ':')))
     write('static/sub-games.json', json.dumps(sub_games_json(), ensure_ascii=False, separators=(',', ':')))
-    urls = ['/', '/catalog/', '/subscriptions/', '/rent/', '/prime/', '/install/', '/reviews/', '/about/', '/promos/'] + [f'/prime/{x["id"]}/' for x in pr['items']] + [f'/game/{g["id"]}/' for g in games]
+    urls = ['/', '/catalog/', '/subscriptions/'] + (['/rent/'] if RENT_ACTIVE else []) + ['/prime/', '/install/', '/reviews/', '/about/', '/promos/'] + [f'/prime/{x["id"]}/' for x in pr['items']] + [f'/game/{g["id"]}/' for g in games]
     write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
           + ''.join(f'<url><loc>{SITE_URL}{u}</loc></url>\n<url><loc>{SITE_URL}/ru{u}</loc></url>\n' for u in urls) + '</urlset>\n')
     # подтверждение прав в Яндекс Вебмастере (файл в корне сайта)

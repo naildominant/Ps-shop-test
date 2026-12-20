@@ -146,6 +146,10 @@ UZ = {
     'PS Plus Essential, Extra и Deluxe (Premium) на 1, 3 и 12 месяцев, EA Play. Цены в сумах, подключим дистанционно.':
         'PS Plus Essential, Extra va Deluxe (Premium) 1, 3 va 12 oyga, EA Play. Narxlar so‘mda, masofadan ulab beramiz.',
     # аренда
+    'В аренду сейчас нет': 'Hozircha ijaraga yo‘q',
+    'В аренду сейчас нет — PS SHOP': 'Hozircha ijaraga yo‘q — PS SHOP',
+    'В аренду сейчас нет. Смотрите каталог игр PS SHOP.': 'Hozircha ijaraga yo‘q. PS SHOP o‘yinlar katalogini ko‘ring.',
+    'Зато есть игры и подписки для PS4 и PS5.': 'Lekin PS4 va PS5 uchun o‘yinlar va obunalar bor.',
     'Аренда PS5 в Ташкенте — PS SHOP': 'Toshkentda PS5 ijarasi — PS SHOP',
     'Привезём PlayStation 5, установим и настроим у вас дома. Отлично для вечера с друзьями или турнира в FC.':
         'PlayStation 5 ni olib kelamiz, uyingizda o‘rnatib, sozlab beramiz. Do‘stlar bilan kecha yoki FC turniri uchun ajoyib.',
@@ -254,6 +258,8 @@ PATTERNS = [
      lambda m: f'{m.group(1)} — {m.group(2).replace(" и ", " va ")} uchun {m.group(4)} so‘m{" dan" if m.group(3) else ""}. {UZ.get(m.group(5), m.group(5))}. Masofadan ulab beramiz, kafolat, 24/7 aloqadamiz.'),
     (r'^(\d+) цифровых игр для PlayStation 4 и 5, подписки PS Plus и аренда PS5\. Подключим дистанционно, гарантия, на связи 24/7\.$',
      r'PlayStation 4 va 5 uchun \1 ta raqamli o‘yin, PS Plus obunalari va PS5 ijarasi. Masofadan ulab beramiz, kafolat, 24/7 aloqadamiz.'),
+    (r'^(\d+) цифровых игр для PlayStation 4 и 5, подписки PS Plus и EA Play\. Подключим дистанционно, гарантия, на связи 24/7\.$',
+     r'PlayStation 4 va 5 uchun \1 ta raqamli o‘yin, PS Plus va EA Play obunalari. Masofadan ulab beramiz, kafolat, 24/7 aloqadamiz.'),
     (r'^(\d+) игр для PlayStation 4 и 5 с ценами в сумах\. Поиск, фильтры, предзаказы и хиты\.$',
      r'PlayStation 4 va 5 uchun \1 ta o‘yin, narxlar so‘mda. Qidiruv, filtrlar, oldindan buyurtmalar va xitlar.'),
 ]

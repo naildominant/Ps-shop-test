@@ -553,6 +553,7 @@
     const log = $('#chat-log'); const chips = $('#chat-chips'); const input = $('#chat-input');
     const QUICK = UZ ? ['Qanday sotib olaman?', 'Qanday o‘rnataman?', 'Kafolat', 'GTA 6 qancha turadi?', 'PS Plus', 'PS5 ijarasi', 'To‘lov', 'Menejerga yozish']
       : ['Как купить?', 'Как установить?', 'Гарантия', 'Сколько стоит GTA 6?', 'PS Plus', 'Аренда PS5', 'Оплата', 'Написать менеджеру'];
+    if (PS.rent === false) QUICK.splice(5, 1); // аренда выключена (data/services.json, rent.active)
     const tgLink = (text) => `${PS.manager}?text=${encodeURIComponent(text)}`;
     const tgA = (text, label) => `<a href="${tgLink(text)}" target="_blank" rel="noopener" data-track="chat_to_tg">${label}</a>`;
     let opened = false;
@@ -605,6 +606,7 @@
         return bot(T(`Оплату обсудим в Telegram при оформлении заказа: ${tgA('Здравствуйте! Подскажите, как оплатить заказ?', 'спросить про оплату')}`, `To‘lovni buyurtma paytida Telegramda kelishamiz: ${tgA('Assalomu alaykum! Buyurtmani qanday to‘lasam bo‘ladi?', 'to‘lov haqida so‘rash')}`));
       }
       if (has('аренд', 'прокат', 'напрокат', 'арендовать', 'ijara', 'ijaraga', 'prokat')) {
+        if (PS.rent === false) return bot(T(`В аренду сейчас нет к сожалению.\n<a href="${P}/catalog/">Каталог игр</a>`, `Afsuski, hozircha ijaraga yo‘q.\n<a href="${P}/catalog/">O‘yinlar katalogi</a>`));
         return bot(T(`Аренда PS5 в Ташкенте: от 200 000 ${CUR} в сутки при аренде на 7 дней, сутки — 300 000 ${CUR}. Привезём, установим и настроим.\n<a href="${P}/rent/">Все цены на аренду</a> · ${tgA('Здравствуйте! Хочу арендовать PS5.', 'забронировать')}`, `Toshkentda PS5 ijarasi: 7 kunlik ijarada sutkasiga 200 000 ${CUR} dan, 1 sutka — 300 000 ${CUR}. Olib kelamiz, o‘rnatib, sozlab beramiz.\n<a href="${P}/rent/">Ijaraning barcha narxlari</a> · ${tgA('Assalomu alaykum! PS5 ijaraga olmoqchiman.', 'band qilish')}`));
       }
       if (has('ps plus', 'psplus', 'пс плюс', 'плюс', 'подписк', 'ea play', 'еа плей', 'essential', 'extra', 'deluxe', 'premium', 'obuna', 'plus')) {

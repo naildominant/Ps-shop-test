@@ -232,6 +232,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 
 /* ---------- промо ---------- */
 .promo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.promo.is-single { grid-template-columns: minmax(0, 1fr); }
 .promo-card { position: relative; overflow: hidden; padding: 26px; display: grid; gap: 12px; align-content: start; }
 .promo-card::before { content: ""; position: absolute; width: 360px; height: 360px; right: -140px; top: -160px; border-radius: 50%; background: radial-gradient(circle, rgba(140, 80, 255, .35), transparent 65%); pointer-events: none; }
 .promo-card.is-blue::before { background: radial-gradient(circle, rgba(43, 200, 255, .28), transparent 65%); }

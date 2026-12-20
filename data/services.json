@@ -16,6 +16,8 @@
       "Star Wars Squadrons", "UFC 4", "Mass Effect Legendary Edition", "Dragon Age: Inquisition", "It Takes Two", "A Way Out",
       "Unravel Two", "Apex Legends", "The Sims 4", "Plants vs. Zombies: Garden Warfare 2", "Lost in Random", "Wild Hearts"]},
   "rent": {
+    "_как_включить": "Аренда скрыта 21.12.2026 (решение Наиля). Вернуть: active = true, сайт пересоберётся сам.",
+    "active": false,
     "rental": [{"days": 1, "price": 300000}, {"days": 3, "price": 750000}, {"days": 5, "price": 1100000}, {"days": 7, "price": 1400000}],
     "extension": [{"days": 1, "price": 270000}, {"days": 3, "price": 675000}, {"days": 5, "price": 990000}, {"days": 7, "price": 1260000}],
     "booking": 50000,
