@@ -185,6 +185,12 @@
   "score": 1.0,
   "source": "steam"
  },
+ "avowed": {
+  "appid": 2457220,
+  "match": "Avowed",
+  "score": 1.0,
+  "source": "steam"
+ },
  "baldur-s-gate-3": {
   "appid": 1086940,
   "match": "Baldur's Gate 3",
@@ -1648,6 +1654,12 @@
   "match": "STRIDE: Fates",
   "score": 1.0,
   "source": "steam"
+ },
+ "stupid-never-dies": {
+  "match": "Stupid Never Dies",
+  "score": 1.0,
+  "source": "wikipedia",
+  "url": "https://upload.wikimedia.org/wikipedia/en/e/ea/Stupid_Never_Dies.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
  },
  "subnautica": {
   "appid": 264710,
