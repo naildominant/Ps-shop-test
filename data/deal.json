@@ -1,18 +1,18 @@
 {
- "date": "2026-12-19",
- "id": "resident-evil-4",
- "title": "RESIDENT EVIL 4",
+ "date": "2026-12-20",
+ "id": "detroit-become-human",
+ "title": "Detroit: Become Human",
  "pct": 30,
- "until": "2026-12-20T03:00:00+05:00",
- "post": 1450,
+ "until": "2026-12-21T03:00:00+05:00",
+ "post": 1457,
  "prices": {
   "PS4": [
-   259000,
-   181000
+   318000,
+   222000
   ],
   "PS5": [
-   289000,
-   202000
+   318000,
+   222000
   ]
  }
 }
