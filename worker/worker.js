@@ -928,7 +928,7 @@ async function handleTgPost(req, env, ctx) {
       }
     }
     const pend = env.STORE ? JSON.parse(await env.STORE.get('tgpost:pending') || 'null') : null;
-    if (pend && ours && !cp.media_group_id && (!pend.key || pend.key === key)) {
+    if (pend && ours && !cp.media_group_id && key && pend.key === key) {
       const link = `https://t.me/${channel}/${cp.message_id}`;
       await setStatus(env, pend.post, { status: 'published', link });
       await env.STORE.delete('tgpost:pending');
