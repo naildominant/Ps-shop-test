@@ -875,6 +875,12 @@ async function tg(env, method, body, token) {
   return call(body);
 }
 const kb = (rows) => ({ inline_keyboard: rows });
+// Пост с кнопкой-ссылкой (posts/<папка>/button.json): под превью только «Да / Нет», кнопку в канале ставит бот по channel_post.
+// Свой пост в канале узнаём по тексту (буквы и цифры), а не по порядку: иначе чужой отложенный пост считался «вышедшим» (20.12).
+const textKey = (s) => String(s || '').replace(/<[^>]+>/g, '').replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n))).replace(/&(lt|gt|amp|quot);/g, ' ').replace(/[^\p{L}\p{N}]/gu, '');
+const btnList = async (env) => JSON.parse(await env.STORE.get('tgpost:btn') || '[]').filter((b) => Date.now() - b.ts < 30 * 864e5);
+const saveBtns = (env, list) => env.STORE.put('tgpost:btn', JSON.stringify(list.slice(-20)));
+const yesNoKb = (post) => kb([[{ text: '✅ Да', callback_data: `go::${post}`.slice(0, 64) }, { text: '❌ Нет', callback_data: `no::${post}`.slice(0, 64) }]]);
 const ctrlKb = (post) => kb([[{ text: '✅ Опубликовать', callback_data: `go::${post}`.slice(0, 64) }], [{ text: '🕒 Отправить позже', callback_data: `later::${post}`.slice(0, 64) }], [{ text: '❌ Нужна доработка', callback_data: `no::${post}`.slice(0, 64) }], [{ text: '📲 Только в историю', callback_data: `sonly::${post}`.slice(0, 64) }], [{ text: '🗑 Отменить пост', callback_data: `del::${post}`.slice(0, 64) }]]);
 async function setStatus(env, post, patch) {
   if (!env.STORE || !post) return;
@@ -911,8 +917,18 @@ async function handleTgPost(req, env, ctx) {
   if (cp) {
     const channel = (env.TGPOST_CHANNEL || '@psshopgo').replace('@', '').toLowerCase();
     if (env.STORE && String(cp.chat?.username || '').toLowerCase() === channel) await indexChannelPost(env, cp).catch(() => {});
+    const ours = env.STORE && String(cp.chat?.username || '').toLowerCase() === channel;
+    const key = textKey(cp.caption || cp.text);
+    if (ours && key) {
+      const list = await btnList(env), b = list.find((x) => x.key === key);
+      if (b) {
+        const r = await tg(env, 'editMessageReplyMarkup', { chat_id: cp.chat.id, message_id: cp.message_id, reply_markup: kb([[{ text: b.text, url: b.url }]]) });
+        if (r.ok) await saveBtns(env, list.filter((x) => x !== b));
+        else await say(env, owner, `⚠️ Пост вышел, но кнопка «${b.text}» не встала: ${r.description}`);
+      }
+    }
     const pend = env.STORE ? JSON.parse(await env.STORE.get('tgpost:pending') || 'null') : null;
-    if (pend && String(cp.chat?.username || '').toLowerCase() === channel && !cp.media_group_id) {
+    if (pend && ours && !cp.media_group_id && (!pend.key || pend.key === key)) {
       const link = `https://t.me/${channel}/${cp.message_id}`;
       await setStatus(env, pend.post, { status: 'published', link });
       await env.STORE.delete('tgpost:pending');
@@ -1113,7 +1129,7 @@ async function publishAsOwner(env, q, chat, mid, post) {
   });
   if (r.status !== 204) {
     await env.STORE.delete(lock);
-    await tg(env, 'editMessageReplyMarkup', { chat_id: chat, message_id: mid, reply_markup: ctrlKb(post) });
+    await tg(env, 'editMessageReplyMarkup', { chat_id: chat, message_id: mid, reply_markup: (await btnList(env)).some((b) => b.post === post) ? yesNoKb(post) : ctrlKb(post) });
     return answer(`Не получилось запустить публикацию (GitHub ${r.status})`, true);
   }
   // pending остаётся: когда пост появится в канале, обработчик channel_post сменит кнопки на «✅ Пост вышел»
@@ -1934,6 +1950,9 @@ async function handleAgentPreview(req, env) {
   const fd = await req.formData();
   const post = String(fd.get('post') || ''), html = String(fd.get('html') || ''), image = fd.get('image'), plain = String(fd.get('plain') || '').slice(0, 100), update = String(fd.get('update') || '').replace(/\D/g, '');
   if (!/^[\w.-]{1,80}$/.test(post) || !html) return json({ ok: false, error: 'bad input' }, 400);
+  const btnText = String(fd.get('button_text') || '').trim().slice(0, 64), btnUrl = String(fd.get('button_url') || '').trim();
+  const button = !update && btnText && /^https:\/\/\S{4,200}$/.test(btnUrl) ? { text: btnText, url: btnUrl } : null;
+  const linkKb = button ? kb([[button]]) : null;
   const chat = env.TGPOST_OWNER;
   // альбом (Наиль 15.12: прислал 9 картинок, в превью пришла одна): image + image2 … image10, порядок сохраняется
   const images = [image, ...Array.from({ length: 9 }, (_, i) => fd.get(`image${i + 2}`))].filter((x) => x && typeof x !== 'string');
@@ -1955,14 +1974,14 @@ async function handleAgentPreview(req, env) {
     } else if (images.length) {
       const f = new FormData();
       f.append('chat_id', chat); f.append('photo', images[0], images[0].name || 'image.jpg');
-      if (short) { f.append('caption', body); f.append('parse_mode', 'HTML'); }
+      if (short) { f.append('caption', body); f.append('parse_mode', 'HTML'); if (linkKb) f.append('reply_markup', JSON.stringify(linkKb)); }
       const r = await tgForm(env, 'sendPhoto', f);
       if (!r.ok) return { r };
       ids.push(r.result.message_id);
       photos = 1;
       if (short) return { r, ids };
     }
-    const r = await tg(env, 'sendMessage', { chat_id: chat, text: body, parse_mode: 'HTML', link_preview_options: { is_disabled: true } });
+    const r = await tg(env, 'sendMessage', { chat_id: chat, text: body, parse_mode: 'HTML', link_preview_options: { is_disabled: true }, ...(linkKb ? { reply_markup: linkKb } : {}) });
     if (r.ok) ids.push(r.result.message_id);
     return { r, ids };
   };
@@ -1985,15 +2004,25 @@ async function handleAgentPreview(req, env) {
     });
     return json({ ok: true, ...premInfo }, 200);
   }
+  // кнопка в канале: запоминаем до публикации и проверяем, что боту можно редактировать посты канала
+  const key = textKey(html), btns = (await btnList(env)).filter((b) => b.post !== post);
+  let canEdit = null, btnWarn = '';
+  if (button) {
+    btns.push({ post, key, ...button, ts: Date.now() });
+    const me = await tg(env, 'getChatMember', { chat_id: env.TGPOST_CHANNEL || '@psshopgo', user_id: Number((await botToken(env)).split(':')[0]) });
+    canEdit = !!(me.ok && (me.result.status === 'creator' || me.result.can_edit_messages));
+    if (!canEdit) btnWarn = `\n\n⚠️ Кнопка в канале не встанет: дайте боту в канале право «Изменять сообщения».`;
+  }
+  await saveBtns(env, btns);
   const c = await tg(env, 'sendMessage', {
-    chat_id: chat, reply_to_message_id: res.ids[0], text: '👆 Пост готов. Опубликовать в канал?' + plainNote,
-    reply_markup: ctrlKb(post),
+    chat_id: chat, reply_to_message_id: res.ids[0], text: '👆 Пост готов. Опубликовать в канал?' + btnWarn + plainNote,
+    reply_markup: button ? yesNoKb(post) : ctrlKb(post),
   });
-  await env.STORE.put('tgpost:pending', JSON.stringify({ post, chat, ctrl: c.result?.message_id, ids: res.ids, ts: Date.now() }), { expirationTtl: 60 * 60 * 48 });
+  await env.STORE.put('tgpost:pending', JSON.stringify({ post, chat, ctrl: c.result?.message_id, ids: res.ids, key, ts: Date.now() }), { expirationTtl: 60 * 60 * 48 });
   await env.STORE.put(`tgpost:ids:${post}`, JSON.stringify(res.ids), { expirationTtl: 60 * 60 * 24 * 7 });
   await remember(env, { result: `прислал превью поста ${post}` });
   await setStatus(env, post, { status: 'pending' });
-  return json({ ok: true, ...premInfo }, 200);
+  return json({ ok: true, ...premInfo, ...(button ? { button: true, canEdit } : {}) }, 200);
 }
 
 async function handleAgentSay(req, env) {
