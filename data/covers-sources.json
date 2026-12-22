@@ -609,6 +609,12 @@
   "score": 1.0,
   "source": "steam"
  },
+ "enshrouded": {
+  "appid": 1203620,
+  "match": "Enshrouded",
+  "score": 1.0,
+  "source": "steam"
+ },
  "expeditions-a-mudrunner-game": {
   "appid": 2477340,
   "match": "Expeditions: A MudRunner Game",
