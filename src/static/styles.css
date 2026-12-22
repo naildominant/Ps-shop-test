@@ -990,7 +990,7 @@ body:has(.chat:not([hidden])) .mgr { display: none; }
 
 /* ---------- большая акция на /promos/ ---------- */
 .ny-hero { position: relative; overflow: hidden; margin-top: 20px; padding: clamp(28px, 5vw, 64px); min-height: 300px; border: 1px solid var(--edge); border-radius: var(--r-lg);
-  background: url(/static/img/lenta-promo.webp) right -60px center / auto 150% no-repeat, linear-gradient(120deg, #0e0c2a, #140f45); }
+  background: url(/static/img/lenta-promo.webp) right -60px center / auto 150% no-repeat, linear-gradient(120deg, #0e0c2a, #140f45) 0 0; }
 .ny-hero > * { position: relative; }
 .ny-hero h1 { margin: 16px 0 10px; font: 800 clamp(32px, 6.4vw, 68px)/1 var(--f-display); letter-spacing: -.04em; }
 .ny-hero h1 .grad-text { display: block; padding-bottom: .08em; }
@@ -1029,7 +1029,8 @@ body:has(.chat:not([hidden])) .mgr { display: none; }
 @media (max-width: 900px) { .ny-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .ny-subs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) {
   .ny-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .ny-hero { background-position: right -170px center; }
+  .ny-hero { background-position: right -170px center, 0 0; padding-bottom: 206px; }
+  .ny-hero .ny-art { display: block; top: auto; bottom: -34px; right: 50%; transform: translateX(50%) scale(.68); transform-origin: bottom center; }
   .ny-item .price { font-size: 16px; } .ny-item .price small { display: none; }
   .ny-nav { gap: 6px; padding: 6px; } .ny-nav a { padding: 8px 4px; } .ny-nav b { font-size: 13px; } .ny-nav span { font-size: 12px; }
   .ny-sub { padding: 16px; } .ny-price { font-size: 20px; } .ny-sub .btn { padding: 0 12px; font-size: 14px; }
