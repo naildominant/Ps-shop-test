@@ -225,6 +225,12 @@
   "score": 1.0,
   "source": "steam"
  },
+ "beamng-drive": {
+  "appid": 284160,
+  "match": "BeamNG.drive",
+  "score": 1.0,
+  "source": "steam"
+ },
  "beast-of-reincarnation": {
   "match": "Beast of Reincarnation",
   "score": 1.0,
@@ -370,6 +376,12 @@
  "cherepashki-nindzya-the-cowabunga-collection": {
   "source": "channel",
   "why": "не найдено"
+ },
+ "clair-obscur-expedition-33": {
+  "appid": 1903340,
+  "match": "Clair Obscur: Expedition 33",
+  "score": 1.0,
+  "source": "steam"
  },
  "code-vein-ii": {
   "match": "Code Vein II",
