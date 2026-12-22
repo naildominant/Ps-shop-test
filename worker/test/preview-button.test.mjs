@@ -65,3 +65,15 @@ test('три кнопки к отложенному посту: запомнил
   assert.deepEqual(rows(calls.find((c) => c.method === 'editMessageReplyMarkup')), three);
   assert.equal((await send({ msg: 5, rows: [[{ text: 'x', url: 'http://bad' }]] })).ok, false);
 }));
+test('показ владельцу (look): пост с тремя кнопками, без «Опубликовать?» и без записи в очередь', () => run(async ({ env, calls }) => {
+  const three = [[{ text: 'A', url: 'https://psshop.uz/a', style: 'danger' }], [{ text: 'B', url: 'https://psshop.uz/b', style: 'primary' }], [{ text: 'C', url: 'https://psshop.uz/c', style: 'success' }]];
+  const send = async (r) => {
+    const f = new FormData(); f.append('post', 'p1'); f.append('html', HTML); f.append('look', '1'); f.append('rows', r); f.append('image', new Blob(['x']), 'image.jpg');
+    return (await W.fetch(new Request('https://psshop.psshop.workers.dev/tgpost/preview', { method: 'POST', headers: { Authorization: 'Bearer test-gh' }, body: f }), env, ctx)).json();
+  };
+  assert.equal((await send('мусор')).ok, false); assert.equal(calls.length, 0);
+  const d = await send(JSON.stringify(three)); assert.equal(d.ok, true); assert.equal(d.canEdit, true);
+  const p = calls.find((c) => c.method === 'sendPhoto'); assert.equal(String(p.body.chat_id), String(OWNER)); assert.deepEqual(rows(p), three);
+  assert.equal(calls.some((c) => c.method === 'sendMessage'), false);
+  assert.equal(await env.STORE.get('tgpost:pending'), null); assert.equal(await env.STORE.get('tgpost:btn'), null);
+}));

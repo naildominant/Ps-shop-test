@@ -1958,11 +1958,15 @@ async function handleAgentPreview(req, env) {
   if (!/^[\w.-]{1,80}$/.test(post) || !html) return json({ ok: false, error: 'bad input' }, 400);
   const btnText = String(fd.get('button_text') || '').trim().slice(0, 64), btnUrl = String(fd.get('button_url') || '').trim();
   const button = !update && btnText && /^https:\/\/\S{4,200}$/.test(btnUrl) ? linkButton({ text: btnText, url: btnUrl, style: String(fd.get('button_style') || '') }) : null;
-  const linkKb = button ? kb([[button]]) : null;
+  // look=1: просто показать владельцу пост с кнопками (rows = JSON), без «Опубликовать?» и без записи в очередь
+  const look = fd.get('look') === '1';
+  let lookRows = []; if (look) { try { lookRows = btnRows({ rows: JSON.parse(String(fd.get('rows') || '[]')) }); } catch { /* пустой список ниже = ошибка */ } }
+  if (look && !lookRows.length) return json({ ok: false, error: 'bad rows' }, 400);
+  const linkKb = look ? kb(lookRows) : button ? kb([[button]]) : null;
   const chat = env.TGPOST_OWNER;
   // альбом (Наиль 15.12: прислал 9 картинок, в превью пришла одна): image + image2 … image10, порядок сохраняется
   const images = [image, ...Array.from({ length: 9 }, (_, i) => fd.get(`image${i + 2}`))].filter((x) => x && typeof x !== 'string');
-  await clearWait(env);
+  if (!look) await clearWait(env);
   let photos = 0; // сколько картинок реально ушло владельцу (bot.py сверяет с папкой поста)
   const send = async (body) => {
     const ids = [];
@@ -1996,6 +2000,10 @@ async function handleAgentPreview(req, env) {
   let res = await send(ps.html), firstErr = '';
   if (!res.r.ok) { firstErr = res.r.description || ''; res = await send(ps.html.replace(/<tg-emoji[^>]*>(.*?)<\/tg-emoji>/g, '$1')); } // запасной вариант: обычные эмодзи
   if (!res.r.ok) return json({ ok: false, error: res.r.description, firstErr }, 502);
+  if (look) {
+    const me = await tg(env, 'getChatMember', { chat_id: env.TGPOST_CHANNEL || '@psshopgo', user_id: Number((await botToken(env)).split(':')[0]) });
+    return json({ ok: true, photos, rows: res.r.result?.reply_markup?.inline_keyboard, canEdit: !!(me.ok && (me.result.status === 'creator' || me.result.can_edit_messages)) }, 200);
+  }
   const got = premCount(res.r);
   const premInfo = { photos, want, prem: got, dropped: ps.dropped, firstErr };
   const premWarn = (want && got < want) ? `\n\n⚠️ Премиум-эмоджи: ${got} из ${want}${ps.dropped.length ? ` (Telegram не знает id: ${ps.dropped.join(', ')})` : ''}${firstErr ? ` — ошибка: ${firstErr}` : ''}` : '';
