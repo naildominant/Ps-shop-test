@@ -540,7 +540,7 @@ def promo_showcase(p, by_id, sv):
     link = f'<a class="link-quiet" href="{CONTACTS["channel"]}/{p["post"]}" target="_blank" rel="noopener">{icon("tg")}Пост в канале</a>' if p.get('post') else ''
     return f'''<section class="ny-hero"><div class="ny-snow" aria-hidden="true">{flakes}</div><span class="tag tag-sale">Действует до {until}</span>
   <h1>Новогодние <span class="grad-text">скидки</span></h1><p>Новинки, топовые игры и подписки по праздничным ценам.</p>{link}<div class="ny-art" aria-hidden="true">{art}</div></section>
-<nav class="ny-nav" aria-label="Разделы акции">{nav}</nav>{body}'''
+<nav class="ny-nav" aria-label="Разделы акции">{nav}</nav>{body}<script>(function(){{var e=/^#(novinki|top20|podpiski)$/.test(location.hash)&&document.getElementById(location.hash.slice(1)),stop=0;if(!e)return;function go(){{if(!stop)e.scrollIntoView({{behavior:'instant',block:'start'}})}}['wheel','touchstart','keydown','pointerdown'].forEach(function(n){{addEventListener(n,function(){{stop=1}},{{passive:true,once:true}})}});go();addEventListener('load',go);setTimeout(go,400);setTimeout(go,1200)}})()</script>'''
 
 
 def page_promos(games, sv):
