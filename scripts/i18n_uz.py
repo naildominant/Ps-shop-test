@@ -65,6 +65,10 @@ UZ = {
     'от': 'dan',
     'Новинки': 'Yangiliklar', 'Новинка': 'Yangi',
     'Акция': 'Aksiya',
+    'Новогодние': 'Yangi yil', 'скидки': 'chegirmalari', 'Другие акции': 'Boshqa aksiyalar', 'Разделы акции': 'Aksiya bo‘limlari',
+    'Новинки, топовые игры и подписки по праздничным ценам.': 'Yangi va top o‘yinlar hamda obunalar bayram narxlarida.',
+    'Новинки 2026': '2026 yangiliklari', 'с шикарной скидкой': 'ajoyib chegirma bilan', 'Топ 20 игр': 'Top 20 o‘yin', 'на супер скидке': 'super chegirmada',
+    'PS Plus и EA Play на 12 месяцев': '12 oylik PS Plus va EA Play', 'до −15%': '−15% gacha', 'до −20%': '−20% gacha',
     'Предзаказы': 'Oldindan buyurtmalar',
     'Сотни игр по подписке, онлайн с друзьями и облачные сохранения. Есть EA Play.':
         'Obuna bo‘yicha yuzlab o‘yinlar, do‘stlar bilan onlayn va bulutli saqlash. EA Play ham bor.',

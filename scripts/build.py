@@ -511,10 +511,45 @@ def page_about():
                   desc='PS SHOP — сообщество игроков из Ташкента. Цифровые игры и подписки для PS4 и PS5, работаем более 3 лет.', body=body)
 
 
-def page_promos(games):
+def promo_showcase(p, by_id, sv):
+    """Большая акция с разделами (promos_manual.json, "page"): на разделы #novinki, #top20, #podpiski ведут кнопки под постом канала."""
+    until = p['until_d'].strftime('%d.%m')
+
+    def grid(sec):
+        out = ''
+        for i, it in enumerate(x for x in p['items'] if x['sec'] == sec):
+            g = by_id.get(it['id'])
+            off = max((round((1 - o['price'] / o['old']) * 100) for o in g['opts'] if o.get('old')), default=0) if g else 0
+            if off:
+                out += f'<div class="ny-item">{card(g, lazy=not (sec == "new" and i < 4))}<span class="ny-off">−{off}%</span></div>'
+        return out
+    subs = ''
+    for s in sv['psplus'] + [sv['eaplay']]:
+        for m, old in s.get('old', {}).items():
+            plus = s['id'].startswith('ps-plus')
+            subs += f'''<article class="ny-sub glass"><span class="sub-kind">{'PS Plus' if plus else 'EA'}</span><h3>{E(s['name'])}</h3><p>{months(m)}</p>
+  <div class="ny-price"><s>{money(old)}</s><b class="grad-text">{money(s['prices'][m])}</b><small>сум</small></div>
+  <button class="btn btn-main" data-add="{s['id']}" data-opt="{months(m)}" data-label="В корзину">В корзину</button></article>'''
+    secs = [('novinki', 'Новинки 2026', 'с шикарной скидкой', 'до −15%', f'<div class="ny-grid">{grid("new")}</div>'),
+            ('top20', 'Топ 20 игр', 'на супер скидке', 'до −20%', f'<div class="ny-grid">{grid("top")}</div>'),
+            ('podpiski', 'Подписки', 'PS Plus и EA Play на 12 месяцев', 'до −20%', f'<div class="ny-subs">{subs}</div>')]
+    nav = ''.join(f'<a href="#{a}"><b>{t}</b><span>{o}</span></a>' for a, t, _, o, _ in secs)
+    flakes = ''.join(f'<i style="left:{(k * 37) % 100}%;--d:{7 + k % 6}s;--w:-{(k * 1.7) % 11:.1f}s;--s:{3 + k % 4}px"></i>' for k in range(22))
+    body = ''.join(f'''<section class="ny-sec" id="{a}"><header><h2>{t}</h2><p>{s}</p><span class="ny-pill">{o}</span></header>{c}</section>''' for a, t, s, o, c in secs)
+    art = ''.join(f'<img src="/static/covers/{x["id"]}.webp" alt="" width="300" height="400">' for x in p['items'][:3] if x['id'] in by_id)
+    link = f'<a class="link-quiet" href="{CONTACTS["channel"]}/{p["post"]}" target="_blank" rel="noopener">{icon("tg")}Пост в канале</a>' if p.get('post') else ''
+    return f'''<section class="ny-hero"><div class="ny-snow" aria-hidden="true">{flakes}</div><span class="tag tag-sale">Действует до {until}</span>
+  <h1>Новогодние <span class="grad-text">скидки</span></h1><p>Новинки, топовые игры и подписки по праздничным ценам.</p>{link}<div class="ny-art" aria-hidden="true">{art}</div></section>
+<nav class="ny-nav" aria-label="Разделы акции">{nav}</nav>{body}'''
+
+
+def page_promos(games, sv):
     by_id = {g['id']: g for g in games}
-    blocks = ''
+    blocks = big = ''
     for p in load_promos()[:8]:
+        if p['active'] and p.get('page') and not big:
+            big = promo_showcase(p, by_id, sv)
+            continue
         status = (f'<span class="tag tag-sale">Действует до {p["until_d"].strftime("%d.%m")}</span>' if p['active']
                   else '<span class="tag">Акция завершилась</span>')
         rows = ''
@@ -532,10 +567,10 @@ def page_promos(games):
   <div class="pr-list">{rows}</div>
   <a class="link-quiet" href="{CONTACTS['channel']}/{p['post']}" target="_blank" rel="noopener">{icon('tg')}Пост в канале</a>
 </section>'''
-    if not blocks:
+    if not blocks and not big:
         blocks = '<div class="empty glass"><h3>Сейчас акций нет</h3><p>Следите за каналом: скидки появляются там первыми.</p></div>'
     body = f'''<div class="wrap">
-  <div class="page-head"><h1>Акции</h1><p>Скидки из нашего Telegram-канала. Когда акция заканчивается, снова действует обычная цена.</p></div>
+  {big}<div class="page-head">{'<h2>Другие акции</h2>' if big else '<h1>Акции</h1>'}<p>Скидки из нашего Telegram-канала. Когда акция заканчивается, снова действует обычная цена.</p></div>
   <div class="promo-posts">{blocks}</div>
 </div>'''
     return layout(title='Акции и скидки на игры PS4 и PS5 — PS SHOP', path='/promos/', page='promos',
@@ -750,7 +785,15 @@ def page_game(g, games):
 
 
 def load_services():
-    return json.load(open(os.path.join(ROOT, 'data', 'services.json'), encoding='utf-8'))
+    sv = json.load(open(os.path.join(ROOT, 'data', 'services.json'), encoding='utf-8'))
+    for m in load_promos():  # действующая акция на подписки (data/promos_manual.json, "subs"): цена меняется, только если обычная прежняя
+        if m['active'] and m.get('subs'):
+            for p in sv['psplus'] + [sv['eaplay']]:
+                for term, (old, new) in m['subs'].get(p['id'], {}).items():
+                    if p['prices'].get(term) == old:
+                        p.setdefault('old', {})[term] = old
+                        p['prices'][term] = new
+    return sv
 
 
 def months(n):
@@ -818,7 +861,7 @@ def page_subs(sv):
             best = m == '12'
             rows += f'''<div class="sub-row{' is-best' if best else ''}">
   <div><b>{months(m)}</b>{'<span class="best-pill">Выгоднее всего</span>' if best else ''}</div>
-  <div class="sub-price num">{money(price)}<small>сум</small></div>
+  <div class="sub-price num">{f'<s>{money(p["old"][m])}</s> ' if p.get('old', {}).get(m) else ''}{money(price)}<small>сум</small></div>
   <button class="btn btn-sm{' btn-main' if best else ''}" data-add="{p['id']}" data-opt="{months(m)}" data-label="В корзину">В корзину</button>
 </div>'''
         about = f'<p>{E(p["about"])}</p>' if p.get('about') else ''
@@ -1402,7 +1445,7 @@ def main():
     write('install/index.html', page_install())
     write('reviews/index.html', page_reviews(load_reviews()))
     write('about/index.html', page_about())
-    write('promos/index.html', page_promos(games))
+    write('promos/index.html', page_promos(games, sv))
     # старые адреса игр-дублей (data/redirects.json: {"старый-id": "новый-id"}) ведут на оставленную карточку
     rd_file = os.path.join(ROOT, 'data', 'redirects.json')
     ids = {g['id'] for g in games}
@@ -1418,7 +1461,8 @@ def main():
     rows = catalog_json(games)
     for p in sv['psplus'] + [sv['eaplay']]:
         rows.append({'id': p['id'], 't': ('PS Plus ' if p['id'].startswith('ps-plus') else '') + p['name'], 'k': 'sub',
-                     'o': [[months(m), v] for m, v in p['prices'].items()], 'pl': [], 'm': min(p['prices'].values()), 'f': [], 's': ''})
+                     'o': [[months(m), v] for m, v in p['prices'].items()], 'pl': [], 'm': min(p['prices'].values()), 'f': [], 's': '',
+                     'od': {months(m): v for m, v in p.get('old', {}).items()}})
     rows += prime_catalog_rows()
     write('static/catalog.json', json.dumps(rows, ensure_ascii=False, separators=(',', ':')))
     write('static/sub-games.json', json.dumps(sub_games_json(), ensure_ascii=False, separators=(',', ':')))

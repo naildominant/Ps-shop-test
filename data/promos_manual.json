@@ -5,9 +5,11 @@
   "from": "2026-12-25T10:00:00+05:00",
   "until": "2027-01-05",
   "title": "Новогодние скидки",
+  "page": "new-year",
   "items": [
    {
     "id": "grand-theft-auto-vi",
+    "sec": "new",
     "old": 978000,
     "new": 839000,
     "plat": null,
@@ -24,6 +26,7 @@
    },
    {
     "id": "marvel-s-wolverine-deluxe",
+    "sec": "new",
     "old": 579000,
     "new": 499000,
     "plat": null,
@@ -36,6 +39,7 @@
    },
    {
     "id": "ea-sports-fc-27",
+    "sec": "new",
     "old": 579000,
     "new": 499000,
     "plat": null,
@@ -48,6 +52,7 @@
    },
    {
     "id": "resident-evil-9-requiem",
+    "sec": "new",
     "old": 623000,
     "new": 539000,
     "plat": null,
@@ -60,6 +65,7 @@
    },
    {
     "id": "ufc-6",
+    "sec": "new",
     "old": 599000,
     "new": 509000,
     "plat": null,
@@ -72,6 +78,7 @@
    },
    {
     "id": "onimusha-way-of-the-sword",
+    "sec": "new",
     "old": 609000,
     "new": 519000,
     "plat": null,
@@ -84,6 +91,7 @@
    },
    {
     "id": "call-of-duty-modern-warfare-4",
+    "sec": "new",
     "old": 639000,
     "new": 549000,
     "plat": null,
@@ -96,6 +104,7 @@
    },
    {
     "id": "nba-2k27",
+    "sec": "new",
     "old": 819000,
     "new": 699000,
     "plat": null,
@@ -108,6 +117,7 @@
    },
    {
     "id": "007-first-light",
+    "sec": "new",
     "old": 485000,
     "new": 419000,
     "plat": null,
@@ -120,6 +130,7 @@
    },
    {
     "id": "assassin-s-creed-black-flag-resynced",
+    "sec": "new",
     "old": 579000,
     "new": 499000,
     "plat": null,
@@ -132,6 +143,7 @@
    },
    {
     "id": "halo-campaign-evolved",
+    "sec": "new",
     "old": 479000,
     "new": 409000,
     "plat": null,
@@ -144,6 +156,7 @@
    },
    {
     "id": "phantom-blade-zero",
+    "sec": "new",
     "old": 519000,
     "new": 449000,
     "plat": null,
@@ -156,6 +169,7 @@
    },
    {
     "id": "the-blood-of-dawnwalker",
+    "sec": "new",
     "old": 679000,
     "new": 579000,
     "plat": null,
@@ -168,6 +182,7 @@
    },
    {
     "id": "crimson-desert",
+    "sec": "new",
     "old": 359000,
     "new": 309000,
     "plat": null,
@@ -180,6 +195,7 @@
    },
    {
     "id": "red-dead-redemption-2",
+    "sec": "top",
     "old": 189000,
     "new": 159000,
     "plat": null,
@@ -196,6 +212,7 @@
    },
    {
     "id": "gta-5",
+    "sec": "top",
     "old": 219000,
     "new": 179000,
     "plat": null,
@@ -212,6 +229,7 @@
    },
    {
     "id": "god-of-war-ragnarok",
+    "sec": "top",
     "old": 259000,
     "new": 209000,
     "plat": null,
@@ -228,6 +246,7 @@
    },
    {
     "id": "god-of-war-2018",
+    "sec": "top",
     "old": 239000,
     "new": 199000,
     "plat": null,
@@ -244,6 +263,7 @@
    },
    {
     "id": "spider-man-2",
+    "sec": "top",
     "old": 369000,
     "new": 299000,
     "plat": null,
@@ -256,6 +276,7 @@
    },
    {
     "id": "marvel-s-spider-man",
+    "sec": "top",
     "old": 239000,
     "new": 199000,
     "plat": null,
@@ -268,6 +289,7 @@
    },
    {
     "id": "the-last-of-us-part-1",
+    "sec": "top",
     "old": 298000,
     "new": 239000,
     "plat": null,
@@ -284,6 +306,7 @@
    },
    {
     "id": "the-last-of-us-part-2-remastered",
+    "sec": "top",
     "old": 319000,
     "new": 259000,
     "plat": null,
@@ -300,6 +323,7 @@
    },
    {
     "id": "ghost-of-tsushima",
+    "sec": "top",
     "old": 249000,
     "new": 199000,
     "plat": null,
@@ -316,6 +340,7 @@
    },
    {
     "id": "ghost-of-yotei",
+    "sec": "top",
     "old": 379000,
     "new": 309000,
     "plat": null,
@@ -328,6 +353,7 @@
    },
    {
     "id": "cyberpunk-2077",
+    "sec": "top",
     "old": 259000,
     "new": 209000,
     "plat": null,
@@ -344,6 +370,7 @@
    },
    {
     "id": "ved-mak-3-dikaya-ohota",
+    "sec": "top",
     "old": 249000,
     "new": 199000,
     "plat": null,
@@ -360,6 +387,7 @@
    },
    {
     "id": "elden-ring",
+    "sec": "top",
     "old": 329000,
     "new": 269000,
     "plat": null,
@@ -376,6 +404,7 @@
    },
    {
     "id": "hogwarts-legacy",
+    "sec": "top",
     "old": 319000,
     "new": 259000,
     "plat": null,
@@ -392,6 +421,7 @@
    },
    {
     "id": "resident-evil-4",
+    "sec": "top",
     "old": 259000,
     "new": 209000,
     "plat": null,
@@ -408,6 +438,7 @@
    },
    {
     "id": "it-takes-two",
+    "sec": "top",
     "old": 259000,
     "new": 209000,
     "plat": null,
@@ -424,6 +455,7 @@
    },
    {
     "id": "minecraft",
+    "sec": "top",
     "old": 189000,
     "new": 159000,
     "plat": null,
@@ -440,6 +472,7 @@
    },
    {
     "id": "fc-26",
+    "sec": "top",
     "old": 278000,
     "new": 229000,
     "plat": null,
@@ -456,6 +489,7 @@
    },
    {
     "id": "mortal-kombat-11-ultimate",
+    "sec": "top",
     "old": 198000,
     "new": 159000,
     "plat": null,
@@ -472,6 +506,7 @@
    },
    {
     "id": "call-of-duty-black-ops-6",
+    "sec": "top",
     "old": 239000,
     "new": 199000,
     "plat": null,
@@ -486,6 +521,32 @@
      ]
     }
    }
-  ]
+  ],
+  "subs": {
+   "ps-plus-essential": {
+    "12": [
+     629000,
+     509000
+    ]
+   },
+   "ps-plus-extra": {
+    "12": [
+     979000,
+     789000
+    ]
+   },
+   "ps-plus-deluxe": {
+    "12": [
+     1268000,
+     1019000
+    ]
+   },
+   "ea-play": {
+    "12": [
+     659000,
+     529000
+    ]
+   }
+  }
  }
 ]

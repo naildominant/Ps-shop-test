@@ -987,3 +987,50 @@ body:has(.chat:not([hidden])) .mgr { display: none; }
   .mgr-long { display: none; } .mgr-short { display: inline; }
   .mgr-fab { height: 40px; padding: 0 14px 0 11px; font-size: 13.5px; }
 }
+
+/* ---------- большая акция на /promos/ ---------- */
+.ny-hero { position: relative; overflow: hidden; margin-top: 20px; padding: clamp(28px, 5vw, 64px); min-height: 300px; border: 1px solid var(--edge); border-radius: var(--r-lg);
+  background: url(/static/img/lenta-promo.webp) right -60px center / auto 150% no-repeat, linear-gradient(120deg, #0e0c2a, #140f45); }
+.ny-hero > * { position: relative; }
+.ny-hero h1 { margin: 16px 0 10px; font: 800 clamp(32px, 6.4vw, 68px)/1 var(--f-display); letter-spacing: -.04em; }
+.ny-hero h1 .grad-text { display: block; padding-bottom: .08em; }
+.ny-hero p { max-width: 420px; margin: 0 0 14px; text-shadow: 0 2px 12px rgba(7, 6, 26, .9); }
+.ny-hero .ny-snow { position: absolute; inset: 0; pointer-events: none; }
+.ny-hero .ny-art { position: absolute; right: 70px; top: 50%; width: 460px; height: 300px; transform: translateY(-50%); }
+.ny-art img { position: absolute; top: 0; left: 125px; width: 210px; height: 280px; object-fit: cover; border-radius: 16px; box-shadow: 0 20px 50px rgba(0, 0, 0, .55); z-index: 2; }
+.ny-art img:nth-child(2) { left: 10px; top: 22px; transform: rotate(-9deg) scale(.9); z-index: 1; }
+.ny-art img:nth-child(3) { left: 240px; top: 22px; transform: rotate(9deg) scale(.9); z-index: 1; }
+@media (max-width: 1080px) { .ny-hero .ny-art { display: none; } }
+.ny-snow i { position: absolute; top: -10px; width: var(--s); height: var(--s); border-radius: 50%; background: #fff; opacity: .7; animation: ny-fall var(--d) linear var(--w) infinite; }
+@keyframes ny-fall { to { transform: translate(24px, 620px); } }
+@media (prefers-reduced-motion: reduce) { .ny-snow { display: none; } }
+.ny-nav { position: sticky; top: 72px; z-index: 5; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0 0; padding: 8px; border: 1px solid var(--edge); border-radius: var(--r); background: rgba(14, 12, 42, .92); }
+.ny-nav a { display: grid; gap: 2px; padding: 10px 14px; border-radius: var(--r-sm); background: var(--glass-hi); text-align: center; line-height: 1.2; }
+.ny-nav a:hover { background: var(--indigo); }
+.ny-nav span { color: #ff9db8; font-weight: 700; font-size: 14px; }
+.ny-sec { padding-top: 44px; scroll-margin-top: 110px; }
+.ny-sec header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin-bottom: 20px; }
+.ny-sec h2 { margin: 0; font: 800 clamp(24px, 4vw, 38px)/1.1 var(--f-display); letter-spacing: -.03em; }
+.ny-sec header p { margin: 0; color: var(--muted); }
+.ny-pill, .ny-off { border-radius: 99px; background: var(--sale); color: #2a0612; font-weight: 800; }
+.ny-pill { padding: 5px 14px; font-size: 15px; }
+.ny-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px 16px; }
+.ny-item { position: relative; }
+.ny-item .card-tags { display: none; }
+.ny-off { position: absolute; top: 10px; left: 10px; padding: 4px 10px; font-size: 14px; pointer-events: none; }
+.ny-subs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.ny-sub { display: grid; gap: 8px; padding: 22px; align-content: start; }
+.ny-sub h3, .ny-sub p { margin: 0; }
+.ny-sub p { color: var(--muted); }
+.ny-price { display: grid; font: 800 26px/1.2 var(--f-display); margin: 6px 0 8px; }
+.ny-price s { color: var(--faint); font: 600 15px var(--f-body); }
+.ny-price small { color: var(--muted); font: 600 13px var(--f-body); }
+.sub-price s { color: var(--faint); font: 600 13px var(--f-body); }
+@media (max-width: 900px) { .ny-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .ny-subs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) {
+  .ny-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ny-hero { background-position: right -170px center; }
+  .ny-item .price { font-size: 16px; } .ny-item .price small { display: none; }
+  .ny-nav { gap: 6px; padding: 6px; } .ny-nav a { padding: 8px 4px; } .ny-nav b { font-size: 13px; } .ny-nav span { font-size: 12px; }
+  .ny-sub { padding: 16px; } .ny-price { font-size: 20px; } .ny-sub .btn { padding: 0 12px; font-size: 14px; }
+}

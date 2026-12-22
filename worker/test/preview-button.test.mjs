@@ -3,7 +3,7 @@ import test from 'node:test'; import assert from 'node:assert/strict';
 import { loadWorker, makeEnv, OWNER, ctx, post } from './helpers.mjs';
 const W = await loadWorker();
 const HTML = '<tg-emoji emoji-id="1">✨</tg-emoji> <b>Открылся PS SHOP Prime</b> &amp; всё +998 99';
-const URL_ = 'https://t.me/psshopprime';
+let lastEnv; const URL_ = 'https://t.me/psshopprime';
 async function run(fn, { canEdit = true } = {}) {
   const calls = []; const real = globalThis.fetch; let id = 700;
   globalThis.fetch = async (url, init) => {
@@ -14,7 +14,7 @@ async function run(fn, { canEdit = true } = {}) {
     const result = method === 'getCustomEmojiStickers' ? [{ custom_emoji_id: '1' }] : method === 'getChatMember' ? { status: 'administrator', can_edit_messages: canEdit } : { message_id: ++id };
     return new Response(JSON.stringify({ ok: true, result }));
   };
-  const env = makeEnv({ TGPOST_OWNER: String(OWNER), TGPOST_SECRET: 'test' }); await env.STORE.put('tgpost:gh', 'test-gh'); await env.STORE.put('tgpost:wh1', '1');
+  const env = lastEnv = makeEnv({ TGPOST_OWNER: String(OWNER), TGPOST_SECRET: 'test' }); await env.STORE.put('tgpost:gh', 'test-gh'); await env.STORE.put('tgpost:wh1', '1');
   const preview = async (button) => {
     const f = new FormData(); f.append('post', 'p1'); f.append('html', HTML); f.append('image', new Blob(['x']), 'image.jpg');
     if (button) { f.append('button_text', 'Вступить в группу'); f.append('button_url', URL_); }
@@ -54,4 +54,14 @@ test('кнопка у вышедшего поста: только с ключо�
   assert.equal(calls.at(-1).method, 'editMessageReplyMarkup'); assert.equal(calls.at(-1).body.message_id, 1459);
   assert.deepEqual(rows(calls.at(-1))[0][0], { text: 'Вступить в группу', url: URL_, style: 'primary' });
   await send('Bearer test-gh', 'pink'); assert.equal(rows(calls.at(-1))[0][0].style, undefined);
+}));
+test('три кнопки к отложенному посту: запомнили и поставили, когда пост вышел', () => run(async ({ calls, channel }) => {
+  const three = [[{ text: 'A', url: 'https://psshop.uz/a', style: 'danger' }], [{ text: 'B', url: 'https://psshop.uz/b', style: 'primary' }], [{ text: 'C', url: 'https://psshop.uz/c', style: 'success' }]];
+  const send = async (b) => (await W.fetch(new Request('https://psshop.psshop.workers.dev/tgpost/button', { method: 'POST', headers: { Authorization: 'Bearer test-gh' }, body: JSON.stringify(b) }), { ...lastEnv }, ctx)).json();
+  assert.equal((await send({ post: 'ny', html: HTML, rows: three })).ok, true);
+  await channel('Чужой пост, совсем другой текст', 50);
+  assert.equal(calls.filter((c) => c.method === 'editMessageReplyMarkup').length, 0);
+  await channel('✨ Открылся PS SHOP Prime & всё +998 99', 51);
+  assert.deepEqual(rows(calls.find((c) => c.method === 'editMessageReplyMarkup')), three);
+  assert.equal((await send({ msg: 5, rows: [[{ text: 'x', url: 'http://bad' }]] })).ok, false);
 }));

@@ -882,6 +882,10 @@ const btnList = async (env) => JSON.parse(await env.STORE.get('tgpost:btn') || '
 const saveBtns = (env, list) => env.STORE.put('tgpost:btn', JSON.stringify(list.slice(-20)));
 const BTN_STYLES = ['primary', 'success', 'danger']; // цвет кнопки: синяя / зелёная / красная
 const linkButton = ({ text, url, style }) => ({ text, url, ...(BTN_STYLES.includes(style) ? { style } : {}) });
+// Кнопки поста: одна ({text, url, style}) или несколько рядов ({rows: [[{text, url, style}]]}), до 4 рядов по 3.
+const btnOk = (b) => b && String(b.text || '').trim() && /^https:\/\/\S{4,200}$/.test(String(b.url || ''));
+const btnRows = (b) => (Array.isArray(b.rows) ? b.rows : [[b]]).slice(0, 4).map((row) => (Array.isArray(row) ? row : [row]).filter(btnOk).slice(0, 3)
+  .map((x) => linkButton({ text: String(x.text).trim().slice(0, 64), url: x.url, style: x.style }))).filter((row) => row.length);
 const yesNoKb = (post) => kb([[{ text: '✅ Да', callback_data: `go::${post}`.slice(0, 64) }, { text: '❌ Нет', callback_data: `no::${post}`.slice(0, 64) }]]);
 const ctrlKb = (post) => kb([[{ text: '✅ Опубликовать', callback_data: `go::${post}`.slice(0, 64) }], [{ text: '🕒 Отправить позже', callback_data: `later::${post}`.slice(0, 64) }], [{ text: '❌ Нужна доработка', callback_data: `no::${post}`.slice(0, 64) }], [{ text: '📲 Только в историю', callback_data: `sonly::${post}`.slice(0, 64) }], [{ text: '🗑 Отменить пост', callback_data: `del::${post}`.slice(0, 64) }]]);
 async function setStatus(env, post, patch) {
@@ -924,9 +928,9 @@ async function handleTgPost(req, env, ctx) {
     if (ours && key) {
       const list = await btnList(env), b = list.find((x) => x.key === key);
       if (b) {
-        const r = await tg(env, 'editMessageReplyMarkup', { chat_id: cp.chat.id, message_id: cp.message_id, reply_markup: kb([[linkButton(b)]]) });
+        const r = await tg(env, 'editMessageReplyMarkup', { chat_id: cp.chat.id, message_id: cp.message_id, reply_markup: kb(btnRows(b)) });
         if (r.ok) await saveBtns(env, list.filter((x) => x !== b));
-        else await say(env, owner, `⚠️ Пост вышел, но кнопка «${b.text}» не встала: ${r.description}`);
+        else await say(env, owner, `⚠️ Пост вышел, но кнопка «${b.text || 'ссылки'}» не встала: ${r.description}`);
       }
     }
     const pend = env.STORE ? JSON.parse(await env.STORE.get('tgpost:pending') || 'null') : null;
@@ -2031,10 +2035,18 @@ async function handleAgentPreview(req, env) {
 async function handleAgentButton(req, env) {
   if (!(await agentAuth(req, env))) return json({ ok: false }, 403);
   const b = await req.json().catch(() => ({}));
-  const msg = Number(b.msg), text = String(b.text || '').trim().slice(0, 64), url = String(b.url || '').trim();
-  if (!Number.isInteger(msg) || msg <= 0 || !text || !/^https:\/\/\S{4,200}$/.test(url)) return json({ ok: false, error: 'bad input' }, 400);
-  const r = await tg(env, 'editMessageReplyMarkup', { chat_id: env.TGPOST_CHANNEL || '@psshopgo', message_id: msg, reply_markup: kb([[linkButton({ text, url, style: b.style })]]) });
-  return json({ ok: !!r.ok, error: r.description, button: r.result?.reply_markup?.inline_keyboard?.[0]?.[0] }, 200);
+  const rows = btnRows(b), msg = Number(b.msg);
+  if (!rows.length) return json({ ok: false, error: 'bad input' }, 400);
+  if (b.html && b.post) { // пост стоит в отложенных Telegram: запоминаем кнопки, встанут сами, когда он выйдет (channel_post)
+    const key = textKey(b.html), post = String(b.post).slice(0, 64);
+    if (key.length < 20) return json({ ok: false, error: 'bad input' }, 400);
+    await saveBtns(env, [...(await btnList(env)).filter((x) => x.post !== post), { post, key, text: rows[0][0].text, rows, ts: Date.now() }]);
+    const saved = (await btnList(env)).find((x) => x.post === post);
+    return json({ ok: !!saved, waiting: saved?.rows }, 200);
+  }
+  if (!Number.isInteger(msg) || msg <= 0) return json({ ok: false, error: 'bad input' }, 400);
+  const r = await tg(env, 'editMessageReplyMarkup', { chat_id: env.TGPOST_CHANNEL || '@psshopgo', message_id: msg, reply_markup: kb(rows) });
+  return json({ ok: !!r.ok, error: r.description, button: r.result?.reply_markup?.inline_keyboard?.[0]?.[0], rows: r.result?.reply_markup?.inline_keyboard }, 200);
 }
 
 async function handleAgentSay(req, env) {
