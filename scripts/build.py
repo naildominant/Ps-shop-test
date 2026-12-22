@@ -98,6 +98,14 @@ def load_promos():
         promos.insert(0, {'post': DEAL['post'], 'date': DEAL['date'], 'until': DEAL['until'][:10], 'title': f'Игра дня: −{DEAL["pct"]}% до {DEAL["until"][11:16]}',
                           'items': [{'id': DEAL['id'], 'old': old, 'new': new, 'plat': k if k in ('PS4', 'PS5') else None}
                                     for k, (old, new) in DEAL['prices'].items()][:1]})
+    # Акции с точными ценами по каждой платформе и изданию (data/promos_manual.json): главнее того, что разобрано из поста канала
+    mpath = os.path.join(ROOT, 'data', 'promos_manual.json')
+    for m in json.load(open(mpath, encoding='utf-8')) if os.path.exists(mpath) else []:
+        if dt.datetime.now(TZ) < dt.datetime.fromisoformat(m['from']):
+            continue
+        same = [p for p in promos if p['date'] >= m['date'] and m['title'].upper() in p['title'].upper()]
+        m['post'] = m['post'] or (same[-1]['post'] if same else '')
+        promos = [m] + [p for p in promos if p not in same]
     for p in promos:
         p['until_d'] = dt.date.fromisoformat(p['until'])
         p['active'] = p['until_d'] >= TODAY
@@ -129,6 +137,11 @@ def load():
         if promo:  # действующая акция: новая цена, старая зачёркнута
             it, p = promo
             for o in opts:
+                if it.get('prices'):  # точные цены: только если обычная цена с тех пор не менялась
+                    old, new = it['prices'].get(o['key'], (0, 0))
+                    if o['price'] == old:
+                        o['old'], o['price'] = old, new
+                    continue
                 if (not it['plat'] or it['plat'] == o['plat']) and o['price'] > it['new']:
                     o['old'] = o['price']
                     o['price'] = it['new'] if (it['plat'] or len(opts) == 1 or o['price'] == it['old']) else max(it['new'], round(o['price'] * it['new'] / it['old'], -3))

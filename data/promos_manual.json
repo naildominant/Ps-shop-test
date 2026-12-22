@@ -1,0 +1,491 @@
+[
+ {
+  "post": 0,
+  "date": "2026-12-25",
+  "from": "2026-12-25T10:00:00+05:00",
+  "until": "2027-01-05",
+  "title": "Новогодние скидки",
+  "items": [
+   {
+    "id": "grand-theft-auto-vi",
+    "old": 978000,
+    "new": 839000,
+    "plat": null,
+    "prices": {
+     "Standard": [
+      978000,
+      839000
+     ],
+     "Ultimate": [
+      1178000,
+      998000
+     ]
+    }
+   },
+   {
+    "id": "marvel-s-wolverine-deluxe",
+    "old": 579000,
+    "new": 499000,
+    "plat": null,
+    "prices": {
+     "PS5": [
+      579000,
+      499000
+     ]
+    }
+   },
+   {
+    "id": "ea-sports-fc-27",
+    "old": 579000,
+    "new": 499000,
+    "plat": null,
+    "prices": {
+     "PS5": [
+      579000,
+      499000
+     ]
+    }
+   },
+   {
+    "id": "resident-evil-9-requiem",
+    "old": 623000,
+    "new": 539000,
+    "plat": null,
+    "prices": {
+     "PS5": [
+      623000,
+      539000
+     ]
+    }
+   },
+   {
+    "id": "ufc-6",
+    "old": 599000,
+    "new": 509000,
+    "plat": null,
+    "prices": {
+     "PS5": [
+      599000,
+      509000
+     ]
+    }
+   },
+   {
+    "id": "onimusha-way-of-the-sword",
+    "old": 609000,
+    "new": 519000,
+    "plat": null,
+    "prices": {
+     "PS5": [
+      609000,
+      519000
+     ]
+    }
+   },
+   {
+    "id": "call-of-duty-modern-warfare-4",
+    "old": 639000,
+    "new": 549000,
+    "plat": null,
+    "prices": {
+     "PS5": [
+      639000,
+      549000
+     ]
+    }
+   },
+   {
+    "id": "nba-2k27",
+    "old": 819000,
+    "new": 699000,
+    "plat": null,
+    "prices": {
+     "PS5": [
+      819000,
+      699000
+     ]
+    }
+   },
+   {
+    "id": "007-first-light",
+    "old": 485000,
+    "new": 419000,
+    "plat": null,
+    "prices": {
+     "PS5": [
+      485000,
+      419000
+     ]
+    }
+   },
+   {
+    "id": "assassin-s-creed-black-flag-resynced",
+    "old": 579000,
+    "new": 499000,
+    "plat": null,
+    "prices": {
+     "PS5": [
+      579000,
+      499000
+     ]
+    }
+   },
+   {
+    "id": "halo-campaign-evolved",
+    "old": 479000,
+    "new": 409000,
+    "plat": null,
+    "prices": {
+     "PS5": [
+      479000,
+      409000
+     ]
+    }
+   },
+   {
+    "id": "phantom-blade-zero",
+    "old": 519000,
+    "new": 449000,
+    "plat": null,
+    "prices": {
+     "PS5": [
+      519000,
+      449000
+     ]
+    }
+   },
+   {
+    "id": "the-blood-of-dawnwalker",
+    "old": 679000,
+    "new": 579000,
+    "plat": null,
+    "prices": {
+     "PS5": [
+      679000,
+      579000
+     ]
+    }
+   },
+   {
+    "id": "crimson-desert",
+    "old": 359000,
+    "new": 309000,
+    "plat": null,
+    "prices": {
+     "PS5": [
+      359000,
+      309000
+     ]
+    }
+   },
+   {
+    "id": "red-dead-redemption-2",
+    "old": 189000,
+    "new": 159000,
+    "plat": null,
+    "prices": {
+     "PS4": [
+      189000,
+      159000
+     ],
+     "PS5": [
+      189000,
+      159000
+     ]
+    }
+   },
+   {
+    "id": "gta-5",
+    "old": 219000,
+    "new": 179000,
+    "plat": null,
+    "prices": {
+     "PS4": [
+      279000,
+      229000
+     ],
+     "PS5": [
+      219000,
+      179000
+     ]
+    }
+   },
+   {
+    "id": "god-of-war-ragnarok",
+    "old": 259000,
+    "new": 209000,
+    "plat": null,
+    "prices": {
+     "PS4": [
+      259000,
+      209000
+     ],
+     "PS5": [
+      349000,
+      279000
+     ]
+    }
+   },
+   {
+    "id": "god-of-war-2018",
+    "old": 239000,
+    "new": 199000,
+    "plat": null,
+    "prices": {
+     "PS4": [
+      239000,
+      199000
+     ],
+     "PS5": [
+      239000,
+      199000
+     ]
+    }
+   },
+   {
+    "id": "spider-man-2",
+    "old": 369000,
+    "new": 299000,
+    "plat": null,
+    "prices": {
+     "PS5": [
+      369000,
+      299000
+     ]
+    }
+   },
+   {
+    "id": "marvel-s-spider-man",
+    "old": 239000,
+    "new": 199000,
+    "plat": null,
+    "prices": {
+     "PS5": [
+      239000,
+      199000
+     ]
+    }
+   },
+   {
+    "id": "the-last-of-us-part-1",
+    "old": 298000,
+    "new": 239000,
+    "plat": null,
+    "prices": {
+     "PS4": [
+      298000,
+      239000
+     ],
+     "PS5": [
+      359000,
+      289000
+     ]
+    }
+   },
+   {
+    "id": "the-last-of-us-part-2-remastered",
+    "old": 319000,
+    "new": 259000,
+    "plat": null,
+    "prices": {
+     "PS4": [
+      319000,
+      259000
+     ],
+     "PS5": [
+      319000,
+      259000
+     ]
+    }
+   },
+   {
+    "id": "ghost-of-tsushima",
+    "old": 249000,
+    "new": 199000,
+    "plat": null,
+    "prices": {
+     "PS4": [
+      249000,
+      199000
+     ],
+     "PS5": [
+      249000,
+      199000
+     ]
+    }
+   },
+   {
+    "id": "ghost-of-yotei",
+    "old": 379000,
+    "new": 309000,
+    "plat": null,
+    "prices": {
+     "PS5": [
+      379000,
+      309000
+     ]
+    }
+   },
+   {
+    "id": "cyberpunk-2077",
+    "old": 259000,
+    "new": 209000,
+    "plat": null,
+    "prices": {
+     "PS4": [
+      259000,
+      209000
+     ],
+     "PS5": [
+      298000,
+      239000
+     ]
+    }
+   },
+   {
+    "id": "ved-mak-3-dikaya-ohota",
+    "old": 249000,
+    "new": 199000,
+    "plat": null,
+    "prices": {
+     "PS4": [
+      249000,
+      199000
+     ],
+     "PS5": [
+      249000,
+      199000
+     ]
+    }
+   },
+   {
+    "id": "elden-ring",
+    "old": 329000,
+    "new": 269000,
+    "plat": null,
+    "prices": {
+     "PS4": [
+      329000,
+      269000
+     ],
+     "PS5": [
+      329000,
+      269000
+     ]
+    }
+   },
+   {
+    "id": "hogwarts-legacy",
+    "old": 319000,
+    "new": 259000,
+    "plat": null,
+    "prices": {
+     "PS4": [
+      319000,
+      259000
+     ],
+     "PS5": [
+      359000,
+      289000
+     ]
+    }
+   },
+   {
+    "id": "resident-evil-4",
+    "old": 259000,
+    "new": 209000,
+    "plat": null,
+    "prices": {
+     "PS4": [
+      259000,
+      209000
+     ],
+     "PS5": [
+      289000,
+      239000
+     ]
+    }
+   },
+   {
+    "id": "it-takes-two",
+    "old": 259000,
+    "new": 209000,
+    "plat": null,
+    "prices": {
+     "PS4": [
+      259000,
+      209000
+     ],
+     "PS5": [
+      259000,
+      209000
+     ]
+    }
+   },
+   {
+    "id": "minecraft",
+    "old": 189000,
+    "new": 159000,
+    "plat": null,
+    "prices": {
+     "PS4": [
+      189000,
+      159000
+     ],
+     "PS5": [
+      209000,
+      169000
+     ]
+    }
+   },
+   {
+    "id": "fc-26",
+    "old": 278000,
+    "new": 229000,
+    "plat": null,
+    "prices": {
+     "PS4": [
+      278000,
+      229000
+     ],
+     "PS5": [
+      329000,
+      269000
+     ]
+    }
+   },
+   {
+    "id": "mortal-kombat-11-ultimate",
+    "old": 198000,
+    "new": 159000,
+    "plat": null,
+    "prices": {
+     "PS4": [
+      198000,
+      159000
+     ],
+     "PS5": [
+      198000,
+      159000
+     ]
+    }
+   },
+   {
+    "id": "call-of-duty-black-ops-6",
+    "old": 239000,
+    "new": 199000,
+    "plat": null,
+    "prices": {
+     "PS4": [
+      239000,
+      199000
+     ],
+     "PS5": [
+      369000,
+      299000
+     ]
+    }
+   }
+  ]
+ }
+]
