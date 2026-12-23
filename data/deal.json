@@ -1,18 +1,14 @@
 {
- "date": "2026-12-22",
- "id": "red-dead-redemption-2",
- "title": "RED DEAD REDEMPTION 2",
+ "date": "2026-12-23",
+ "id": "resident-evil-9-requiem",
+ "title": "RESIDENT EVIL 9: REQUIEM",
  "pct": 30,
- "until": "2026-12-23T03:00:00+05:00",
- "post": 1484,
+ "until": "2026-12-24T03:00:00+05:00",
+ "post": 1491,
  "prices": {
-  "PS4": [
-   189000,
-   132000
-  ],
   "PS5": [
-   189000,
-   132000
+   623000,
+   436000
   ]
  }
 }
