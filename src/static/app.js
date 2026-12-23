@@ -183,7 +183,7 @@
       ${games ? `<div class="total"><span>${pr.n ? T('Итого за игры и подписки', 'O‘yinlar va obunalar uchun jami') : T('Итого', 'Jami')}</span><b class="num">${money(total())} ${CUR}</b></div>` : ''}
       ${pr.n ? `<div class="total total-prime"><span>${T('Консоли и аксессуары', 'Konsollar va aksessuarlar')}</span><b class="num">${usdFrom(pr.usd)}</b></div>
       <p class="hint prime-hint">${T('Цены консолей и аксессуаров указаны «от» в долларах. Точную цену и наличие подтвердит менеджер.', 'Konsollar va aksessuarlar narxi dollarda «dan» deb ko‘rsatilgan. Aniq narx va mavjudligini menejer tasdiqlaydi.')}</p>` : ''}
-      ${!IS_PRIME && cart.some((i) => !info(i).prime && CATALOG.byId[i.id].k !== 'sub') ? `<p class="buy-deal cart-deal"><b>${T('От 2 игр делаем скидку', '2 ta o‘yindan chegirma qilamiz')}</b> <a href="https://t.me/Gaynullin_Nail" target="_blank" rel="noopener">${T('Напишите нам, посчитаем', 'Bizga yozing, hisoblab beramiz')}</a></p>` : ''}
+      ${!IS_PRIME && cart.some((i) => !info(i).prime && CATALOG.byId[i.id].k !== 'sub') ? `<p class="buy-deal cart-deal"><b>${T('От 2 игр делаем скидку', '2 ta o‘yindan chegirma qilamiz')}</b> <a href="${P}/catalog/" data-pick>${T('Выбрать ещё игру', 'Yana o‘yin tanlash')}</a></p>` : ''}
       <form class="form" id="order" novalidate>
         <div class="field"><label for="o-name">${T('Имя', 'Ism')}</label><input id="o-name" name="name" autocomplete="given-name" required value="${esc(me.name || '')}"></div>
         <div class="field"><label for="o-contact">${T('Телефон или Telegram', 'Telefon yoki Telegram')}</label><input id="o-contact" name="contact" autocomplete="tel" placeholder="+998 90 123 45 67 ${T('или', 'yoki')} @username" required value="${esc(me.contact || '')}"></div>
@@ -363,12 +363,13 @@
 
   /* ---------- события ---------- */
   document.addEventListener('click', (e) => {
-    const t = e.target.closest('[data-add],[data-order],[data-rm],[data-close-cart],.opt,[data-track],[data-f]');
+    const t = e.target.closest('[data-add],[data-order],[data-rm],[data-close-cart],[data-pick],.opt,[data-track],[data-f]');
     if (!t) return;
     if (t.matches('[data-add]')) { e.preventDefault(); if (add(t.dataset.add, t.dataset.opt)) play(t, 'pop'); else openCart(); }
     else if (t.matches('[data-order]')) { add(t.dataset.order, t.dataset.opt, true); openCart(); track('order_click', { game: t.dataset.order }); }
     else if (t.matches('[data-rm]')) { const it = cart.find((i) => keyOf(i) === t.dataset.rm); cart = cart.filter((i) => keyOf(i) !== t.dataset.rm); save(); renderCart(); if (it) track('remove', { game: it.id }); }
     else if (t.matches('[data-close-cart]')) closeCart();
+    else if (t.matches('[data-pick]')) { if (document.body.dataset.page === 'catalog') { e.preventDefault(); closeCart(); $('#list').scrollIntoView(); } }
     else if (t.matches('.opt')) {
       $$('.opt').forEach((b) => b.setAttribute('aria-checked', String(b === t)));
       $('#buy-price').innerHTML = `${t.dataset.old ? `<s>${money(t.dataset.old)}</s>` : ''}<span class="grad-text">${money(t.dataset.price)}</span><small>${CUR}</small>`;

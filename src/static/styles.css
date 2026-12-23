@@ -544,21 +544,18 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .buy-price small { -webkit-text-fill-color: var(--muted); }
 .sale-note { margin: -6px 0 0; color: #ff9db8; font-weight: 700; font-size: 14px; }
 /* скидка от 2 игр (№225) */
-.deal2 { display: flex; align-items: center; gap: 14px; margin: 16px 0 0; padding: 14px 18px; border-radius: 18px; border: 1.5px solid transparent; background: linear-gradient(#0e0c2a, #0e0c2a) padding-box, linear-gradient(100deg, #c35cff, #6a55ff 48%, #2bc8ff) border-box; }
+.deal2 { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin: 16px 0 0; padding: 14px 18px; border-radius: 18px; border: 1.5px solid transparent; background: linear-gradient(#0e0c2a, #0e0c2a) padding-box, linear-gradient(100deg, #c35cff, #6a55ff 48%, #2bc8ff) border-box; }
 .page-head + .deal2 { margin: 0 0 18px; }
 .deal2-ic { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; background: linear-gradient(100deg, #c35cff, #6a55ff); color: #fff; }
 .deal2-ic svg { width: 22px; height: 22px; }
-.deal2-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.deal2-tx b { font-size: 18px; line-height: 1.25; }
-.deal2-tx span { color: var(--muted); font-size: 14px; }
-.deal2-go { flex: none; display: flex; color: var(--muted); }
-.deal2-go svg { width: 22px; height: 22px; }
-.deal2:hover .deal2-go { color: #fff; }
+.deal2-tx { flex: 1; min-width: 0; font-size: 18px; line-height: 1.25; }
+.deal2-btn { flex: none; }
+#list { scroll-margin-top: calc(env(safe-area-inset-top, 0px) + 84px); }
 .buy-deal { margin: 0; padding: 10px 14px; border-radius: 14px; background: rgba(106, 85, 255, .16); border: 1px solid rgba(195, 92, 255, .45); font-size: 14px; line-height: 1.45; }
 .buy-deal b { display: block; }
-.buy-deal a { color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+.buy-deal a { display: inline-block; padding: 4px 0; color: #fff; text-decoration: underline; text-underline-offset: 3px; }
 .cart-deal { margin: 12px 0; }
-@media (max-width: 480px) { .deal2 { gap: 10px; padding: 12px; } .deal2-ic { display: none; } .deal2-tx b { font-size: 16px; } }
+@media (max-width: 480px) { .deal2 { gap: 10px; padding: 12px; } .deal2-ic { display: none; } .deal2-tx { flex-basis: 100%; font-size: 17px; text-align: center; } .deal2-btn { flex: 1; } }
 .opt span s { color: var(--faint); }
 .promo-posts { display: grid; gap: 16px; margin-top: 24px; max-width: 900px; }
 .promo-post { padding: 20px; display: grid; gap: 14px; }

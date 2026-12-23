@@ -652,9 +652,9 @@ def page_home(games):
                   body=body, extra_head=head)
 
 
-def deal2_strip():
-    """Заметная строка «скидка от 2 игр» (Наиль, задача №225). Размер скидки считаем в переписке."""
-    return f'''<a class="deal2" href="{CONTACTS['manager']}" target="_blank" rel="noopener"><span class="deal2-ic">{icon('pad')}</span><span class="deal2-tx"><b>От 2 игр делаем скидку</b><span>Напишите нам, посчитаем</span></span><span class="deal2-go">{icon('tg')}</span></a>'''
+def deal2_strip(href='/catalog/'):
+    """Строка «скидка от 2 игр» с кнопкой в каталог (Наиль, задача №225). Размер скидки считаем в переписке."""
+    return f'''<div class="deal2"><span class="deal2-ic">{icon('pad')}</span><b class="deal2-tx">От 2 игр делаем скидку</b><a class="btn btn-main deal2-btn" href="{href}">Оформить заказ</a></div>'''
 
 
 def page_catalog(games):
@@ -666,8 +666,8 @@ def page_catalog(games):
     first = ''.join(card(g, lazy=i >= 6) for i, g in enumerate(games[:24]))
     body = f'''<div class="wrap">
   <div class="page-head"><h1>Каталог игр</h1><p>Все игры из нашего канала с актуальными ценами для PS4 и PS5.</p></div>
-  {deal2_strip()}
-  <div class="toolbar">
+  {deal2_strip('#list')}
+  <div class="toolbar" id="list">
     <div class="chips" id="chips" role="group" aria-label="Фильтры">{chip_html}</div>
     <label class="sr" for="sort">Сортировка</label>
     <select class="select" id="sort"><option value="new">Сначала новые</option><option value="price">Сначала дешевле</option><option value="price-desc">Сначала дороже</option><option value="az">По алфавиту</option></select>
@@ -761,7 +761,7 @@ def page_game(g, games):
       <div class="buy glass" data-game="{g['id']}">
         <div class="buy-price" id="buy-price">{f'<s>{money(o["old"])}</s>' if o.get('old') else ''}<span class="grad-text">{money(o['price'])}</span><small>сум</small></div>
         {f'<p class="sale-note">Игра дня: −{DEAL["pct"]}%, только до {DEAL["until"][11:16]}</p>' if g.get('deal') else f'<p class="sale-note">Акция до {g["promo_until"].strftime("%d.%m")}</p>' if g.get('promo_until') else ''}
-        <p class="buy-deal"><b>От 2 игр делаем скидку</b> <a href="{CONTACTS['manager']}" target="_blank" rel="noopener">Напишите нам, посчитаем</a></p>
+        <p class="buy-deal"><b>От 2 игр делаем скидку</b> <a href="/catalog/">Выбрать ещё игру</a></p>
         <p class="buy-note">{'Предзаказ: игра станет доступна в день выхода.' if g['pre'] else 'Цифровая версия. Подключим дистанционно.'}</p>
         <div class="buy-actions">
           <button class="btn btn-main" data-order="{g['id']}" data-opt="{E(o['key'])}">Оформить</button>
