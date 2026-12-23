@@ -183,6 +183,7 @@
       ${games ? `<div class="total"><span>${pr.n ? T('Итого за игры и подписки', 'O‘yinlar va obunalar uchun jami') : T('Итого', 'Jami')}</span><b class="num">${money(total())} ${CUR}</b></div>` : ''}
       ${pr.n ? `<div class="total total-prime"><span>${T('Консоли и аксессуары', 'Konsollar va aksessuarlar')}</span><b class="num">${usdFrom(pr.usd)}</b></div>
       <p class="hint prime-hint">${T('Цены консолей и аксессуаров указаны «от» в долларах. Точную цену и наличие подтвердит менеджер.', 'Konsollar va aksessuarlar narxi dollarda «dan» deb ko‘rsatilgan. Aniq narx va mavjudligini menejer tasdiqlaydi.')}</p>` : ''}
+      ${!IS_PRIME && cart.some((i) => !info(i).prime && CATALOG.byId[i.id].k !== 'sub') ? `<p class="buy-deal cart-deal"><b>${T('От 2 игр делаем скидку', '2 ta o‘yindan chegirma qilamiz')}</b> <a href="https://t.me/Gaynullin_Nail" target="_blank" rel="noopener">${T('Напишите нам, посчитаем', 'Bizga yozing, hisoblab beramiz')}</a></p>` : ''}
       <form class="form" id="order" novalidate>
         <div class="field"><label for="o-name">${T('Имя', 'Ism')}</label><input id="o-name" name="name" autocomplete="given-name" required value="${esc(me.name || '')}"></div>
         <div class="field"><label for="o-contact">${T('Телефон или Telegram', 'Telefon yoki Telegram')}</label><input id="o-contact" name="contact" autocomplete="tel" placeholder="+998 90 123 45 67 ${T('или', 'yoki')} @username" required value="${esc(me.contact || '')}"></div>

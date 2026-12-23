@@ -17,6 +17,8 @@ UZ = {
     'Отзывы': 'Fikrlar',
     'Акции': 'Aksiyalar',
     'О нас': 'Biz haqimizda',
+    'От 2 игр делаем скидку': '2 ta o‘yindan chegirma qilamiz',
+    'Напишите нам, посчитаем': 'Bizga yozing, hisoblab beramiz',
     'PS SHOP — на главную': 'PS SHOP — bosh sahifa',
     'Разделы': 'Bo‘limlar',
     'Найти игру': 'O‘yin qidirish',

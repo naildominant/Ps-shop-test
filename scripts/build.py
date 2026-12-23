@@ -638,7 +638,7 @@ def page_home(games):
     pre = [g for g in pre if g['id'] != 'grand-theft-auto-vi']
     prime_banner = prime_home_banner()
     sale = [g for g in games if g.get('promo_until')]
-    body = hero + perks + prime_banner + shelf('Акции', sale, '/promos/', eager=3) + shelf('Предзаказы', pre, '/catalog/?f=pre', eager=3) + shelf('Хиты', hits, '/catalog/?f=hit') \
+    body = hero + f'<div class="wrap">{deal2_strip()}</div>' + perks + prime_banner + shelf('Акции', sale, '/promos/', eager=3) + shelf('Предзаказы', pre, '/catalog/?f=pre', eager=3) + shelf('Хиты', hits, '/catalog/?f=hit') \
         + shelf('Новинки', new, '/catalog/?f=new') + promo + shelf('Играть вместе', coop, '/catalog/?f=coop') \
         + shelf('До 200 000 сум', cheap, '/catalog/?sort=price') + reviews_block(load_reviews()) + shelf('Для VR', vr, '/catalog/?f=vr') + extra_services_block() + guarantees_block()
     # JSON-LD главной: только то, что уже есть на сайте (название, адрес, логотип, ссылки на Telegram, город Ташкент)
@@ -652,6 +652,11 @@ def page_home(games):
                   body=body, extra_head=head)
 
 
+def deal2_strip():
+    """Заметная строка «скидка от 2 игр» (Наиль, задача №225). Размер скидки считаем в переписке."""
+    return f'''<a class="deal2" href="{CONTACTS['manager']}" target="_blank" rel="noopener"><span class="deal2-ic">{icon('pad')}</span><span class="deal2-tx"><b>От 2 игр делаем скидку</b><span>Напишите нам, посчитаем</span></span><span class="deal2-go">{icon('tg')}</span></a>'''
+
+
 def page_catalog(games):
     chips = [('', 'Все'), ('ps5', 'PS5'), ('ps4', 'PS4'), ('pre', 'Предзаказ'), ('hit', 'Хиты'), ('voice', 'Русская озвучка'),
              ('ru', 'На русском'), ('coop', 'Для компании'), ('vr', 'VR'), ('new', 'Новинки')]
@@ -661,6 +666,7 @@ def page_catalog(games):
     first = ''.join(card(g, lazy=i >= 6) for i, g in enumerate(games[:24]))
     body = f'''<div class="wrap">
   <div class="page-head"><h1>Каталог игр</h1><p>Все игры из нашего канала с актуальными ценами для PS4 и PS5.</p></div>
+  {deal2_strip()}
   <div class="toolbar">
     <div class="chips" id="chips" role="group" aria-label="Фильтры">{chip_html}</div>
     <label class="sr" for="sort">Сортировка</label>
@@ -755,6 +761,7 @@ def page_game(g, games):
       <div class="buy glass" data-game="{g['id']}">
         <div class="buy-price" id="buy-price">{f'<s>{money(o["old"])}</s>' if o.get('old') else ''}<span class="grad-text">{money(o['price'])}</span><small>сум</small></div>
         {f'<p class="sale-note">Игра дня: −{DEAL["pct"]}%, только до {DEAL["until"][11:16]}</p>' if g.get('deal') else f'<p class="sale-note">Акция до {g["promo_until"].strftime("%d.%m")}</p>' if g.get('promo_until') else ''}
+        <p class="buy-deal"><b>От 2 игр делаем скидку</b> <a href="{CONTACTS['manager']}" target="_blank" rel="noopener">Напишите нам, посчитаем</a></p>
         <p class="buy-note">{'Предзаказ: игра станет доступна в день выхода.' if g['pre'] else 'Цифровая версия. Подключим дистанционно.'}</p>
         <div class="buy-actions">
           <button class="btn btn-main" data-order="{g['id']}" data-opt="{E(o['key'])}">Оформить</button>
