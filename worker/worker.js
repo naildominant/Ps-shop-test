@@ -344,7 +344,49 @@ async function tgVerify(token, initData, now = Date.now(), maxAge = 86400) {
   if (!(age <= maxAge) || age < -300) return null;
   try { const u = JSON.parse(p.get('user') || 'null'); return u && Number.isFinite(Number(u.id)) ? u : null; } catch { return null; }
 }
+// ── №223 (23.12): рабочая группа «Боты · рабочая группа». Общий кусок у всех ботов: Наиль жмёт название бота внизу, выбранный отвечает, остальные молчат.
+const WG_ID = -5365698071, WG_OWNER = 5562428297, WG_BACK = '◀️ Все боты';
+const WG_BOTS = [['kaizen', '📊 Отчётчик', 'задачи и напоминания'], ['pravshik', '🛠 Правщик', 'принимает твои правки'], ['zayavki', '📥 Заявки', 'заявки с сайта, Макс'], ['postik', '📝 Постик', 'посты канала PS SHOP'],
+  ['avtopilot', '🤝 Автопилот', 'ответы клиентам, отчёт'], ['antiudal', '🗑 Антиудалятор', 'ловит удалённые сообщения'], ['finansist', '💰 Финансист', 'приход, расход, долги']];   // reels и tz (LEADEX) убраны из группы 23.12
+const wgKey = t => String(t || '').toLowerCase().replace(/[^\p{L}]/gu, '');
+const wgName = me => (WG_BOTS.find(b => b[0] === me) || [])[1];
+const wgPick = t => { const k = wgKey(t); return k === wgKey(WG_BACK) ? 'all' : (WG_BOTS.find(b => wgKey(b[1]) === k) || [])[0] || null; };
+const WG_MENU = { keyboard: [0, 2, 4, 6, 8].filter(i => i < WG_BOTS.length).map(i => WG_BOTS.slice(i, i + 2).map(b => ({ text: b[1] }))), resize_keyboard: true, is_persistent: true };
+const WG_TEXT = 'Общее меню\n\n' + WG_BOTS.map(b => `${b[1]}: ${b[2]}`).join('\n') + '\n\nНажми бота внизу. Пишешь, шлёшь фото или голос, всё идёт только ему. Назад: «' + WG_BACK + '».';
+const wgHello = me => ({ chat_id: WG_ID, text: `✅ Выбран: ${wgName(me)}\nВсё, что пришлёшь сюда, идёт ему.`, reply_markup: { keyboard: [[{ text: WG_BACK }]], resize_keyboard: true, is_persistent: true } });
+// Разбор события: pass = не наша группа; drop = молчать; open = меня выбрали; all = показать общее меню; alert = кнопка, а выбран другой; run = работать (upd уже как из лички)
+async function wgTurn(upd, me, get, set) {
+  const m = upd.message, q = upd.callback_query, chat = (m || (q && q.message) || upd.my_chat_member || upd.edited_message || {}).chat;
+  if (!chat || chat.id !== WG_ID) return { act: 'pass', upd };
+  const from = (m || q || {}).from;
+  if (!from || from.id !== WG_OWNER || from.is_bot) return { act: 'drop' };
+  const as = c => ({ ...c, type: 'private' });
+  if (q) return (await get()) === me ? { act: 'run', upd: { ...upd, callback_query: { ...q, message: { ...q.message, chat: as(q.message.chat) } } } } : { act: 'alert', q };
+  if (m.new_chat_members || m.left_chat_member || m.pinned_message || m.new_chat_title || m.new_chat_photo || m.group_chat_created || m.migrate_to_chat_id) return { act: 'drop' };
+  const pick = /^\/(menu|start)(@\w+)?$/i.test(m.text || '') ? 'all' : wgPick(m.text);
+  if (pick) { await set(pick); return { act: pick === me ? 'open' : pick === 'all' ? 'all' : 'drop' }; }
+  const sel = await get();
+  return sel === me ? { act: 'run', upd: { ...upd, message: { ...m, chat: as(m.chat) } } } : { act: !sel || sel === 'all' ? 'none' : 'drop' };
+}
+// Исходящее во время работы в группе: личка Наиля → группа, «Все боты» всегда внизу, чистка и закреп чата запрещены. null = не отправлять
+function wgOut(method, body, bot) {
+  if (!body || !(body.chat_id === WG_ID || String(body.chat_id) === String(WG_OWNER))) return body;
+  if (/^(deleteMessages|pinChatMessage|unpinChatMessage|unpinAllChatMessages|setChatMenuButton|sendChecklist|sendMessageDraft)$/.test(method)) return null;
+  const b = { ...body, chat_id: WG_ID }; delete b.message_effect_id;
+  let k = b.reply_markup; const str = typeof k === 'string'; if (str) k = JSON.parse(k);
+  if (k && k.keyboard && wgPick(k.keyboard[0]?.[0]?.text)) { /* само общее меню: «Все боты» не нужна */ } else if (k && k.keyboard) k = { ...k, keyboard: [...k.keyboard.map(r => r.filter(x => !x.web_app && !x.request_contact)).filter(r => r.length && !r.some(x => x.text === WG_BACK)), [{ text: WG_BACK }]] };
+  else if (k && k.remove_keyboard) k = { keyboard: [[{ text: WG_BACK }]], resize_keyboard: true, is_persistent: true };
+  else if (k && k.inline_keyboard) k = { ...k, inline_keyboard: k.inline_keyboard.map(r => r.map(x => x.web_app ? { text: x.text, url: 'https://t.me/' + bot } : x)) };   // приложение в группе не открывается: ведём в личку бота
+  if (k) b.reply_markup = str ? JSON.stringify(k) : k;
+  return b;
+}
+// ── конец куска №223
+// Память «кто выбран»: KV плюс память процесса (KV может отстать до минуты)
+const wgMem = {};
+const wgGet = async (env, me) => (wgMem[me] && Date.now() - wgMem[me].at < 9e4 ? wgMem[me].v : (await env.STORE.get('wg:' + me)) || '');
+const wgSet = async (env, me, v) => { const old = await wgGet(env, me); wgMem[me] = { v, at: Date.now() }; if (old !== v) await env.STORE.put('wg:' + me, v); };
 async function ordTg(env, method, body) {
+  if (env.WG) { body = wgOut(method, body, 'psshop_zayavki_bot'); if (!body) return { ok: true, result: {} }; }
   const r = await fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/${method}`, {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
   });
@@ -501,7 +543,17 @@ async function primeSumReply(env, msg) {
 async function handleOrderBot(req, env, ctx) {
   const secret = env.STORE && await env.STORE.get('orderbot:secret');
   if (!secret || req.headers.get('X-Telegram-Bot-Api-Secret-Token') !== secret) return new Response('forbidden', { status: 403 });
-  const u = await req.json().catch(() => ({}));
+  let u = await req.json().catch(() => ({}));
+  const wg = env.STORE ? await wgTurn(u, 'zayavki', () => wgGet(env, 'zayavki'), (v) => wgSet(env, 'zayavki', v)) : { act: 'pass' };   // №223: рабочая группа ботов
+  if (wg.act === 'alert') return json({ method: 'answerCallbackQuery', callback_query_id: wg.q.id, text: 'Сначала выбери внизу: ' + wgName('zayavki'), show_alert: true }, 200);
+  if (wg.act !== 'pass') {
+    env = Object.create(env); env.WG = true;
+    if (wg.act === 'open') { await ordTg(env, 'sendMessage', wgHello('zayavki')); await ownerPanel(env, WG_OWNER, new URL(req.url).origin); return new Response('ok'); }
+    if (wg.act !== 'run') return new Response('ok');
+    u = wg.upd;
+    const own = (x) => ({ ...x, chat: { ...x.chat, id: WG_OWNER } });   // заявки узнают Наиля по номеру чата
+    u = u.message ? { ...u, message: own(u.message) } : { ...u, callback_query: { ...u.callback_query, message: own(u.callback_query.message) } };
+  }
   const owner = String(env.CHAT_ID);
   const q = u.callback_query;
   if (q) {
@@ -866,6 +918,7 @@ function premBody(method, body) {
   return JSON.stringify(b) === JSON.stringify(body) ? null : b;
 }
 async function tg(env, method, body, token) {
+  if (env.WG) { body = wgOut(method, body, 'psshop_postTG_bot'); if (!body) return { ok: true, result: {} }; }
   const call = async (b) => (await fetch(`https://api.telegram.org/bot${token || await botToken(env)}/${method}`, {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b),
   })).json();
@@ -897,7 +950,15 @@ async function setStatus(env, post, patch) {
 
 async function handleTgPost(req, env, ctx) {
   if (!env.TGPOST_SECRET || req.headers.get('X-Telegram-Bot-Api-Secret-Token') !== env.TGPOST_SECRET) return new Response('forbidden', { status: 403 });
-  const u = await req.json().catch(() => ({}));
+  let u = await req.json().catch(() => ({}));
+  const wg = env.STORE ? await wgTurn(u, 'postik', () => wgGet(env, 'postik'), (v) => wgSet(env, 'postik', v)) : { act: 'pass' };   // №223: рабочая группа ботов
+  if (wg.act === 'alert') return json({ method: 'answerCallbackQuery', callback_query_id: wg.q.id, text: 'Сначала выбери внизу: ' + wgName('postik'), show_alert: true }, 200);
+  if (wg.act !== 'pass') {
+    env = Object.create(env); env.WG = true;
+    if (wg.act === 'open') { await tg(env, 'sendMessage', wgHello('postik')); await ownerMessage(env, { ...u.message, text: '/menu', chat: { id: WG_ID, type: 'private' } }); return new Response('ok'); }
+    if (wg.act !== 'run') return new Response('ok');
+    u = wg.upd;
+  }
   const owner = String(env.TGPOST_OWNER || '');
 
   // Сообщение владельца боту: кнопки меню, задача агенту, правки к посту, премиум-эмодзи
