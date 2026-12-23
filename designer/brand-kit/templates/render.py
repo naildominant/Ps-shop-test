@@ -284,7 +284,24 @@ def announce(size, tag="ОБЪЯВЛЕНИЕ", headline="ГОЛОСОВАНИЕ"
 KINDS = {"news": news, "promo": promo, "announce": announce}
 
 
+def _guard():
+    """Защита от повтора арта (репо ps-shop-autopost, tools/art_guard.py). Нет её или сломалась: рисуем без проверки."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    for d in (os.path.join(os.getcwd(), "tools"), os.path.join(here, "..", "..", "..", "..", "tools"), os.path.expanduser("~/Work/PS-Shop/ps-shop-autopost/tools")):
+        if os.path.exists(os.path.join(d, "art_guard.py")):
+            try:
+                sys.path.append(os.path.abspath(d))
+                import art_guard
+                return art_guard
+            except Exception as e: print("⚠️ проверка повтора арта не запустилась:", e)
+    return None
+
+
 def render(kind, out, size=(1080, 1350), show_slots=False, **slots):
+    g = None if show_slots else _guard()
+    if g:
+        no = g.before_render(out, slots.get("art"), slots.get("covers") or ())
+        if no: sys.exit(no)
     base, S = KINDS[kind](size, **slots)
     if show_slots:
         d = ImageDraw.Draw(base, "RGBA"); f = font("manrope", 22, "Bold")
@@ -294,6 +311,9 @@ def render(kind, out, size=(1080, 1350), show_slots=False, **slots):
             d.rectangle((b[0], b[1], b[0] + 12 + d.textlength(name, font=f), b[1] + 30), fill=(255, 235, 60, 255))
             d.text((b[0] + 6, b[1] + 3), name, font=f, fill=(0, 0, 0, 255))
     base.convert("RGB").save(out, quality=97) if out.lower().endswith((".jpg", ".jpeg")) else base.convert("RGB").save(out)
+    if g:
+        try: g.after_render(kind, out, slots.get("art"), slots.get("covers") or ())
+        except Exception as e: print("⚠️ арт не записан:", e)
     return S
 
 
