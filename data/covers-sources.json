@@ -191,6 +191,12 @@
   "score": 1.0,
   "source": "steam"
  },
+ "back-4-blood": {
+  "appid": 924970,
+  "match": "Back 4 Blood",
+  "score": 1.0,
+  "source": "steam"
+ },
  "baldur-s-gate-3": {
   "appid": 1086940,
   "match": "Baldur's Gate 3",
@@ -1776,6 +1782,12 @@
  "the-smurfs-village-party": {
   "appid": 2800630,
   "match": "The Smurfs - Village Party",
+  "score": 1.0,
+  "source": "steam"
+ },
+ "tom-clancy-s-ghost-recon-wildlands": {
+  "appid": 460930,
+  "match": "Tom Clancy's Ghost Recon® Wildlands",
   "score": 1.0,
   "source": "steam"
  },

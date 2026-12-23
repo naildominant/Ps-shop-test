@@ -1,6 +1,6 @@
 {
 "monthly": {
-"at": "2026-12-23",
+"at": "2026-12-24",
 "games": [
 {
 "t": "Amnesia: The Bunker",
@@ -28,7 +28,7 @@
 ]
 },
 "catalog": {
-"at": "2026-12-23",
+"at": "2026-12-24",
 "games": [
 {
 "t": "ASTRO BOT",
@@ -284,17 +284,17 @@
 ]
 },
 {
-"t": "Hell is Us",
-"i": "https://image.api.playstation.com/vulcan/ap/rnd/202505/1208/881d62059f98b7d5191eae48029004d5052df238da708d5b.png",
-"p": [
-"PS5"
-]
-},
-{
 "t": "Vampire Survivors",
 "i": "https://image.api.playstation.com/vulcan/ap/rnd/202404/1109/a331284fd9dc56ec526e49afd7ee41d7aafa697e947816cf.png",
 "p": [
 "PS4",
+"PS5"
+]
+},
+{
+"t": "Hell is Us",
+"i": "https://image.api.playstation.com/vulcan/ap/rnd/202505/1208/881d62059f98b7d5191eae48029004d5052df238da708d5b.png",
+"p": [
 "PS5"
 ]
 },
@@ -495,17 +495,17 @@
 ]
 },
 {
-"t": "The Crew Motorfest",
-"i": "https://image.api.playstation.com/vulcan/ap/rnd/202305/2315/607d9ed1ac762c9de33ef73fd09b3431d0b96ef4985ac2fb.png",
-"p": [
-"PS4"
-]
-},
-{
 "t": "The Casting of Frank Stone",
 "i": "https://image.api.playstation.com/vulcan/ap/rnd/202407/1719/d0129733cdcf7f11eac10f8171d83184fb2f4f23f7b19b95.png",
 "p": [
 "PS5"
+]
+},
+{
+"t": "The Crew Motorfest",
+"i": "https://image.api.playstation.com/vulcan/ap/rnd/202305/2315/607d9ed1ac762c9de33ef73fd09b3431d0b96ef4985ac2fb.png",
+"p": [
+"PS4"
 ]
 },
 {
@@ -627,18 +627,18 @@
 ]
 },
 {
+"t": "Monster Hunter Stories 2: Wings of Ruin",
+"i": "https://image.api.playstation.com/vulcan/ap/rnd/202402/0808/e8e4c955262795d508bf4bda41b32c6286629de781f2deec.png",
+"p": [
+"PS4"
+]
+},
+{
 "t": "Rugby 25",
 "i": "https://image.api.playstation.com/vulcan/ap/rnd/202501/3115/10450f1b257f4976467007b913ec59cff520593e3abd010c.png",
 "p": [
 "PS4",
 "PS5"
-]
-},
-{
-"t": "Monster Hunter Stories 2: Wings of Ruin",
-"i": "https://image.api.playstation.com/vulcan/ap/rnd/202402/0808/e8e4c955262795d508bf4bda41b32c6286629de781f2deec.png",
-"p": [
-"PS4"
 ]
 },
 {
@@ -940,16 +940,16 @@
 ]
 },
 {
-"t": "Crow Country",
-"i": "https://image.api.playstation.com/vulcan/ap/rnd/202310/1119/4b2bc50a0bb1fa4a27273cd583b59e922de33a3d9da23a59.png",
+"t": "CONSCRIPT: Director's Cut",
+"i": "https://image.api.playstation.com/vulcan/ap/rnd/202612/1115/f77cdbf665dc40d555836e8e7c657cee367ca3230c5cd715.png",
 "p": [
 "PS4",
 "PS5"
 ]
 },
 {
-"t": "CONSCRIPT: Director's Cut",
-"i": "https://image.api.playstation.com/vulcan/ap/rnd/202612/1115/f77cdbf665dc40d555836e8e7c657cee367ca3230c5cd715.png",
+"t": "Crow Country",
+"i": "https://image.api.playstation.com/vulcan/ap/rnd/202310/1119/4b2bc50a0bb1fa4a27273cd583b59e922de33a3d9da23a59.png",
 "p": [
 "PS4",
 "PS5"
@@ -1563,17 +1563,17 @@
 ]
 },
 {
-"t": "Crusader Kings III",
-"i": "https://image.api.playstation.com/vulcan/ap/rnd/202108/1607/czGau6hOvx9iQYOOkACdxqDl.png",
-"p": [
-"PS5"
-]
-},
-{
 "t": "LEGO The Hobbit",
 "i": "https://image.api.playstation.com/vulcan/img/rnd/202110/2217/UCuVngKqFRmzuk6EesKqX9gW.png",
 "p": [
 "PS4"
+]
+},
+{
+"t": "Crusader Kings III",
+"i": "https://image.api.playstation.com/vulcan/ap/rnd/202108/1607/czGau6hOvx9iQYOOkACdxqDl.png",
+"p": [
+"PS5"
 ]
 },
 {
@@ -1782,15 +1782,15 @@
 ]
 },
 {
-"t": "Assassin's Creed IV Black Flag",
-"i": "https://image.api.playstation.com/vulcan/ap/rnd/202604/2414/f858bf7406cd8da7218c5b3a16aa3c71d4fb16c21bae9ef1.png",
+"t": "Assassin's Creed Unity",
+"i": "https://image.api.playstation.com/cdn/UP0001/CUSA00663_00/o1pTr4XjsCODz0vZadpH4zyxgMj7I7ga.png",
 "p": [
 "PS4"
 ]
 },
 {
-"t": "Assassin's Creed Unity",
-"i": "https://image.api.playstation.com/cdn/UP0001/CUSA00663_00/o1pTr4XjsCODz0vZadpH4zyxgMj7I7ga.png",
+"t": "Assassin's Creed IV Black Flag",
+"i": "https://image.api.playstation.com/vulcan/ap/rnd/202604/2414/f858bf7406cd8da7218c5b3a16aa3c71d4fb16c21bae9ef1.png",
 "p": [
 "PS4"
 ]
@@ -1882,13 +1882,6 @@
 ]
 },
 {
-"t": "Child of Light",
-"i": "https://image.api.playstation.com/cdn/EP0001/CUSA00074_00/XKM7L6nSYhhBFc1xlMpi9bHRDlQygujt.png",
-"p": [
-"PS4"
-]
-},
-{
 "t": "Immortals Fenyx Rising",
 "i": "https://image.api.playstation.com/vulcan/ap/rnd/202008/1916/oI446dT6VOJLqbDDDL0iQxDb.png",
 "p": [
@@ -1899,6 +1892,13 @@
 {
 "t": "Assassin's Creed Rogue Remastered",
 "i": "https://image.api.playstation.com/cdn/JP0001/CUSA10132_00/Wh098aFfbc0ZxRZGdTzIYCw05SOlX3vi.png",
+"p": [
+"PS4"
+]
+},
+{
+"t": "Child of Light",
+"i": "https://image.api.playstation.com/cdn/EP0001/CUSA00074_00/XKM7L6nSYhhBFc1xlMpi9bHRDlQygujt.png",
 "p": [
 "PS4"
 ]
@@ -1918,15 +1918,15 @@
 ]
 },
 {
-"t": "Starlink: Battle for Atlas",
-"i": "https://image.api.playstation.com/cdn/EP0001/CUSA06938_00/eKU4FnzsP8DbfGgx77taxgaaCQPRzcpT.png",
+"t": "Eagle Flight",
+"i": "https://image.api.playstation.com/cdn/EP0001/CUSA04876_00/HH0BmmKCGGsPcGm4UwRVFOzRCeMZKRxs.png",
 "p": [
 "PS4"
 ]
 },
 {
-"t": "Eagle Flight",
-"i": "https://image.api.playstation.com/cdn/EP0001/CUSA04876_00/HH0BmmKCGGsPcGm4UwRVFOzRCeMZKRxs.png",
+"t": "Starlink: Battle for Atlas",
+"i": "https://image.api.playstation.com/cdn/EP0001/CUSA06938_00/eKU4FnzsP8DbfGgx77taxgaaCQPRzcpT.png",
 "p": [
 "PS4"
 ]
@@ -1981,15 +1981,15 @@
 ]
 },
 {
-"t": "Transference",
-"i": "https://image.api.playstation.com/cdn/EP0001/CUSA09605_00/89wFizDq0QpsZEGEkj6ehtWi2LOUCnNr.png",
+"t": "Space Junkies",
+"i": "https://image.api.playstation.com/cdn/EP0001/CUSA14019_00/unPQGIrStoVkj1xSh9dhVNFSW2Otka44.png",
 "p": [
 "PS4"
 ]
 },
 {
-"t": "Space Junkies",
-"i": "https://image.api.playstation.com/cdn/EP0001/CUSA14019_00/unPQGIrStoVkj1xSh9dhVNFSW2Otka44.png",
+"t": "Transference",
+"i": "https://image.api.playstation.com/cdn/EP0001/CUSA09605_00/89wFizDq0QpsZEGEkj6ehtWi2LOUCnNr.png",
 "p": [
 "PS4"
 ]
@@ -2371,17 +2371,17 @@
 ]
 },
 {
-"t": "Conan Exiles",
-"i": "https://image.api.playstation.com/vulcan/ap/rnd/202410/1607/b8430a91c8d71ec52a06eebd8a9ea1adc0aec231de695b21.png",
-"p": [
-"PS4"
-]
-},
-{
 "t": "Thymesia",
 "i": "https://image.api.playstation.com/vulcan/ap/rnd/202207/2122/HUO8vn81JIk1cfsLSKQ0mf7C.png",
 "p": [
 "PS5"
+]
+},
+{
+"t": "Conan Exiles",
+"i": "https://image.api.playstation.com/vulcan/ap/rnd/202410/1607/b8430a91c8d71ec52a06eebd8a9ea1adc0aec231de695b21.png",
+"p": [
+"PS4"
 ]
 },
 {
@@ -2980,15 +2980,15 @@
 ]
 },
 {
-"t": "KNACK",
-"i": "https://image.api.playstation.com/cdn/EP9000/CUSA00006_00/t01mb3xR05FOaFXtUyTbP25sqh6RDUTa.png",
+"t": "The LEGO Movie Videogame",
+"i": "https://image.api.playstation.com/cdn/EP1018/CUSA00563_00/BuL9vIqmhxPKlVHmFwPzx3zZoNqtwUjB.png",
 "p": [
 "PS4"
 ]
 },
 {
-"t": "The LEGO Movie Videogame",
-"i": "https://image.api.playstation.com/cdn/EP1018/CUSA00563_00/BuL9vIqmhxPKlVHmFwPzx3zZoNqtwUjB.png",
+"t": "KNACK",
+"i": "https://image.api.playstation.com/cdn/EP9000/CUSA00006_00/t01mb3xR05FOaFXtUyTbP25sqh6RDUTa.png",
 "p": [
 "PS4"
 ]
@@ -3015,13 +3015,6 @@
 ]
 },
 {
-"t": "Magicka 2",
-"i": "https://image.api.playstation.com/cdn/EP4139/CUSA01400_00/Jf9icSYDC25F2ufVEgYkgxUgBBqcEDpY.png",
-"p": [
-"PS4"
-]
-},
-{
 "t": "Zombie Army 4: Dead War",
 "i": "https://image.api.playstation.com/vulcan/img/cfn/11307eUXuW4ondXgY9xQe5urhFnZjZDkB0Q1rii8LJxXXLh0VUTBKuSShB2YRKf8R1NEEbbLO5tMrcFsVjEivWN3agEm4j69.png",
 "p": [
@@ -3029,8 +3022,8 @@
 ]
 },
 {
-"t": "Fury Unleashed",
-"i": "https://image.api.playstation.com/vulcan/img/cfn/11307Tcvnxj6I1Q_iXf4LCOc_9Ou66lEQ7S9PwsBmL-xIYOgEdvQ60R12DSclXwc3hB_T23sDjwMNzkWDzDZT0KY6HA0AvaR.png",
+"t": "Magicka 2",
+"i": "https://image.api.playstation.com/cdn/EP4139/CUSA01400_00/Jf9icSYDC25F2ufVEgYkgxUgBBqcEDpY.png",
 "p": [
 "PS4"
 ]
@@ -3038,6 +3031,13 @@
 {
 "t": "Nioh",
 "i": "https://image.api.playstation.com/vulcan/img/rnd/202011/0700/Hsx91ywFFT0r6iRzcOS69FwD.png",
+"p": [
+"PS4"
+]
+},
+{
+"t": "Fury Unleashed",
+"i": "https://image.api.playstation.com/vulcan/img/cfn/11307Tcvnxj6I1Q_iXf4LCOc_9Ou66lEQ7S9PwsBmL-xIYOgEdvQ60R12DSclXwc3hB_T23sDjwMNzkWDzDZT0KY6HA0AvaR.png",
 "p": [
 "PS4"
 ]
@@ -3071,8 +3071,8 @@
 ]
 },
 {
-"t": "Mahjong",
-"i": "https://image.api.playstation.com/cdn/EP4008/CUSA05079_00/LcxCyhRYpMabNCFbXAhHG4orJEP650IA.png",
+"t": "Aragami",
+"i": "https://image.api.playstation.com/cdn/EP1563/CUSA04811_00/hfO9V8QAhyM70m2fakJejsvipIXilmEK.png",
 "p": [
 "PS4"
 ]
@@ -3085,15 +3085,15 @@
 ]
 },
 {
-"t": "Aragami",
-"i": "https://image.api.playstation.com/cdn/EP1563/CUSA04811_00/hfO9V8QAhyM70m2fakJejsvipIXilmEK.png",
+"t": "Mahjong",
+"i": "https://image.api.playstation.com/cdn/EP4008/CUSA05079_00/LcxCyhRYpMabNCFbXAhHG4orJEP650IA.png",
 "p": [
 "PS4"
 ]
 },
 {
-"t": "Tropico 5",
-"i": "https://image.api.playstation.com/cdn/EP4365/CUSA01123_00/ft3Meq6bZEZMPySLa8N0b2FWBeP0Nt5o.png",
+"t": "Warhammer: Vermintide 2",
+"i": "https://image.api.playstation.com/cdn/EP4122/CUSA13645_00/kQoHA5x2wEx7ruWi2lNhKyTXo4oEfOAP.png",
 "p": [
 "PS4"
 ]
@@ -3113,15 +3113,8 @@
 ]
 },
 {
-"t": "Warhammer: Vermintide 2",
-"i": "https://image.api.playstation.com/cdn/EP4122/CUSA13645_00/kQoHA5x2wEx7ruWi2lNhKyTXo4oEfOAP.png",
-"p": [
-"PS4"
-]
-},
-{
-"t": "MATTERFALL",
-"i": "https://image.api.playstation.com/cdn/EP9000/CUSA02475_00/Nttro1trhXv5jNXOBGU1k9ehv9HguvpW.png",
+"t": "Tropico 5",
+"i": "https://image.api.playstation.com/cdn/EP4365/CUSA01123_00/ft3Meq6bZEZMPySLa8N0b2FWBeP0Nt5o.png",
 "p": [
 "PS4"
 ]
@@ -3134,15 +3127,15 @@
 ]
 },
 {
-"t": "DEAD OR ALIVE 5 Last Round",
-"i": "https://image.api.playstation.com/cdn/EP4108/CUSA01778_00/Aoxmu8Or25uzV5YIGn4fWoXMppf8CHBg.png",
+"t": "MATTERFALL",
+"i": "https://image.api.playstation.com/cdn/EP9000/CUSA02475_00/Nttro1trhXv5jNXOBGU1k9ehv9HguvpW.png",
 "p": [
 "PS4"
 ]
 },
 {
-"t": "The Surge",
-"i": "https://image.api.playstation.com/cdn/EP4133/CUSA04849_00/LAkOwL0upmkAtELvIFQ78SzwXxdc8bI7.png",
+"t": "DEAD OR ALIVE 5 Last Round",
+"i": "https://image.api.playstation.com/cdn/EP4108/CUSA01778_00/Aoxmu8Or25uzV5YIGn4fWoXMppf8CHBg.png",
 "p": [
 "PS4"
 ]
@@ -3157,6 +3150,13 @@
 {
 "t": "Shadow of the Beast",
 "i": "https://image.api.playstation.com/cdn/EP9000/CUSA00951_00/HOeVki1iQ4BASztfTLgTt2htLlogwKdu.png",
+"p": [
+"PS4"
+]
+},
+{
+"t": "The Surge",
+"i": "https://image.api.playstation.com/cdn/EP4133/CUSA04849_00/LAkOwL0upmkAtELvIFQ78SzwXxdc8bI7.png",
 "p": [
 "PS4"
 ]
@@ -3211,6 +3211,13 @@
 ]
 },
 {
+"t": "DYNASTY WARRIORS 8 Empires",
+"i": "https://image.api.playstation.com/cdn/EP4108/CUSA01564_00/4S1RrCZz75N0fnqxtUEect8Rxtt59RJ4.png",
+"p": [
+"PS4"
+]
+},
+{
 "t": "The Technomancer",
 "i": "https://image.api.playstation.com/cdn/EP4133/CUSA03824_00/tV6IMjiClXa5ElQOINNwK1QKi4Hq5ECX.png",
 "p": [
@@ -3225,8 +3232,8 @@
 ]
 },
 {
-"t": "DYNASTY WARRIORS 8 Empires",
-"i": "https://image.api.playstation.com/cdn/EP4108/CUSA01564_00/4S1RrCZz75N0fnqxtUEect8Rxtt59RJ4.png",
+"t": "Battle Chasers: Nightwar",
+"i": "https://image.api.playstation.com/cdn/EP4389/CUSA06673_00/Et4NTUYq7ydNfLrtm0jLgkPYPirmuvh4.png",
 "p": [
 "PS4"
 ]
@@ -3234,13 +3241,6 @@
 {
 "t": "The Witch and the Hundred Knight: Revival Edition",
 "i": "https://image.api.playstation.com/cdn/EP1063/CUSA02815_00/uDYMWMj4Og079f0czhe66ZOcWHUdJQ8X.png",
-"p": [
-"PS4"
-]
-},
-{
-"t": "Battle Chasers: Nightwar",
-"i": "https://image.api.playstation.com/cdn/EP4389/CUSA06673_00/Et4NTUYq7ydNfLrtm0jLgkPYPirmuvh4.png",
 "p": [
 "PS4"
 ]
@@ -3381,7 +3381,7 @@
 ]
 },
 "classics": {
-"at": "2026-12-23",
+"at": "2026-12-24",
 "games": [
 {
 "t": "Alone in the Dark 2 (1996)",
@@ -4759,7 +4759,7 @@
 ]
 },
 "trials": {
-"at": "2026-12-23",
+"at": "2026-12-24",
 "games": [
 {
 "t": "A Plague Tale: Requiem",
@@ -6119,7 +6119,7 @@
 ]
 },
 "ea": {
-"at": "2026-12-23",
+"at": "2026-12-24",
 "games": [
 {
 "t": "MySims: Cozy Bundle",
