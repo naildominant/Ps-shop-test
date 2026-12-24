@@ -1591,6 +1591,12 @@
   "score": 1.0,
   "source": "steam"
  },
+ "sonic-frontiers": {
+  "appid": 1237320,
+  "match": "Sonic Frontiers",
+  "score": 1.0,
+  "source": "steam"
+ },
  "spider-man": {
   "appid": 1817070,
   "match": "Marvel’s Spider-Man Remastered",
