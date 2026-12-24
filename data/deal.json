@@ -1,14 +1,18 @@
 {
- "date": "2026-12-23",
- "id": "resident-evil-9-requiem",
- "title": "RESIDENT EVIL 9: REQUIEM",
+ "date": "2026-12-24",
+ "id": "minecraft",
+ "title": "MINECRAFT",
  "pct": 30,
- "until": "2026-12-24T03:00:00+05:00",
- "post": 1491,
+ "until": "2026-12-25T03:00:00+05:00",
+ "post": 1497,
  "prices": {
+  "PS4": [
+   189000,
+   132000
+  ],
   "PS5": [
-   623000,
-   436000
+   209000,
+   146000
   ]
  }
 }
