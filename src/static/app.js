@@ -106,13 +106,26 @@
   let cart = store.get(CART_KEY, []).filter((i) => isPrimeId(i.id) === IS_PRIME);
   const keyOf = (i) => `${i.id}|${i.opt}`;
   const has = (id, opt) => cart.some((i) => i.id === id && i.opt === opt);
+  // Приставка покупателя (окно при входе): 'PS4' | 'PS5' | '' (закрыл без выбора) | null (ещё не спрашивали)
+  let myCon = store.get('ps.console', null);
+  const chosen = () => (myCon === 'PS4' || myCon === 'PS5' ? myCon : '');
+  const isAuto = (b) => b.matches('.card-add:not(.pc-add), [data-auto]'); // «+» без выбора платформы на месте
+  // Какую версию класть: opt — ключ варианта, missing — приставка, на которой этой игры нет
+  function verFor(id, opt) {
+    const c = chosen(); const g = CATALOG && CATALOG.byId[id];
+    if (!c || !g || g.k) return { opt }; // подписки и товары Prime от приставки не зависят
+    if (g.o.some((x) => x[0] === c)) return { opt: c };
+    return g.pl.includes(c) ? { opt } : { opt, missing: c };
+  }
+  const effOpt = (b) => (isAuto(b) ? verFor(b.dataset.add, b.dataset.opt).opt : b.dataset.opt);
   function info(i) {
     const g = CATALOG && CATALOG.byId[i.id];
     if (!g) return null;
     const o = g.o.find((x) => x[0] === i.opt) || g.o[0];
     // Prime (консоли и аксессуары): цена «от $N» в долларах, в сумму в сумах не входит; точную цену подтверждает менеджер
     if (g.k === 'prime') return { prime: true, title: UZ ? g.tu : g.t, opt: (UZ ? o[3] : o[2]) || '', usd: o[1], price: 0, cover: o[4] ? B + o[4] : null, href: `${P}/prime/${g.id.slice(6)}/${o[0] && o[4] && o[4].includes('/th/') ? `#${o[0]}` : ''}` };
-    return { title: g.t, opt: o[0], price: o[1], cover: g.k === 'sub' ? null : `${B}/static/covers/sm/${g.id}.webp`, href: g.k === 'sub' ? `${P}/subscriptions/` : `${P}/game/${g.id}/` };
+    const old = g.od && g.od[o[0]] > o[1] ? g.od[o[0]] : 0; // старая цена: то же поле, что и на карточках
+    return { title: g.t, opt: o[0], price: o[1], old, pl: g.pl, cover: g.k === 'sub' ? null : `${B}/static/covers/sm/${g.id}.webp`, href: g.k === 'sub' ? `${P}/subscriptions/` : `${P}/game/${g.id}/` };
   }
   function save() {
     if (CATALOG) cart = cart.filter((i) => info(i));
@@ -122,7 +135,7 @@
     $$('[data-add]').forEach(syncBtn);
   }
   function syncBtn(b) {
-    const on = has(b.dataset.add, b.dataset.opt);
+    const on = has(b.dataset.add, effOpt(b));
     b.classList.toggle('is-in', on);
     if (b.classList.contains('card-add')) {
       b.innerHTML = on ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
@@ -140,9 +153,77 @@
     track('add_to_cart', { game: id, option: opt });
     visit.mark('add');
     if (PS.api) { try { fetch(`${PS.api}/event`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true, body: JSON.stringify({ type: 'add', id }) }).catch(() => {}); } catch { /* */ } }
-    if (!quiet) loadCatalog().then(() => { const x = info({ id, opt }); toast(x ? T(`${x.title} в корзине`, `${x.title} savatda`) : T('Добавлено в корзину', 'Savatga qo‘shildi')); });
+    if (!quiet) loadCatalog().then(() => { const x = info({ id, opt }); const n = x && (x.opt === 'PS4' || x.opt === 'PS5') ? `${x.title} (${x.opt})` : x?.title; toast(x ? T(`${n} в корзине`, `${n} savatda`) : T('Добавлено в корзину', 'Savatga qo‘shildi')); });
     return true;
   }
+
+  // «+» / «В корзину» / «Оформить»: кладём версию под приставку, а если такой нет — говорим об этом
+  function buy(t) {
+    const order = !t.matches('[data-add]'); const id = order ? t.dataset.order : t.dataset.add;
+    const run = () => {
+      const v = verFor(id, t.dataset.opt); const opt = !order && isAuto(t) ? v.opt : t.dataset.opt;
+      const put = () => {
+        if (order) { add(id, opt, true); openCart(); track('order_click', { game: id }); }
+        else if (add(id, opt)) play(t, 'pop'); else openCart();
+      };
+      if (v.missing && !has(id, opt)) askOther(CATALOG.byId[id].t, v.missing, put); else put();
+    };
+    if (chosen() && !isPrimeId(id) && !CATALOG) loadCatalog().then(run, run); else run();
+  }
+  function popup(cls, html) {
+    const d = document.createElement('dialog');
+    d.className = `pop ${cls}`; d.innerHTML = `<div class="pop-box"><button type="button" class="icon-btn pop-x" data-x aria-label="${T('Закрыть', 'Yopish')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>${html}</div>`;
+    document.body.appendChild(d);
+    d.addEventListener('click', (e) => { if (e.target === d || e.target.closest('[data-x]')) d.close(); });
+    d.addEventListener('close', () => { d.remove(); if (!$('#cart').classList.contains('is-open')) document.body.style.overflow = ''; });
+    d.showModal(); document.body.style.overflow = 'hidden';
+    return d;
+  }
+  function askOther(title, missing, put) {
+    const other = missing === 'PS4' ? 'PS5' : 'PS4';
+    const d = popup('pop-miss', `<h2>${T(`Этой игры нет на ${missing}`, `Bu o‘yin ${missing} uchun yo‘q`)}</h2>
+      <p><b>${esc(title)}</b> ${T(`есть только для ${other}.`, `faqat ${other} uchun mavjud.`)}</p>
+      <button type="button" class="btn btn-main btn-block" data-yes>${T(`Всё равно добавить версию ${other}`, `Baribir ${other} versiyasini qo‘shish`)}</button>
+      <button type="button" class="btn btn-block" data-x>${T('Не добавлять', 'Qo‘shmaslik')}</button>`);
+    $('[data-yes]', d).addEventListener('click', () => { d.close(); put(); });
+  }
+  function setCon(c) {
+    myCon = c; store.set('ps.console', c);
+    footCon();
+    loadCatalog().then(() => {
+      save(); pickOnPage();
+      if (drawer.classList.contains('is-open') && $('#order, .cart-empty', drawer)) renderCart();
+    }).catch(() => {});
+  }
+  function askCon() {
+    const first = myCon === null;
+    const d = popup('pop-con', `<h2>${T('У вас PS4 или PS5?', 'Sizda PS4 yoki PS5?')}</h2>
+      <p>${T('Кнопка «+» сразу положит в корзину игру для вашей приставки.', '«+» tugmasi savatga darhol konsolingizga mos o‘yinni qo‘shadi.')}</p>
+      <div class="pop-two">${['PS4', 'PS5'].map((c) => `<button type="button" data-pickcon="${c}" aria-pressed="${chosen() === c}">${c}</button>`).join('')}</div>
+      <div class="pop-foot"><button type="button" data-skip>${first ? T('Пока не выбирать', 'Hozircha tanlamayman') : T('Без выбора', 'Tanlovsiz')}</button>
+        <button type="button" data-lang>${UZ ? 'Русский' : 'O‘zbekcha'}</button></div>`);
+    let done = false;
+    d.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-pickcon],[data-skip],[data-lang]'); if (!b) return;
+      if (b.matches('[data-lang]')) { done = true; $('#lang-btn')?.click(); return; }
+      done = true; const c = b.dataset.pickcon || ''; setCon(c); track('console_choose', { console: c || 'skip' }); d.close();
+    });
+    d.addEventListener('close', () => { if (!done && myCon === null) setCon(''); }); // крестик, фон, Esc: больше не спрашиваем
+  }
+  function footCon() {
+    let b = $('#foot-con');
+    if (!b) {
+      const ul = $('.foot-in ul'); if (!ul || IS_PRIME) return;
+      const li = document.createElement('li'); li.innerHTML = '<button type="button" id="foot-con" data-con></button>';
+      ul.appendChild(li); b = li.firstChild;
+    }
+    b.textContent = chosen() ? T(`Моя приставка: ${chosen()}`, `Mening konsolim: ${chosen()}`) : T('Выбрать приставку', 'Konsolni tanlash');
+  }
+  function pickOnPage() { // на странице игры сразу отмечаем вариант под приставку
+    const b = chosen() && $(`.opts .opt[data-key="${chosen()}"]`);
+    if (b && b.getAttribute('aria-checked') !== 'true') b.click();
+  }
+  const conLine = () => (IS_PRIME ? '' : `<p class="cart-con">${chosen() ? `${T('Ваша приставка', 'Konsolingiz')}: <b>${chosen()}</b>` : T('Приставка не выбрана', 'Konsol tanlanmagan')} <button type="button" data-con>${chosen() ? T('Изменить', 'O‘zgartirish') : T('Выбрать', 'Tanlash')}</button></p>`);
 
   const drawer = $('#cart'); const scrim = $('#scrim');
   function openCart() {
@@ -159,13 +240,14 @@
     tgNav();
   }
   const total = () => cart.reduce((s, i) => s + (info(i)?.price || 0), 0);
+  const fullTotal = () => cart.reduce((s, i) => { const x = info(i); return s + (x?.old || x?.price || 0); }, 0); // без скидки
   const usdFrom = (n) => T(`от $${n}`, `$${n} dan`);
   const primeSum = () => cart.reduce((s, i) => { const x = info(i); if (x?.prime) { s.n++; s.usd += x.usd; } return s; }, { n: 0, usd: 0 });
 
   function renderCart() {
     const body = $('#cart-body');
     if (!cart.length) {
-      body.innerHTML = `<div class="cart-empty"><p>${T('В корзине пока пусто', 'Savat hozircha bo‘sh')}</p>${IS_PRIME ? `<a class="btn btn-main" href="${P}/prime/">${T('Смотреть консоли и аксессуары', 'Konsollar va aksessuarlarni ko‘rish')}</a>` : `<a class="btn btn-main" href="${P}/catalog/">${T('Открыть каталог', 'Katalogni ochish')}</a>`}</div>`;
+      body.innerHTML = `${conLine()}<div class="cart-empty"><p>${T('В корзине пока пусто', 'Savat hozircha bo‘sh')}</p>${IS_PRIME ? `<a class="btn btn-main" href="${P}/prime/">${T('Смотреть консоли и аксессуары', 'Konsollar va aksessuarlarni ko‘rish')}</a>` : `<a class="btn btn-main" href="${P}/catalog/">${T('Открыть каталог', 'Katalogni ochish')}</a>`}</div>`;
       return;
     }
     const me0 = store.get('ps.me', {}); const tgu = tgUser();
@@ -173,14 +255,14 @@
     const lines = cart.map((i) => {
       const x = info(i);
       return `<div class="line${x.prime ? ' line-prime' : ''}"><a href="${x.href}">${x.cover ? `<img src="${x.cover}" alt="" width="54" height="72" loading="lazy">` : '<span class="ph">PS+</span>'}</a>
-        <div>${x.prime ? '<i class="line-tag">PRIME</i>' : ''}<b>${esc(x.title)}</b>${x.opt ? `<span>${esc(x.opt)}</span><br>` : ''}<button class="line-rm" data-rm="${esc(keyOf(i))}">${T('Убрать', 'Olib tashlash')}</button></div>
-        <div class="line-price">${x.prime ? usdFrom(x.usd) : `${money(x.price)} ${CUR}`}</div></div>`;
+        <div>${x.prime ? '<i class="line-tag">PRIME</i>' : ''}<b>${esc(x.title)}</b>${x.opt ? `<span>${esc(x.opt)}</span><br>` : ''}${chosen() && x.pl?.length && !x.pl.includes(chosen()) ? `<em class="line-warn">${T(`Не для ${chosen()}`, `${chosen()} uchun emas`)}</em><br>` : ''}<button class="line-rm" data-rm="${esc(keyOf(i))}">${T('Убрать', 'Olib tashlash')}</button></div>
+        <div class="line-price">${x.prime ? usdFrom(x.usd) : `${x.old ? `<s>${money(x.old)}</s>` : ''}${money(x.price)} ${CUR}`}</div></div>`;
     }).join('');
     const pr = primeSum(); const games = cart.length - pr.n;
     const plats = cart.map((i) => info(i).opt).filter((o) => o === 'PS4' || o === 'PS5');
-    const guess = me.console || (plats.length && plats.every((o) => o === 'PS4') ? 'PS4' : plats.some((o) => o === 'PS4') ? '' : plats.length ? 'PS5' : '');
-    body.innerHTML = `${lines}
-      ${games ? `<div class="total"><span>${pr.n ? T('Итого за игры и подписки', 'O‘yinlar va obunalar uchun jami') : T('Итого', 'Jami')}</span><b class="num">${money(total())} ${CUR}</b></div>` : ''}
+    const guess = chosen() || me.console || (plats.length && plats.every((o) => o === 'PS4') ? 'PS4' : plats.some((o) => o === 'PS4') ? '' : plats.length ? 'PS5' : '');
+    body.innerHTML = `${conLine()}${lines}
+      ${games ? `<div class="total"><span>${pr.n ? T('Итого за игры и подписки', 'O‘yinlar va obunalar uchun jami') : T('Итого', 'Jami')}</span><b class="num">${fullTotal() > total() ? `<s>${money(fullTotal())}</s> ` : ''}${money(total())} ${CUR}</b></div>` : ''}
       ${pr.n ? `<div class="total total-prime"><span>${T('Консоли и аксессуары', 'Konsollar va aksessuarlar')}</span><b class="num">${usdFrom(pr.usd)}</b></div>
       <p class="hint prime-hint">${T('Цены консолей и аксессуаров указаны «от» в долларах. Точную цену и наличие подтвердит менеджер.', 'Konsollar va aksessuarlar narxi dollarda «dan» deb ko‘rsatilgan. Aniq narx va mavjudligini menejer tasdiqlaydi.')}</p>` : ''}
       ${!IS_PRIME && cart.some((i) => !info(i).prime && CATALOG.byId[i.id].k !== 'sub') ? `<p class="buy-deal cart-deal"><b>${T('От 2 игр делаем скидку', '2 ta o‘yindan chegirma qilamiz')}</b> <a href="${P}/catalog/" data-pick>${T('Выбрать ещё игру', 'Yana o‘yin tanlash')}</a></p>` : ''}
@@ -249,6 +331,7 @@
     err.hidden = true;
     if (d.website) return; // ловушка для ботов
     store.set('ps.me', { ...store.get('ps.me', {}), name: d.name, contact: d.contact, ...(IS_PRIME ? {} : { console: d.console }) });
+    if (!IS_PRIME && chosen() && d.console !== chosen()) { myCon = d.console; store.set('ps.console', myCon); footCon(); } // поправил приставку в заявке
     const text = orderText(d);
     const items = cart.map((i) => { const x = info(i); return x.prime ? { id: i.id, title: `PRIME · ${x.title}`, option: `${x.opt ? `${x.opt}, ` : ''}${usdFrom(x.usd)}`.slice(0, 40), price: 0 } : { id: i.id, title: x.title, option: x.opt, price: x.price }; });
     track('order_submit', { total: total(), items: items.length });
@@ -363,10 +446,10 @@
 
   /* ---------- события ---------- */
   document.addEventListener('click', (e) => {
-    const t = e.target.closest('[data-add],[data-order],[data-rm],[data-close-cart],[data-pick],.opt,[data-track],[data-f]');
+    const t = e.target.closest('[data-add],[data-order],[data-rm],[data-close-cart],[data-pick],[data-con],.opt,[data-track],[data-f]');
     if (!t) return;
-    if (t.matches('[data-add]')) { e.preventDefault(); if (add(t.dataset.add, t.dataset.opt)) play(t, 'pop'); else openCart(); }
-    else if (t.matches('[data-order]')) { add(t.dataset.order, t.dataset.opt, true); openCart(); track('order_click', { game: t.dataset.order }); }
+    if (t.matches('[data-add],[data-order]')) { e.preventDefault(); buy(t); }
+    else if (t.matches('[data-con]')) askCon();
     else if (t.matches('[data-rm]')) { const it = cart.find((i) => keyOf(i) === t.dataset.rm); cart = cart.filter((i) => keyOf(i) !== t.dataset.rm); save(); renderCart(); if (it) track('remove', { game: it.id }); }
     else if (t.matches('[data-close-cart]')) closeCart();
     else if (t.matches('[data-pick]')) { if (document.body.dataset.page === 'catalog') { e.preventDefault(); closeCart(); $('#list').scrollIntoView(); } }
@@ -397,7 +480,7 @@
   }
   $('#cart-open')?.addEventListener('click', openCart);
   scrim?.addEventListener('click', closeCart);
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && drawer.classList.contains('is-open')) closeCart(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && drawer.classList.contains('is-open') && !$('dialog.pop[open]')) closeCart(); });
   $('#cart-body')?.addEventListener('submit', (e) => { if (e.target.id === 'order') { e.preventDefault(); submitOrder(e.target); } });
   document.addEventListener('click', (e) => { const a = e.target.closest('a[href^="https://t.me/"]'); if (a) track('tg_click', { href: a.getAttribute('href').split('?')[0] }); });
 
@@ -586,7 +669,7 @@
       const o = g.o.reduce((b, x) => (x[1] <= b[1] ? x : b), g.o[0]);
       return `<div class="mini"><a href="${P}/game/${g.id}/"><img src="${B}/static/covers/sm/${g.id}.webp" alt="" width="46" height="61"></a>
         <div><b>${esc(g.t)}</b><span>${g.o.map((x) => `${esc(x[0])}: ${money(x[1])} ${CUR}`).join(' · ')}</span></div>
-        <button class="btn btn-main" data-add="${g.id}" data-opt="${esc(o[0])}" data-label="${T('В корзину', 'Savatga')}">${T('В корзину', 'Savatga')}</button></div>`;
+        <button class="btn btn-main" data-auto data-add="${g.id}" data-opt="${esc(o[0])}" data-label="${T('В корзину', 'Savatga')}">${T('В корзину', 'Savatga')}</button></div>`;
     };
     const answer = async (raw) => {
       const q = norm(raw); const words = q.split(' ');
@@ -750,7 +833,9 @@
 
   /* старт */
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
-  if (cart.length) loadCatalog().then(save); else save();
+  if (cart.length || chosen()) loadCatalog().then(save); else save();
   $$('[data-add]').forEach(syncBtn);
+  footCon(); pickOnPage();
+  if (myCon === null && !IS_PRIME) setTimeout(() => { if (myCon === null && !$('dialog[open]') && !drawer.classList.contains('is-open')) askCon(); }, 700);
   reveal();
 })();

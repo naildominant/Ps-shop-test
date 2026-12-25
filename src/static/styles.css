@@ -374,6 +374,8 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .line span { font-size: 13px; color: var(--muted); }
 .line-price { font: 700 15px var(--f-display); white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
 .line-rm { font-size: 13px; color: var(--faint); margin-top: 4px; }
+.line-price s { display: block; font: 600 13px var(--f-body); color: var(--faint); text-decoration-thickness: 2px; }
+.line-warn { font-style: normal; font-size: 12px; font-weight: 700; color: #ffd36b; }
 .line-prime img { object-fit: contain; padding: 4px; }
 .line-tag { display: inline-block; font: 800 10px/1 var(--f-display); letter-spacing: .08em; font-style: normal; color: #ffd36b; border: 1px solid rgba(255, 211, 107, .45); border-radius: 6px; padding: 3px 5px; margin-bottom: 4px; }
 .total-prime { padding-top: 0; }
@@ -1048,3 +1050,30 @@ body:has(.chat:not([hidden])) .mgr { display: none; }
   .ny-nav { gap: 6px; padding: 6px; } .ny-nav a { padding: 8px 4px; } .ny-nav b { font-size: 13px; } .ny-nav span { font-size: 12px; }
   .ny-sub { padding: 16px; } .ny-price { font-size: 20px; } .ny-sub .btn { padding: 0 12px; font-size: 14px; }
 }
+
+/* окно «PS4 или PS5» и «нет на вашей приставке» */
+.pop { padding: 0; border: 0; background: none; color: inherit; width: min(420px, calc(100% - 24px)); max-width: none; overflow: visible; }
+.pop::backdrop { background: rgba(3, 2, 14, .72); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+.pop-box { position: relative; display: grid; gap: 14px; padding: 28px 22px 20px; border-radius: var(--r-lg); border: 1.5px solid transparent; text-align: center;
+  background: linear-gradient(#141138, #0e0c2a) padding-box, var(--grad) border-box; box-shadow: 0 24px 70px rgba(90, 60, 255, .45); }
+.pop-x { position: absolute; top: 10px; right: 10px; width: 40px; height: 40px; }
+.pop h2 { margin: 0; padding: 26px 0 0; font: 800 24px/1.2 var(--f-display); letter-spacing: -.02em; text-wrap: balance; }
+.pop p { margin: 0; color: var(--muted); text-wrap: balance; }
+.pop-miss .btn { height: auto; min-height: 50px; white-space: normal; }
+.pop-two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 4px; }
+.pop-two button { height: 96px; border-radius: var(--r); border: 1px solid var(--edge-hi); background: rgba(120, 100, 255, .12); font: 800 28px var(--f-display); transition: transform .15s, background .2s; }
+.pop-two button:hover, .pop-two button[aria-pressed="true"] { background: var(--grad); border-color: transparent; color: #fff; }
+.pop-two button:active { transform: scale(.96); }
+.pop-foot { display: flex; justify-content: space-between; gap: 12px; }
+.pop-foot button { min-height: 44px; padding: 0 6px; font-size: 14px; font-weight: 700; color: var(--muted); }
+.pop[open] .pop-box { animation: pop-in .3s var(--ease); }
+@keyframes pop-in { from { opacity: 0; transform: translateY(16px) scale(.97); } }
+@media (prefers-reduced-motion: reduce) { .pop[open] .pop-box { animation: none; } }
+.cart-con { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 8px 0 0; font-size: 14px; color: var(--muted); }
+.cart-con b { color: var(--text, #f2f1ff); }
+.cart-con button { margin-left: auto; min-height: 36px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+#foot-con { padding: 0; font: inherit; color: inherit; text-align: left; }
+.total { flex-wrap: wrap; column-gap: 8px; }
+.total b { margin-left: auto; white-space: nowrap; text-align: right; }
+.total b:has(s) { font-size: 21px; }
+.total b s { margin-right: 6px; font: 600 14px var(--f-body); color: var(--faint); text-decoration-thickness: 2px; vertical-align: 2px; }
