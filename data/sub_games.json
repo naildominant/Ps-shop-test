@@ -3092,13 +3092,6 @@
 ]
 },
 {
-"t": "Mahjong",
-"i": "https://image.api.playstation.com/cdn/EP4008/CUSA05079_00/LcxCyhRYpMabNCFbXAhHG4orJEP650IA.png",
-"p": [
-"PS4"
-]
-},
-{
 "t": "Tropico 5",
 "i": "https://image.api.playstation.com/cdn/EP4365/CUSA01123_00/ft3Meq6bZEZMPySLa8N0b2FWBeP0Nt5o.png",
 "p": [
@@ -3108,6 +3101,13 @@
 {
 "t": "Warhammer: Vermintide 2",
 "i": "https://image.api.playstation.com/cdn/EP4122/CUSA13645_00/kQoHA5x2wEx7ruWi2lNhKyTXo4oEfOAP.png",
+"p": [
+"PS4"
+]
+},
+{
+"t": "Mahjong",
+"i": "https://image.api.playstation.com/cdn/EP4008/CUSA05079_00/LcxCyhRYpMabNCFbXAhHG4orJEP650IA.png",
 "p": [
 "PS4"
 ]
