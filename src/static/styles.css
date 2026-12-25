@@ -1068,7 +1068,15 @@ body:has(.chat:not([hidden])) .mgr { display: none; }
 .pop-foot button { min-height: 44px; padding: 0 6px; font-size: 14px; font-weight: 700; color: var(--muted); }
 .pop[open] .pop-box { animation: pop-in .3s var(--ease); }
 @keyframes pop-in { from { opacity: 0; transform: translateY(16px) scale(.97); } }
-@media (prefers-reduced-motion: reduce) { .pop[open] .pop-box { animation: none; } }
+.pop-con[open]::backdrop { animation: pop-dim .6s ease both; }
+.pop-con[open] .pop-box { animation: pop-up .6s var(--ease) .12s both; }
+.pop-con .pop-box { gap: 16px; }
+.pop-con .pop-two { gap: 20px; margin-top: 8px; }
+.pop-con .pop-two button { height: 112px; }
+.pop-con .pop-foot { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--edge); }
+@keyframes pop-dim { from { opacity: 0; } }
+@keyframes pop-up { from { opacity: 0; transform: translateY(44px); } }
+@media (prefers-reduced-motion: reduce) { .pop[open] .pop-box, .pop[open]::backdrop { animation: none; } }
 .cart-con { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 8px 0 0; font-size: 14px; color: var(--muted); }
 .cart-con b { color: var(--text, #f2f1ff); }
 .cart-con button { margin-left: auto; min-height: 36px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }

@@ -174,7 +174,12 @@
     const d = document.createElement('dialog');
     d.className = `pop ${cls}`; d.innerHTML = `<div class="pop-box"><button type="button" class="icon-btn pop-x" data-x aria-label="${T('Закрыть', 'Yopish')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>${html}</div>`;
     document.body.appendChild(d);
-    d.addEventListener('click', (e) => { if (e.target === d || e.target.closest('[data-x]')) d.close(); });
+    if (cls === 'pop-con') { // касание в момент появления не засчитывается; мимо окна — ничего не происходит
+      const t0 = performance.now(); const early = () => performance.now() - t0 < 700;
+      d.addEventListener('click', (e) => { if (early()) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+      d.addEventListener('cancel', (e) => { if (early()) e.preventDefault(); });
+    }
+    d.addEventListener('click', (e) => { if ((e.target === d && cls !== 'pop-con') || e.target.closest('[data-x]')) d.close(); });
     d.addEventListener('close', () => { d.remove(); if (!$('#cart').classList.contains('is-open')) document.body.style.overflow = ''; });
     d.showModal(); document.body.style.overflow = 'hidden';
     return d;
@@ -187,28 +192,51 @@
       <button type="button" class="btn btn-block" data-x>${T('Не добавлять', 'Qo‘shmaslik')}</button>`);
     $('[data-yes]', d).addEventListener('click', () => { d.close(); put(); });
   }
+  // Сменили приставку: игры в корзине, у которых есть такая версия, переходят на неё
+  function switchCart(c) {
+    let n = 0;
+    cart = cart.reduce((out, i) => {
+      let it = i; const g = CATALOG.byId[i.id];
+      if ((i.opt === 'PS4' || i.opt === 'PS5') && i.opt !== c && g && g.o.some((x) => x[0] === c)) { it = { id: i.id, opt: c }; n += 1; }
+      if (!out.some((x) => x.id === it.id && x.opt === it.opt)) out.push(it);
+      return out;
+    }, []);
+    return n;
+  }
   function setCon(c) {
+    const changed = c !== chosen();
     myCon = c; store.set('ps.console', c);
     footCon();
     loadCatalog().then(() => {
+      if (c && changed && !IS_PRIME && switchCart(c)) toast(T(`Корзина обновлена под ${c}`, `Savat ${c} uchun yangilandi`));
       save(); pickOnPage();
       if (drawer.classList.contains('is-open') && $('#order, .cart-empty', drawer)) renderCart();
     }).catch(() => {});
   }
   function askCon() {
-    const first = myCon === null;
+    const was = chosen();
     const d = popup('pop-con', `<h2>${T('У вас PS4 или PS5?', 'Sizda PS4 yoki PS5?')}</h2>
-      <p>${T('Кнопка «+» сразу положит в корзину игру для вашей приставки.', '«+» tugmasi savatga darhol konsolingizga mos o‘yinni qo‘shadi.')}</p>
-      <div class="pop-two">${['PS4', 'PS5'].map((c) => `<button type="button" data-pickcon="${c}" aria-pressed="${chosen() === c}">${c}</button>`).join('')}</div>
-      <div class="pop-foot"><button type="button" data-skip>${first ? T('Пока не выбирать', 'Hozircha tanlamayman') : T('Без выбора', 'Tanlovsiz')}</button>
+      <p>${T('Чтобы «+» клал в корзину игру для вашей приставки', '«+» savatga konsolingizga mos o‘yinni qo‘shishi uchun')}</p>
+      <div class="pop-two">${['PS4', 'PS5'].map((c) => `<button type="button" data-pickcon="${c}" aria-pressed="${was === c}">${c}</button>`).join('')}</div>
+      <div class="pop-foot"><button type="button" data-skip>${was ? T(`Оставить ${was}`, `${was} qolsin`) : T('Пока не выбирать', 'Hozircha tanlamayman')}</button>
         <button type="button" data-lang>${UZ ? 'Русский' : 'O‘zbekcha'}</button></div>`);
     let done = false;
     d.addEventListener('click', (e) => {
       const b = e.target.closest('[data-pickcon],[data-skip],[data-lang]'); if (!b) return;
       if (b.matches('[data-lang]')) { done = true; $('#lang-btn')?.click(); return; }
-      done = true; const c = b.dataset.pickcon || ''; setCon(c); track('console_choose', { console: c || 'skip' }); d.close();
+      done = true; const c = b.dataset.pickcon || was; setCon(c); track('console_choose', { console: c || 'skip' }); d.close();
     });
-    d.addEventListener('close', () => { if (!done && myCon === null) setCon(''); }); // крестик, фон, Esc: больше не спрашиваем
+    d.addEventListener('close', () => { // крестик и Esc: выбор не меняем
+      if (!done && myCon === null) setCon('');
+      try { sessionStorage.setItem('ps.asked', '1'); } catch { /* приватный режим */ }
+    });
+  }
+  // Окно при каждом открытии сайта и обновлении страницы; при переходах внутри одного захода не повторяем
+  function needAsk() {
+    if (IS_PRIME) return false;
+    if (performance.getEntriesByType?.('navigation')[0]?.type === 'reload') return true;
+    const inside = document.referrer.startsWith(`${location.origin}/`);
+    try { return !inside || !sessionStorage.getItem('ps.asked'); } catch { return !inside; }
   }
   function footCon() {
     let b = $('#foot-con');
@@ -836,6 +864,9 @@
   if (cart.length || chosen()) loadCatalog().then(save); else save();
   $$('[data-add]').forEach(syncBtn);
   footCon(); pickOnPage();
-  if (myCon === null && !IS_PRIME) setTimeout(() => { if (myCon === null && !$('dialog[open]') && !drawer.classList.contains('is-open')) askCon(); }, 700);
+  if (needAsk()) { // мягко: ждём, пока страница загрузится, и ещё чуть-чуть
+    const later = () => setTimeout(() => { if (!$('dialog[open]') && !drawer.classList.contains('is-open')) askCon(); }, 900);
+    if (document.readyState === 'complete') later(); else addEventListener('load', later, { once: true });
+  }
   reveal();
 })();
