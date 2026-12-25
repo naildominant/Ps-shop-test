@@ -948,6 +948,277 @@ async function setStatus(env, post, patch) {
   await env.STORE.put(key, JSON.stringify({ ...cur, ...patch, post, updated: new Date().toISOString() }), { expirationTtl: 60 * 60 * 24 * 60 });
 }
 
+// ── модерация (задача №231, Наиль 26.12): @psshop_postTG_bot — админ сообщества. Явный спам банит сам, спорное присылает Наилю,
+// «бан» ответом на сообщение (Наиль и админы), «разбан». Список общий: канал, чат при нём и группа Prime. В чатах бот ничего не пишет.
+// Журнал и списки только в KV (личные данные в репозиторий не попадают).
+const MOD_PLACES = [[-1002339699914, 'канал'], [-1002416470846, 'чат PS SHOP'], [-1003909451872, 'группа Prime']];
+const MOD_CHANNEL = MOD_PLACES[0][0], MOD_GROUPS = [MOD_PLACES[1][0], MOD_PLACES[2][0]];
+const MOD_SERVICE_IDS = [777000, 1087968824, 136817688];
+const MOD_SAFE_NAMES = ['gaynullin_nail', 'para_dise08', 'psshopgo', 'psshopprime', 'psshopchatgo', 'psshop_posttg_bot', 'psshop_zayavki_bot', 'psshop_avtopilot_bot',
+  'psshop_antiudalyator_bot', 'nailkaizenbot', 'pravshik_nail_bot', 'finanstopbot', 'leadex_reels_bot', 'tzbriefbot'];
+const MOD_SAFE_HOSTS = /(^|\.)(psshop\.uz|playstation\.com|psshop\.psshop\.workers\.dev)$/;
+const MOD_SOFT_HOSTS = /(^|\.)(youtube\.com|youtu\.be|instagram\.com|tiktok\.com|google\.[a-z]+|wikipedia\.org|yandex\.[a-z]+|goo\.gl|metacritic\.com|psnprofiles\.com|playstationtrophies\.org|ign\.com|steampowered\.com|olx\.uz|2gis\.uz|g\.page)$/;
+// слова: казино и 18+ сами по себе сильные; «заработок», реклама и зазывалы — только вместе со ссылкой или «пиши в лс»
+const MOD_CASINO = /казино|casino|1\s?x\s?bet|1хбет|1\s?win|1вин|mostbet|мостбет|mel\s?bet|мелбет|pin-?up|пин-?ап|vavada|вавада|фри-?спин|free\s?spin|букмекер|ставки на спорт|игровые автоматы/i;
+const MOD_ADULT = /(?<![0-9])18\s?\+.{0,40}(фото|видео|канал|чат|девоч|девуш)|порно|porn|интим(?![а-яё])|интим[ -]?услуг|эскорт|onlyfans|nudes|секс[ -]?(услуг|знаком|чат)|горячие (девуш|фото|видео)|слив(ы)? (фото|видео)/i;
+const MOD_EARN = /(заработ(ок|ать|ай|аете|ывай|ывать)|доход|daromad|pul ishlash|pul topish)[^.!?\n]{0,60}(в день|в сутки|в неделю|от \d|\d+\s?\$|\$\s?\d|без вложений|удал[её]нн|на крипт|kuniga|kunlik)|\d+\s?\$\s?(в день|в сутки)|пассивн\w* доход|без вложений|набираю (людей|в команду)|нужны люди (в команду|на удал[её]нн)|крипт\w* (сигнал|инвест|арбитраж)|обнал|дроп(ы|ов)\b|арендую карт|куплю карт[уы]/i;
+const MOD_ADVERT = /подпис(ывайтесь|ывайся|ка на (наш )?канал)|подпишись|переходи(те)? (по ссылке|в (наш )?(канал|бот|группу))|заходи(те)? (в|на) (наш )?(канал|бот|сайт|группу)|жми(те)? (на )?(ссылку|сюда)|наш(ем)? (канал|бот|магазин)|kanal(imiz)?ga (obuna|a'zo)|obuna bo['’`]?ling/i;
+const MOD_DM = /(пиши(те)?|напиши(те)?|пишите|жду|подробности)[^.!?\n]{0,25}(в )?(лс|л\/с|личк[уе]|личные сообщения|директ)|(^|\s)в лс(\s|$|[!.,])|lichkaga yoz|lsga yoz/i;
+
+// латинские буквы внутри русского слова («кaзинo») → русские, невидимые знаки убираем
+const modNorm = (s) => String(s || '').normalize('NFKC').replace(/[\u200b-\u200f\u2060\ufeff\u00ad]/g, '')
+  .replace(/[a-zA-Zа-яёА-ЯЁ]+/g, (w) => (/[а-яё]/i.test(w) && /[a-z]/i.test(w)) ? w.replace(/[aceopxyABCEHKMOPTX]/g, (c) => ({ a: 'а', c: 'с', e: 'е', o: 'о', p: 'р', x: 'х', y: 'у', A: 'А', B: 'В', C: 'С', E: 'Е', H: 'Н', K: 'К', M: 'М', O: 'О', P: 'Р', T: 'Т', X: 'Х' })[c]) : w);
+
+function modLinks(m) {
+  const text = m.text || m.caption || '', out = [];
+  for (const e of m.entities || m.caption_entities || []) {
+    if (e.type === 'url') out.push(text.substr(e.offset, e.length));
+    if (e.type === 'text_link') out.push(e.url);
+    if (e.type === 'mention') out.push('@' + text.substr(e.offset + 1, e.length - 1));
+  }
+  for (const row of m.reply_markup?.inline_keyboard || []) for (const b of row) if (b.url) out.push(b.url);
+  return out;
+}
+// ok — своё; invite/tg — чужой телеграм; name — @имя (кто это, спрашиваем у Telegram); soft — обычный сайт; web — незнакомый сайт
+function modLinkKind(link) {
+  let s = String(link).trim();
+  if (s.startsWith('@')) return MOD_SAFE_NAMES.includes(s.slice(1).toLowerCase()) ? { kind: 'ok' } : { kind: 'mention', name: s.slice(1) };
+  if (/^tg:/i.test(s)) return { kind: 'invite' };
+  let u; try { u = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(s) ? s : 'https://' + s); } catch { return { kind: 'web' }; }
+  const host = u.hostname.toLowerCase().replace(/^www\./, '');
+  if (/^(t\.me|telegram\.me|telegram\.dog)$/.test(host)) {
+    const seg = u.pathname.split('/').filter(Boolean);
+    if (!seg.length) return { kind: 'ok' };
+    if (seg[0].startsWith('+') || /^(joinchat|addlist)$/i.test(seg[0])) return { kind: 'invite' };
+    if (/^(addstickers|addemoji|share|c|iv)$/i.test(seg[0])) return { kind: 'soft' };
+    const name = seg[0] === 's' ? seg[1] || '' : seg[0];
+    return MOD_SAFE_NAMES.includes(name.toLowerCase()) ? { kind: 'ok' } : { kind: 'tgname', name };
+  }
+  if (MOD_SAFE_HOSTS.test(host)) return { kind: 'ok' };
+  return { kind: MOD_SOFT_HOSTS.test(host) ? 'soft' : 'web', host };
+}
+// verdict: 'ban' (явный спам) | 'ask' (спорно) | null. chatType(name) → 'channel' | 'supergroup' | 'group' | '' (человек или неизвестно)
+async function modClassify(m, chatType = async () => '') {
+  const text = modNorm(m.text || m.caption);
+  let foreignTg = false, tgLink = false, invite = false, web = false, soft = false, mention = false;
+  for (const l of modLinks(m).slice(0, 8)) {
+    const k = modLinkKind(l);
+    if (k.kind === 'invite') invite = true;
+    else if (k.kind === 'web') web = true;
+    else if (k.kind === 'soft') soft = true;
+    else if (k.kind === 'tgname' || k.kind === 'mention') {
+      const t = await chatType(k.name);
+      if (t === 'channel' || t === 'supergroup' || t === 'group' || /bot$/i.test(k.name)) { foreignTg = true; if (k.kind === 'tgname') tgLink = true; }
+      else if (k.kind === 'tgname') soft = true; else mention = true;
+    }
+  }
+  const fwd = m.forward_origin?.chat || m.forward_from_chat;
+  const foreignFwd = !!fwd && !MOD_SAFE_NAMES.includes(String(fwd.username || '').toLowerCase()) && !MOD_PLACES.some(([id]) => id === fwd.id);
+  const casino = MOD_CASINO.test(text), adult = MOD_ADULT.test(text), earn = MOD_EARN.test(text), advert = MOD_ADVERT.test(text), dm = MOD_DM.test(text);
+  const hook = invite || foreignTg || web || dm || mention || soft || foreignFwd || !!m.via_bot || !!m.reply_markup;
+  if (casino && (hook || advert)) return { verdict: 'ban', reason: 'казино и ставки' };
+  if (adult && (hook || advert)) return { verdict: 'ban', reason: '18+' };
+  if (earn && (hook || advert)) return { verdict: 'ban', reason: 'обещание заработка' };
+  // участник переслал новость из канала: в конце часто ссылка этого канала, сам не баню
+  if (foreignFwd) return { verdict: 'ask', reason: invite || tgLink || advert ? 'переслано из чужого канала со ссылкой' : 'переслано из чужого канала' };
+  if (invite) return { verdict: 'ban', reason: 'приглашение в чужой чат' };
+  if (tgLink) return { verdict: 'ban', reason: 'реклама чужого канала или бота' };
+  if (advert && (web || foreignTg || mention)) return { verdict: 'ban', reason: 'реклама' };
+  if (foreignTg) return { verdict: 'ask', reason: 'упоминает чужой канал или бота' };
+  if (casino) return { verdict: 'ask', reason: 'упоминает казино или ставки' };
+  if (adult) return { verdict: 'ask', reason: 'похоже на 18+' };
+  if (earn) return { verdict: 'ask', reason: 'похоже на предложение заработка' };
+  if (advert) return { verdict: 'ask', reason: 'похоже на рекламу' };
+  if (web) return { verdict: 'ask', reason: 'ссылка на незнакомый сайт' };
+  if (m.via_bot && !MOD_SAFE_NAMES.includes(String(m.via_bot.username || '').toLowerCase()) && (soft || mention || m.reply_markup)) return { verdict: 'ask', reason: 'сообщение через чужого бота' };
+  return { verdict: null };
+}
+
+const modGet = async (env, key, def) => { try { return JSON.parse(await env.STORE.get(key)) ?? def; } catch { return def; } };
+const modPut = (env, key, v, ttl) => env.STORE.put(key, JSON.stringify(v), ttl ? { expirationTtl: Math.max(60, ttl) } : undefined);
+const modName = (p) => [p?.title || [p?.first_name, p?.last_name].filter(Boolean).join(' ') || 'Без имени', p?.username ? '@' + p.username : ''].filter(Boolean).join(' ');
+const modWhen = (ms = Date.now()) => new Date(ms + 5 * 3600000).toISOString().slice(0, 16).replace('T', ' ');
+const modOwner = (env) => String(env.TGPOST_OWNER || '');
+const modTell = (env, text, rows) => tg(env, 'sendMessage', { chat_id: modOwner(env), text: text.slice(0, 4000), disable_web_page_preview: true, ...(rows ? { reply_markup: kb(rows) } : {}) });
+async function modAdmins(env) {
+  const c = await modGet(env, 'mod:admins', null);
+  if (c && Date.now() - c.at < 600000) return c.ids;
+  const ids = new Set(), mods = new Set(); let ok = false;
+  for (const [chat] of MOD_PLACES) {
+    const r = await tg(env, 'getChatAdministrators', { chat_id: chat });
+    if (r.ok) { ok = true; for (const a of r.result) { ids.add(a.user.id); if (a.status === 'creator' || a.can_restrict_members) mods.add(a.user.id); } }
+  }
+  if (ok) await modPut(env, 'mod:admins', { at: Date.now(), ids: [...ids], mods: [...mods] });
+  return ok ? [...ids] : (c?.ids || []);
+}
+// кто автор: человек (user) или «от имени канала» (sender_chat)
+const modWho = (m) => m.sender_chat ? { id: m.sender_chat.id, sc: true, name: modName(m.sender_chat), username: m.sender_chat.username || '' }
+  : { id: m.from?.id, sc: false, name: modName(m.from), username: m.from?.username || '' };
+// наши: Наиль, админы, боты сообщества, Руслан, сам канал и чаты
+async function modProtected(env, m) {
+  const w = modWho(m);
+  if (m.is_automatic_forward || !w.id) return true;
+  if (MOD_SAFE_NAMES.includes(w.username.toLowerCase())) return true;
+  if (w.sc) return MOD_PLACES.some(([id]) => id === w.id);
+  if (String(w.id) === modOwner(env) || MOD_SERVICE_IDS.includes(w.id)) return true;
+  return (await modAdmins(env)).includes(w.id);
+}
+// команду принимаем только от Наиля и админов с правом банить; анонимный админ и «от имени канала PS SHOP» пишут только админы
+async function modMayCommand(env, m) {
+  if (m.sender_chat) return m.sender_chat.id === m.chat.id || m.sender_chat.id === MOD_CHANNEL;
+  if (String(m.from?.id) === modOwner(env)) return true;
+  await modAdmins(env);                                   // только админы, у которых самих есть право банить
+  return (await modGet(env, 'mod:admins', {})).mods?.includes(m.from?.id) || false;
+}
+async function modBan(env, v, by) {
+  const done = [], fail = [];
+  if (v.mid) await tg(env, 'deleteMessage', { chat_id: v.chat, message_id: v.mid });
+  for (const [chat, label] of MOD_PLACES) {
+    if (v.sc && chat === MOD_CHANNEL) continue;
+    const r = v.sc ? await tg(env, 'banChatSenderChat', { chat_id: chat, sender_chat_id: v.id })
+      : await tg(env, 'banChatMember', { chat_id: chat, user_id: v.id, revoke_messages: true });
+    r.ok ? done.push(label) : fail.push(`${label} (${r.description || 'ошибка'})`);
+  }
+  const rec = { at: modWhen(), id: v.id, sc: v.sc, name: v.name, username: v.username, where: v.where, reason: v.reason, by, text: v.text, done, fail };
+  await modPut(env, `mod:log:${Date.now()}:${v.id}`, rec, 60 * 60 * 24 * 365);
+  if (done.length) await modPut(env, `mod:banned:${v.id}`, rec);
+  const head = done.length ? '🚫 Забанил' : '⚠️ Не смог забанить';
+  await modTell(env, `${head}: ${v.name}\nГде: ${v.where}\nЗа что: ${v.reason}\nКто: ${by}\n\n«${(v.text || 'без текста').slice(0, 700)}»`
+    + (done.length ? `\n\nЗакрыт: ${done.join(', ')}` : '') + (fail.length ? `\nНе вышло: ${fail.join('; ')}` : ''),
+  done.length ? [[{ text: 'Разбанить', callback_data: `mu:${v.id}:${v.sc ? 1 : 0}` }]] : null);
+  return done.length > 0;
+}
+async function modUnban(env, id, sc) {
+  const done = [], fail = [];
+  for (const [chat, label] of MOD_PLACES) {
+    if (sc && chat === MOD_CHANNEL) continue;
+    const r = sc ? await tg(env, 'unbanChatSenderChat', { chat_id: chat, sender_chat_id: id }) : await tg(env, 'unbanChatMember', { chat_id: chat, user_id: id, only_if_banned: true });
+    r.ok ? done.push(label) : fail.push(label);
+  }
+  if (done.length) {
+    await env.STORE.delete(`mod:banned:${id}`);
+    await modPut(env, `mod:white:${id}`, modWhen());          // разбаненного сам больше не трогаю
+    await modPut(env, `mod:log:${Date.now()}:${id}`, { at: modWhen(), id, by: 'разбан' }, 60 * 60 * 24 * 365);
+  }
+  return { done, fail };
+}
+async function modAsk(env, v) {
+  const key = `${Math.abs(v.chat) % 1000000}-${v.msg}`;
+  if (await env.STORE.get(`mod:q:${key}`)) return;
+  await modPut(env, `mod:q:${key}`, v, 60 * 60 * 24 * 30);
+  await modTell(env, `🤔 Похоже на спам, сам не трогаю: ${v.name}\nГде: ${v.where}\nПочему: ${v.reason}\n\n«${(v.text || 'без текста').slice(0, 900)}»`,
+    [[{ text: 'Забанить', callback_data: `mb:${key}` }, { text: 'Оставить', callback_data: `mk:${key}` }]]);
+}
+// сообщение в чате или в группе Prime
+async function modMessage(env, m, edited) {
+  const place = MOD_PLACES.find(([id]) => id === m.chat.id);
+  if (!place || !env.STORE) return;
+  const text = m.text || m.caption || '';
+  const cmd = text.trim().match(/^\/?(раз)?бан(?:@psshop_posttg_bot)?[\s.!]*$/i);
+  if (cmd && await modMayCommand(env, m)) {
+    const t = m.reply_to_message;
+    if (edited || !t || t.forum_topic_created) return;
+    const w = modWho(t);
+    if (cmd[1]) { const r = await modUnban(env, w.id, w.sc); return void await modTell(env, `✅ Разбанил: ${w.name}\n${r.done.join(', ')}`); }
+    if (await modProtected(env, t)) return void await modTell(env, `Не баню: ${w.name} — свой (админ, канал, бот сообщества или Руслан).`);
+    const by = m.sender_chat ? 'анонимный админ' : String(m.from.id) === modOwner(env) ? 'Наиль' : 'админ ' + modName(m.from);
+    return void await modBan(env, { id: w.id, sc: w.sc, name: w.name, username: w.username, chat: m.chat.id, mid: t.message_id, msg: t.message_id, where: place[1], reason: 'команда «бан»', text: t.text || t.caption || '' }, by);
+  }
+  const w = modWho(m);
+  if (await env.STORE.get(`mod:banned:${w.id}`)) {          // остаток альбома или сообщение в пути: убираем молча
+    if (!(await modProtected(env, m))) await tg(env, 'deleteMessage', { chat_id: m.chat.id, message_id: m.message_id });
+    return;
+  }
+  const res = await modClassify(m, async (name) => (await tg(env, 'getChat', { chat_id: '@' + name })).result?.type || '');
+  if (!res.verdict) return;
+  if (await modProtected(env, m) || await env.STORE.get(`mod:white:${w.id}`)) return;
+  const v = { id: w.id, sc: w.sc, name: w.name, username: w.username, chat: m.chat.id, mid: m.message_id, msg: m.message_id, where: place[1], reason: res.reason, text };
+  if (res.verdict === 'ask') return modAsk(env, v);
+  if ((await modGet(env, 'mod:clients', [])).includes(w.id)) return modAsk(env, { ...v, reason: res.reason + ' (это наш клиент, есть переписка)' });
+  if ((await env.STORE.get('mod:auto')) !== 'on') return modAsk(env, v);
+  const hour = (await modGet(env, 'mod:rate', [])).filter((t) => Date.now() - t < 3600000);
+  if (hour.length >= 5) {
+    await env.STORE.put('mod:auto', 'off');
+    await modTell(env, '✋ За час уже 5 автобанов. Автобан остановил, дальше спрашиваю тебя. Проверь, не ошибаюсь ли я.', [[{ text: 'Включить снова', callback_data: 'ma:on' }]]);
+    return modAsk(env, v);
+  }
+  await modPut(env, 'mod:rate', [...hour, Date.now()], 3600);
+  await modBan(env, v, 'бот сам');
+}
+// кнопки под уведомлениями (только Наиль, проверено выше по коду)
+async function modCallback(env, q) {
+  const [a, x, sc] = String(q.data).split(':');
+  const done = async (label, toast) => {
+    await tg(env, 'editMessageReplyMarkup', { chat_id: q.message.chat.id, message_id: q.message.message_id, reply_markup: label ? kb([[{ text: label, callback_data: 'mn:0' }]]) : kb([]) });
+    return json({ method: 'answerCallbackQuery', callback_query_id: q.id, text: toast || label || '' }, 200);
+  };
+  if (a === 'ma') { await env.STORE.put('mod:auto', x === 'on' ? 'on' : 'off'); await env.STORE.delete('mod:rate'); return done('✅ Автобан включён'); }
+  if (a === 'mu') { const r = await modUnban(env, Number(x), sc === '1'); return r.done.length ? done('✅ Разбанен') : json({ method: 'answerCallbackQuery', callback_query_id: q.id, text: 'Не получилось', show_alert: true }, 200); }
+  if (a === 'mb' || a === 'mk') {
+    const v = await modGet(env, `mod:q:${x}`, null);
+    if (!v) return done('', 'Уже неактуально');
+    await env.STORE.delete(`mod:q:${x}`);
+    if (a === 'mk') return done('✅ Оставил');
+    await modBan(env, v, 'Наиль (кнопка)');
+    return done('🚫 Забанен');
+  }
+  return json({ method: 'answerCallbackQuery', callback_query_id: q.id }, 200);
+}
+// слова Наиля в личке бота: «автобан выкл», «автобан вкл», «бан журнал», «разбан @ник или номер»
+async function modOwnerCommand(env, m) {
+  const t = String(m.text || '').trim().toLowerCase();
+  let x;
+  if ((x = t.match(/^автобан( (вкл|выкл))?$/))) {
+    if (x[2]) { await env.STORE.put('mod:auto', x[2] === 'вкл' ? 'on' : 'off'); await env.STORE.delete('mod:rate'); }
+    await modTell(env, (await env.STORE.get('mod:auto')) === 'on' ? 'Автобан включён. Выключить: «автобан выкл»' : 'Автобан выключен, про спам спрашиваю кнопками. Включить: «автобан вкл»');
+    return true;
+  }
+  if (/^бан (журнал|список)$/.test(t)) {
+    const keys = (await env.STORE.list({ prefix: 'mod:log:' })).keys.slice(-15);
+    const rows = [];
+    for (const k of keys) { const r = await modGet(env, k.name, {}); rows.push(r.by === 'разбан' ? `${r.at} разбан (${r.id})` : `${r.at} ${r.name} (${r.id}) · ${r.where} · ${r.reason} · ${r.by}\n«${(r.text || '').slice(0, 150)}»`); }
+    await modTell(env, rows.length ? rows.join('\n\n') : 'Банов ещё не было.');
+    return true;
+  }
+  if ((x = t.match(/^разбан\s+(@?[a-z0-9_]{3,32}|-?\d{5,20})$/))) {
+    const want = x[1].replace('@', '');
+    let found = null;
+    for (const k of (await env.STORE.list({ prefix: 'mod:banned:' })).keys) {
+      const r = await modGet(env, k.name, null);
+      if (r && (String(r.id) === want || String(r.username || '').toLowerCase() === want)) found = r;
+    }
+    if (!found && !/^-?\d+$/.test(want)) { await modTell(env, 'В чёрном списке такого не нашёл. Напиши «бан журнал».'); return true; }
+    const r = await modUnban(env, found ? found.id : Number(want), found ? found.sc : want.startsWith('-'));
+    await modTell(env, r.done.length ? `✅ Разбанил: ${found?.name || want} (${r.done.join(', ')})` : 'Не получилось разбанить.');
+    return true;
+  }
+  return false;
+}
+// служебное: проверка прав, веб-хук, список клиентов из переписки (ключ = KV mod:key)
+async function handleModApi(req, env) {
+  const key = env.STORE ? await env.STORE.get('mod:key') : null;
+  if (!key || req.headers.get('X-Mod-Key') !== key) return new Response('forbidden', { status: 403 });
+  const url = new URL(req.url), op = url.pathname.split('/').pop();
+  if (op === 'clients' && req.method === 'POST') {
+    const ids = ((await req.json().catch(() => ({}))).ids || []).filter(Number.isInteger);
+    const all = [...new Set([...(await modGet(env, 'mod:clients', [])), ...ids])].slice(-20000);
+    await modPut(env, 'mod:clients', all);
+    return json({ ok: true, total: all.length }, 200);
+  }
+  if (op === 'webhook' && req.method === 'POST') return json(await tg(env, 'setWebhook', { url: `${url.origin}/tgpost?u=2`, secret_token: env.TGPOST_SECRET, allowed_updates: TGPOST_UPDATES, max_connections: 1, drop_pending_updates: false }), 200);
+  const me = (await tg(env, 'getMe', {})).result || {};
+  const places = [];
+  for (const [chat, label] of MOD_PLACES) {
+    const r = (await tg(env, 'getChatMember', { chat_id: chat, user_id: me.id }));
+    const a = await tg(env, 'getChatAdministrators', { chat_id: chat });
+    places.push({ label, status: r.result?.status || r.description, ban: !!r.result?.can_restrict_members, del: !!r.result?.can_delete_messages,
+      admins: (a.result || []).length, mods: (a.result || []).filter((x) => x.status === 'creator' || x.can_restrict_members).map((x) => x.user.username || x.user.first_name) });
+  }
+  const wh = (await tg(env, 'getWebhookInfo', {})).result || {};
+  return json({ bot: me.username, places, auto: (await env.STORE.get('mod:auto')) || 'off', webhook: { allowed: wh.allowed_updates, pending: wh.pending_update_count, error: wh.last_error_message || '' }, clients: (await modGet(env, 'mod:clients', [])).length }, 200);
+}
+
+const TGPOST_UPDATES = ['message', 'edited_message', 'callback_query', 'channel_post'];
 async function handleTgPost(req, env, ctx) {
   if (!env.TGPOST_SECRET || req.headers.get('X-Telegram-Bot-Api-Secret-Token') !== env.TGPOST_SECRET) return new Response('forbidden', { status: 403 });
   let u = await req.json().catch(() => ({}));
@@ -961,6 +1232,13 @@ async function handleTgPost(req, env, ctx) {
   }
   const owner = String(env.TGPOST_OWNER || '');
 
+  // Чаты сообщества: только модерация. Команды владельца боту (ниже) из групп не выполняются.
+  const gm = u.message || u.edited_message;
+  if (gm && gm.chat && (gm.chat.type === 'group' || gm.chat.type === 'supergroup')) {
+    await modMessage(env, gm, !u.message).catch((e) => tg(env, 'sendMessage', { chat_id: owner, text: `⚠️ Модерация: ${e.message}` }));
+    return new Response('ok');
+  }
+
   // Сообщение владельца боту: кнопки меню, задача агенту, правки к посту, премиум-эмодзи
   const m = u.message;
   if (m && String(m.from?.id) === owner) {
@@ -972,8 +1250,9 @@ async function handleTgPost(req, env, ctx) {
     // один раз: Telegram шлёт обновления по одному (иначе альбом приходит параллельно)
     if (!(await env.STORE.get('tgpost:wh1'))) {
       await env.STORE.put('tgpost:wh1', '1');
-      await tg(env, 'setWebhook', { url: `${new URL(req.url).origin}/tgpost?u=2`, secret_token: env.TGPOST_SECRET, allowed_updates: ['message', 'callback_query', 'channel_post'], max_connections: 1 });
+      await tg(env, 'setWebhook', { url: `${new URL(req.url).origin}/tgpost?u=2`, secret_token: env.TGPOST_SECRET, allowed_updates: TGPOST_UPDATES, max_connections: 1 });
     }
+    if (env.STORE && await modOwnerCommand(env, m)) return new Response('ok');
     if (ctx) ctx.waitUntil(ownerMessage(env, m).catch((e) => tg(env, 'sendMessage', { chat_id: m.chat.id, text: `⚠️ Ошибка: ${e.message}` })));
     else await ownerMessage(env, m);
     return new Response('ok');
@@ -1009,6 +1288,7 @@ async function handleTgPost(req, env, ctx) {
   if (!q) return new Response('ok');
   if (String(q.from?.id) !== owner) return json({ method: 'answerCallbackQuery', callback_query_id: q.id, text: 'Нет доступа' }, 200);
   const chat = q.message.chat.id, mid = q.message.message_id;
+  if (/^m[abkun]:/.test(String(q.data || ''))) return modCallback(env, q);
   const [action, idsPart, post] = String(q.data || '').split(':');
   const said = { go: 'опубликовать', no: 'нужна доработка', del: 'отменить пост', upd: 'да, меняем пост в канале', keep: 'нет, оставить пост', fixp: 'правки к посту канала', prfix: 'есть правки к ценам', prok: 'отчёт по ценам принят', later: 'отправить позже', story: 'выложить в историю', sonly: 'только в историю' }[action];
   if (said && env.STORE) await remember(env, { result: `владелец нажал: ${said}${post ? ' (' + post + ')' : ''}` });
@@ -2324,7 +2604,7 @@ async function handleTgPostRegister(req, env) {
   if (!me.ok || String(me.result?.username || '').toLowerCase() !== want) return json({ ok: false, error: 'wrong bot' }, 403);
   await env.STORE.put('tgpost:token', token);
   const origin = new URL(req.url).origin;
-  const r = await tg(env, 'setWebhook', { url: `${origin}/tgpost?u=2`, secret_token: env.TGPOST_SECRET, allowed_updates: ['message', 'callback_query', 'channel_post'] }, token);
+  const r = await tg(env, 'setWebhook', { url: `${origin}/tgpost?u=2`, secret_token: env.TGPOST_SECRET, allowed_updates: TGPOST_UPDATES }, token);
   return json({ ok: !!r.ok, webhook: r.description || r.ok }, 200);
 }
 
@@ -2350,7 +2630,7 @@ async function handleTgPostSetup(req, env) {
   }
   const r = await tg(env, 'setWebhook', {
     url: `${url.origin}/tgpost?u=2`, secret_token: env.TGPOST_SECRET,
-    allowed_updates: ['message', 'callback_query', 'channel_post'], drop_pending_updates: false,
+    allowed_updates: TGPOST_UPDATES, drop_pending_updates: false,
   });
   return json(r, 200);
 }
@@ -2374,6 +2654,7 @@ export default {
     const h = cors(req, env);
     const { pathname } = new URL(req.url);
     if (req.method === 'POST' && pathname === '/tgpost') return handleTgPost(req, env, ctx);
+    if (pathname.startsWith('/tgpost/mod/')) return handleModApi(req, env);
     if (req.method === 'POST' && pathname === '/tgpost/pending') return handleTgPostPending(req, env);
     if (req.method === 'POST' && pathname === '/tgpost/register') return handleTgPostRegister(req, env);
     if (req.method === 'POST' && pathname === '/tgpost/register-gh') return handleTgPostRegisterGh(req, env);
