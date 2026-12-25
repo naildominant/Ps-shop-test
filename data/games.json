@@ -5194,7 +5194,7 @@
   "id": "unravel-1-2-yarnny-bundle"
  },
  {
-  "title": "Naruto X Boruto Ultimate Ninja Storm",
+  "title": "NARUTO X BORUTO ULTIMATE NINJA STORM CONNECTIONS",
   "post": 113,
   "date": "2025-02-02",
   "ps4": 378000,
@@ -5204,10 +5204,10 @@
   "release_post": null,
   "lang": "subs",
   "edition": null,
-  "players": null,
+  "players": "1-2",
   "notes": [],
   "gameplay": "https://youtu.be/rZE9QPtHc4Y?si=mACGomGeCXdtoy_8",
-  "id": "naruto-x-boruto-ultimate-ninja-storm"
+  "id": "naruto-x-boruto-ultimate-ninja-storm-connections"
  },
  {
   "title": "CYBERPUNK 2077",
@@ -5227,7 +5227,7 @@
   "id": "cyberpunk-2077"
  },
  {
-  "title": "Hitman 3: World of Assassination",
+  "title": "HITMAN 3: WORLD OF ASSASSINATION",
   "post": 108,
   "date": "2025-01-30",
   "ps4": 359000,
@@ -5237,7 +5237,7 @@
   "release_post": null,
   "lang": "subs",
   "edition": null,
-  "players": null,
+  "players": "1",
   "notes": [],
   "gameplay": "https://youtu.be/xUzgwXVwErU?si=ifWpBND-KzwyeAkB",
   "id": "hitman-3-world-of-assassination"
@@ -5252,8 +5252,8 @@
   "preorder": false,
   "release_post": null,
   "lang": "voice",
-  "edition": null,
-  "players": null,
+  "edition": "Reloaded",
+  "players": "1-4 (онлайн)",
   "notes": [],
   "gameplay": "https://youtu.be/17ZQjpMxmV0?si=W8uWLLbzN_y0QQVY",
   "id": "dying-light-2"
@@ -5269,7 +5269,7 @@
   "release_post": null,
   "lang": "voice",
   "edition": null,
-  "players": null,
+  "players": "1",
   "notes": [],
   "gameplay": "https://youtu.be/CrE21MhNkVg?si=DehLdT7BtLm_EXEF",
   "id": "metro-exodus"
@@ -5285,7 +5285,7 @@
   "release_post": null,
   "lang": "subs",
   "edition": null,
-  "players": null,
+  "players": "1-2",
   "notes": [],
   "gameplay": "https://youtu.be/LsCYaEOpwJU?si=tav2LVpmmffoF-5p",
   "id": "ufc-4"
