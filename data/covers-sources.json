@@ -169,6 +169,12 @@
   "score": 1.0,
   "source": "steam"
  },
+ "atomfall": {
+  "appid": 801800,
+  "match": "Atomfall",
+  "score": 1.0,
+  "source": "steam"
+ },
  "atomic-heart": {
   "appid": 668580,
   "match": "Atomic Heart",
@@ -468,6 +474,12 @@
  "days-gone": {
   "appid": 1259420,
   "match": "Days Gone",
+  "score": 1.0,
+  "source": "steam"
+ },
+ "dead-island-2": {
+  "appid": 934700,
+  "match": "Dead Island 2",
   "score": 1.0,
   "source": "steam"
  },
