@@ -25,13 +25,13 @@ const silent = (c) => c.filter((x) => x.method === 'sendMessage' && String(x.bod
 const reply = (from, target, extra = {}) => msg(from, 'Бан', { reply_to_message: { message_id: 5, chat: { id: CHAT }, from: { id: target, first_name: 'T' }, text: 'привет' }, ...extra });
 // обычное — не трогаем
 const ok = ['Сколько стоит FC 26?', 'Ужасный магазин, обманули, не берите', 'Дорого, в другом месте 200 000', 'Можно подработать скидку?', 'Мне 18+ лет, что посоветуете из хорроров?',
-  'В игре Red Dead есть казино и покер?', 'Интимная сцена в Baldurs Gate вырезана?', 'Напишите в лс пожалуйста', 'Есть ли подписка PS Plus?', 'Заработал трофей платину за день'];
+  'В игре Red Dead есть казино и покер?', 'Интимная сцена в Baldurs Gate вырезана?', 'Напишите в лс пожалуйста', 'Можно писать в личку?', 'Есть ли подписка PS Plus?', 'Заработал трофей платину за день'];
 for (const t of ok) { const c = await send(msg(555, t)); assert.equal(bans(c).length, 0, 'забанил: ' + t); if (!/казино/.test(t)) assert.equal(sentTo(c).length, 0, 'спросил: ' + t); else assert.ok(silent(c)); }
 for (const url of ['psshop.uz', 'https://t.me/psshopgo/900', 't.me/psshopprime', 'https://store.playstation.com/ru-ua/product/1']) {
   const c = await send(msg(555, 'вот ' + url, link('вот ' + url, url))); assert.equal(c.filter((x) => x.method === 'sendMessage').length, 0, url);
 }
 // явный спам — бан в трёх местах с отзывом, в чат ни слова
-for (const [t, url] of [['Заходите https://t.me/+AbCdEf', 'https://t.me/+AbCdEf'], ['1xbet промокод, фриспины тут bit.ly/x1', 'bit.ly/x1'], ['Заработок от 100$ в день, пиши в лс', null], ['Горячие девушки 18+ фото t.me/newsgirls', 't.me/newsgirls'], ['Подписывайтесь на наш канал t.me/best_news', 't.me/best_news'], ['Кaзинo онлайн, пишите в лс', null]]) {
+for (const [t, url] of [['Заходите https://t.me/+AbCdEf', 'https://t.me/+AbCdEf'], ['1xbet промокод, фриспины тут bit.ly/x1', 'bit.ly/x1'], ['Заработок от 100$ в день, пиши в лс', null], ['заработок от 100$ писать в личку', null], ['Горячие девушки 18+ фото t.me/newsgirls', 't.me/newsgirls'], ['Подписывайтесь на наш канал t.me/best_news', 't.me/best_news'], ['Кaзинo онлайн, пишите в лс', null]]) {
   await env.STORE.delete('mod:rate'); const uid = 600 + n;
   const c = await send(msg(uid, t, url ? link(t, url) : {}));
   assert.deepEqual(bans(c).map((x) => x.body.chat_id), [CH, CHAT, PRIME], t); assert.ok(bans(c).every((x) => x.body.revoke_messages)); assert.ok(silent(c), t);
