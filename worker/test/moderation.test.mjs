@@ -36,8 +36,15 @@ for (const [t, url] of [['Заходите https://t.me/+AbCdEf', 'https://t.me/
   const c = await send(msg(uid, t, url ? link(t, url) : {}));
   assert.deepEqual(bans(c).map((x) => x.body.chat_id), [CH, CHAT, PRIME], t); assert.ok(bans(c).every((x) => x.body.revoke_messages)); assert.ok(silent(c), t);
 }
-// спорное — кнопка
-let c = await send(msg(700, 'смотрите cheap-games.shop', link('смотрите cheap-games.shop', 'cheap-games.shop')));
+// спорное тоже банит сам и докладывает с кнопкой «Разбанить»
+await env.STORE.delete('mod:rate');
+let c = await send(msg(699, 'смотрите cheap-games.shop', link('смотрите cheap-games.shop', 'cheap-games.shop')));
+assert.equal(bans(c).length, 3); assert.ok(silent(c)); assert.ok(c.find((x) => x.method === 'sendMessage').body.reply_markup.inline_keyboard[0][0].callback_data.startsWith('mu:699'));
+// только слова без ссылки — вопрос, не бан
+c = await send(msg(698, 'Есть ли казино в этой игре?')); assert.equal(bans(c).length, 0); assert.ok(sentTo(c).includes(String(OWNER)));
+// клиенту — вопрос с кнопками
+await env.STORE.put('mod:clients', '[700]');
+c = await send(msg(700, 'смотрите cheap-games.shop', link('смотрите cheap-games.shop', 'cheap-games.shop')));
 assert.equal(bans(c).length, 0); const q = calls.find((x) => x.method === 'sendMessage'); assert.ok(q.body.reply_markup.inline_keyboard[0][0].callback_data.startsWith('mb:'));
 // чужой не нажмёт, Наиль нажмёт
 const cb = (from, data) => ({ callback_query: { id: '1', from: { id: from }, data, message: { message_id: 1, chat: { id: from, type: 'private' } } } });
@@ -45,9 +52,9 @@ assert.equal(bans(await send(cb(700, q.body.reply_markup.inline_keyboard[0][0].c
 assert.equal(bans(await send(cb(OWNER, q.body.reply_markup.inline_keyboard[0][0].callback_data))).length, 3);
 assert.equal((await send(cb(OWNER, 'mu:700:0'))).filter((x) => x.method === 'unbanChatMember').length, 3);
 assert.equal(bans(await send(msg(700, 'Заработок 100$ в день без вложений t.me/+zz', link('Заработок 100$ в день без вложений t.me/+zz', 't.me/+zz')))).length, 0, 'разбаненного не трогаем');
-// новость из канала, просто @канал — только вопрос; ссылка на чужой канал — бан
+// новость из канала и просто @канал — тоже бан
 await env.STORE.delete('mod:rate');
-for (const m of [msg(710, 'Новости GTA VI\n@best_news', { entities: [{ type: 'mention', offset: 17, length: 10 }] }), msg(711, 'Новость, Подписаться t.me/+Qq', { ...link('Новость, Подписаться t.me/+Qq', 't.me/+Qq'), forward_origin: { chat: { id: -100777 } } })]) { c = await send(m); assert.equal(bans(c).length, 0); assert.ok(sentTo(c).includes(String(OWNER))); }
+for (const m of [msg(710, 'Новости GTA VI\n@best_news', { entities: [{ type: 'mention', offset: 17, length: 10 }] }), msg(711, 'Новость, Подписаться t.me/+Qq', { ...link('Новость, Подписаться t.me/+Qq', 't.me/+Qq'), forward_origin: { chat: { id: -100777 } } })]) { c = await send(m); assert.equal(bans(c).length, 3); assert.ok(sentTo(c).includes(String(OWNER))); }
 assert.equal(bans(await send(msg(712, 't.me/best_news', link('t.me/best_news', 't.me/best_news')))).length, 3);
 assert.equal(bans(await send(reply(3000004, 913))).length, 0, 'админ без права банить');
 // своих не банить ни самому, ни по команде

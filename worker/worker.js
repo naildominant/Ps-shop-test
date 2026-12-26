@@ -1019,16 +1019,16 @@ async function modClassify(m, chatType = async () => '') {
   if (casino && (hook || advert)) return { verdict: 'ban', reason: 'казино и ставки' };
   if (adult && (hook || advert)) return { verdict: 'ban', reason: '18+' };
   if (earn && (hook || advert)) return { verdict: 'ban', reason: 'обещание заработка' };
-  // участник переслал новость из канала: в конце часто ссылка этого канала, сам не баню
+  // участник переслал новость из канала: в конце часто ссылка этого канала, своя причина в отчёте
   if (foreignFwd) return { verdict: 'ask', reason: invite || tgLink || advert ? 'переслано из чужого канала со ссылкой' : 'переслано из чужого канала' };
   if (invite) return { verdict: 'ban', reason: 'приглашение в чужой чат' };
   if (tgLink) return { verdict: 'ban', reason: 'реклама чужого канала или бота' };
   if (advert && (web || foreignTg || mention)) return { verdict: 'ban', reason: 'реклама' };
   if (foreignTg) return { verdict: 'ask', reason: 'упоминает чужой канал или бота' };
-  if (casino) return { verdict: 'ask', reason: 'упоминает казино или ставки' };
-  if (adult) return { verdict: 'ask', reason: 'похоже на 18+' };
+  if (casino) return { verdict: 'ask', words: true, reason: 'упоминает казино или ставки' };
+  if (adult) return { verdict: 'ask', words: true, reason: 'похоже на 18+' };
   if (earn) return { verdict: 'ask', reason: 'похоже на предложение заработка' };
-  if (advert) return { verdict: 'ask', reason: 'похоже на рекламу' };
+  if (advert) return { verdict: 'ask', words: true, reason: 'похоже на рекламу' };
   if (web) return { verdict: 'ask', reason: 'ссылка на незнакомый сайт' };
   if (m.via_bot && !MOD_SAFE_NAMES.includes(String(m.via_bot.username || '').toLowerCase()) && (soft || mention || m.reply_markup)) return { verdict: 'ask', reason: 'сообщение через чужого бота' };
   return { verdict: null };
@@ -1133,7 +1133,9 @@ async function modMessage(env, m, edited) {
   if (!res.verdict) return;
   if (await modProtected(env, m) || await env.STORE.get(`mod:white:${w.id}`)) return;
   const v = { id: w.id, sc: w.sc, name: w.name, username: w.username, chat: m.chat.id, mid: m.message_id, msg: m.message_id, where: place[1], reason: res.reason, text };
-  if (res.verdict === 'ask') return modAsk(env, v);
+  // решение Наиля 26.12: спорное тоже баню сам и докладываю, он разбанит, если что.
+  // Одни слова без ссылки (вопрос про казино в игре) только спрашиваю: это клиенты.
+  if (res.verdict === 'ask' && res.words) return modAsk(env, v);
   if ((await modGet(env, 'mod:clients', [])).includes(w.id)) return modAsk(env, { ...v, reason: res.reason + ' (это наш клиент, есть переписка)' });
   if ((await env.STORE.get('mod:auto')) !== 'on') return modAsk(env, v);
   const hour = (await modGet(env, 'mod:rate', [])).filter((t) => Date.now() - t < 3600000);
