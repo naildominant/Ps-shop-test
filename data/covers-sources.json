@@ -1745,6 +1745,12 @@
   "score": 1.0,
   "source": "steam"
  },
+ "terraria": {
+  "appid": 105600,
+  "match": "Terraria",
+  "score": 1.0,
+  "source": "steam"
+ },
  "the-alters": {
   "appid": 1601570,
   "match": "The Alters",
@@ -1874,6 +1880,12 @@
  "ved-mak-3-dikaya-ohota": {
   "source": "channel",
   "why": "не найдено"
+ },
+ "warhammer-40-000-space-marine-2": {
+  "appid": 2183900,
+  "match": "Warhammer 40,000: Space Marine 2",
+  "score": 1.0,
+  "source": "steam"
  },
  "watch-dogs-2": {
   "appid": 447040,
