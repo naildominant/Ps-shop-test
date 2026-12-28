@@ -5472,8 +5472,8 @@
   "title": "OVERCOOKED + OVERCOOKED 2",
   "post": 68,
   "date": "2024-12-28",
-  "ps4": 219000,
-  "ps5": 219000,
+  "ps4": 249000,
+  "ps5": 249000,
   "editions": null,
   "preorder": false,
   "release_post": null,
@@ -5510,10 +5510,10 @@
   "preorder": false,
   "release_post": null,
   "lang": "voice",
-  "edition": null,
-  "players": null,
+  "edition": "Standard",
+  "players": "1 (онлайн до 8)",
   "notes": [],
-  "gameplay": "https://youtu.be/oMuPBHKQpU4?si=PwGsKm9NbACAAWj4",
+  "gameplay": "https://youtu.be/oMuPBHKQpU4",
   "id": "need-for-speed-payback"
  },
  {
@@ -5542,10 +5542,10 @@
   "preorder": false,
   "release_post": null,
   "lang": "subs",
-  "edition": null,
-  "players": null,
+  "edition": "Ultimate + Legendary",
+  "players": "1-2",
   "notes": [],
-  "gameplay": "https://youtu.be/4rJPo9FtBs4?si=dOEwZ_0e8Ao9zXl2",
+  "gameplay": "https://youtu.be/4rJPo9FtBs4",
   "id": "mortal-kombat-11-ultimate-injustice-2"
  },
  {
@@ -5558,10 +5558,10 @@
   "preorder": false,
   "release_post": null,
   "lang": "subs",
-  "edition": null,
-  "players": null,
+  "edition": "Standard",
+  "players": "1-2",
   "notes": [],
-  "gameplay": "https://youtu.be/UoTams2yc0s?si=3pi1NM8ccJNOwW8V",
+  "gameplay": "https://youtu.be/R77uT1xCyKk",
   "id": "mortal-kombat-11"
  }
 ]
