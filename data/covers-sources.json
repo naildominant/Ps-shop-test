@@ -1339,6 +1339,12 @@
   "source": "channel",
   "why": "оставлена картинка из канала"
  },
+ "palworld": {
+  "appid": 1623730,
+  "match": "Palworld",
+  "score": 1.0,
+  "source": "steam"
+ },
  "pathologic-3": {
   "appid": 3199650,
   "match": "Pathologic 3",
@@ -1682,6 +1688,12 @@
  "starfield": {
   "appid": 1716740,
   "match": "Starfield",
+  "score": 1.0,
+  "source": "steam"
+ },
+ "stellar-blade": {
+  "appid": 3489700,
+  "match": "Stellar Blade™",
   "score": 1.0,
   "source": "steam"
  },

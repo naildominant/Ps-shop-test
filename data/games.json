@@ -1,5 +1,37 @@
 [
  {
+  "title": "STELLAR BLADE",
+  "post": 1521,
+  "date": "2026-12-28",
+  "ps4": null,
+  "ps5": 259000,
+  "editions": null,
+  "preorder": false,
+  "release_post": null,
+  "lang": "subs",
+  "edition": "Standard",
+  "players": "1",
+  "notes": [],
+  "gameplay": "https://www.youtube.com/watch?v=a09KInB3XQI",
+  "id": "stellar-blade"
+ },
+ {
+  "title": "PALWORLD",
+  "post": 1520,
+  "date": "2026-12-28",
+  "ps4": null,
+  "ps5": 279000,
+  "editions": null,
+  "preorder": false,
+  "release_post": null,
+  "lang": "subs",
+  "edition": "Standard",
+  "players": "1-4 (онлайн)",
+  "notes": [],
+  "gameplay": "https://www.youtube.com/watch?v=lJkrdU2Qh9E",
+  "id": "palworld"
+ },
+ {
   "title": "TERRARIA",
   "post": 1515,
   "date": "2026-12-27",
