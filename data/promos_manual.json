@@ -10,17 +10,13 @@
    {
     "id": "grand-theft-auto-vi",
     "sec": "new",
-    "old": 978000,
-    "new": 839000,
+    "old": 1178000,
+    "new": 1119000,
     "plat": null,
     "prices": {
-     "Standard": [
-      978000,
-      839000
-     ],
      "Ultimate": [
       1178000,
-      998000
+      1119000
      ]
     }
    },
