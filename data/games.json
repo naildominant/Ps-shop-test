@@ -1,5 +1,37 @@
 [
  {
+  "title": "STARDEW VALLEY",
+  "post": 1527,
+  "date": "2026-12-29",
+  "ps4": 259000,
+  "ps5": 259000,
+  "editions": null,
+  "preorder": false,
+  "release_post": null,
+  "lang": "subs",
+  "edition": "Standard",
+  "players": "1-4 (онлайн)",
+  "notes": [],
+  "gameplay": "https://www.youtube.com/watch?v=8A7A1X1TVNc",
+  "id": "stardew-valley"
+ },
+ {
+  "title": "METAL GEAR SOLID Δ: SNAKE EATER",
+  "post": 1526,
+  "date": "2026-12-29",
+  "ps4": null,
+  "ps5": 369000,
+  "editions": null,
+  "preorder": false,
+  "release_post": null,
+  "lang": "subs",
+  "edition": "Standard",
+  "players": "1 (онлайн до 12)",
+  "notes": [],
+  "gameplay": "https://www.youtube.com/watch?v=eBMtwhViTHM",
+  "id": "metal-gear-solid-snake-eater"
+ },
+ {
   "title": "STELLAR BLADE",
   "post": 1521,
   "date": "2026-12-28",

@@ -1081,6 +1081,12 @@
   "source": "channel",
   "why": "не найдено"
  },
+ "metal-gear-solid-snake-eater": {
+  "appid": 2417610,
+  "match": "METAL GEAR SOLID Δ: SNAKE EATER",
+  "score": 1.0,
+  "source": "steam"
+ },
  "metro-awakening-vr2": {
   "match": "Metro Awakening",
   "score": 1.0,
@@ -1684,6 +1690,12 @@
   "score": 1.0,
   "source": "wikipedia",
   "url": "https://upload.wikimedia.org/wikipedia/en/9/95/Star_Wars_Zero_Company_cover_art.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+ },
+ "stardew-valley": {
+  "appid": 413150,
+  "match": "Stardew Valley",
+  "score": 1.0,
+  "source": "steam"
  },
  "starfield": {
   "appid": 1716740,
