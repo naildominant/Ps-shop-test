@@ -151,3 +151,9 @@
 - Форма: телефон обязателен, Telegram по желанию (`o.tg`), данные запоминаются в `ps.me`.
 - Листы «Клиенты» и «Клиенты Prime» собирает скрипт таблицы: `docs/google-sheet-clients.gs` (второй файл Apps Script «Clients»). Правки в нём вступают в силу только после новой версии того же развёртывания (сейчас версия 5).
 - Воркер: `op:'client'` после заявки, смены статуса и визита известного клиента; `POST /clients` (секрет `CLIENTS_KEY`) — чтение для Экосистемы 3105, `?op=backfill` пересчитывает всех.
+
+## 31.12 Новогодний конкурс (№258), выложен
+- https://psshop.uz/konkurs/ : worker/konkurs.js (данные в DO Auth, ключи ng:*), src/static/konkurs.js/.css, page_konkurs() в build.py. Подробно: PS-Shop/Конкурс-НГ-2027/сайт.md.
+- Счёт приглашений: ps-shop-autopost tools/konkurs_ng.py, workflow konkurs-ng.yml, стационарный каждые 5 минут (выключить: mode=raspisanie-off).
+- Воркер теперь из 4 файлов (+konkurs.js), deploy_worker.py это учитывает. Старт 12:00 31.12, фиксация 20:50 и колесо 21:00 5.01.
+- Пост с победителями выйдет только при post_approved=true (konkurs_ng/config.json), нужно «да» Наиля на текст.
