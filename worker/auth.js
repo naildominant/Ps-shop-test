@@ -56,6 +56,7 @@ const TXT = {
 const say = (chat_id, text, reply_markup) => ({ method: 'sendMessage', payload: { chat_id, text, disable_web_page_preview: true, ...(reply_markup ? { reply_markup } : {}) } });
 
 import { primeAct, primePrices, primeSale } from './prime.js';
+import { ngAct } from './konkurs.js';
 
 export class Auth {
   constructor(state, env) { this.db = state.storage; this.env = env; }
@@ -231,6 +232,8 @@ export class Auth {
       const { a, s } = await this.who(d.token); const role = this.roleOf(a, s.via, m); if (!role) this.fail('auth');
       return { ok: true, prime: await primeAct(this.db, d, role, (c) => this.fail(c)) };
     },
+    // новогодний конкурс: снаружи доступен только через /konkurs/* (worker/konkurs.js)
+    async ng(d, m) { return ngAct(this, d, m); },
     // цены для сборки сайта и списание со склада: зовёт только сам воркер, из браузера этих действий нет
     async primePrices() { return { items: await primePrices(this.db) }; },
     async primeSale(d) { return { changed: await primeSale(this.db, d, d.by || 'owner') }; },

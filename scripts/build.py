@@ -495,6 +495,80 @@ def extra_services_block():
     return f'''<section class="sec wrap"><div class="sec-head"><h2>Доп. услуги</h2></div><div class="xs-grid">{cards}</div></section>'''
 
 
+def page_konkurs():
+    # Новогодний конкурс: своя страница только на русском (правила Наиля), без перевода и переключения языка
+    cfg = json.dumps({'base': BASE, 'api': ORDER_API.rstrip('/')})
+    prizes = [('DualSense фиолетовый', 'главный приз. Доставка по Ташкенту бесплатно, в регионы за счёт победителя'),
+              ('GTA 6 Ultimate', 'выдаём пользователя с игрой'),
+              ('PS Plus Deluxe', 'подписка на 1 месяц'),
+              ('Игра Mafia 2', 'выдаём пользователя с игрой'),
+              ('Ваучер 50%', 'на одну игру, до 300 000 сум, действует месяц')]
+    prize_html = ''.join(f'<li{" class=\"main\"" if not i else ""}><b>{i + 1}</b><div><h3>{E(t)}</h3><p>{E(d)}</p></div></li>' for i, (t, d) in enumerate(prizes))
+    rules = [('Даты', ['Старт 31 декабря в 12:00. Время везде по Ташкенту.', 'Участие и приглашения принимаем до 5 января, 20:50.', 'Колесо 5 января в 21:00. Призы выдаём до 8 января.']),
+             ('Кто участвует', ['Не участвуют команда PS SHOP, админы, близкие и партнёры.', 'Условия Instagram проверяем у победителей.']),
+             ('Кого считаем приглашённым', ['Не бот, с видимой аватаркой, раньше в группе не был и остался в ней до колеса.', 'Считаются вступившие по вашей личной ссылке и те, кого вы добавили сами.', 'Подозрительные вступления проверяем вручную.']),
+             ('Победители', ['Победителей пять. Если условия выполнят меньше пяти человек, свободные призы получат подписчики канала, пригласившие больше всех (хотя бы одного друга). При равенстве выше тот, кто зарегистрировался раньше.', 'Если победитель не отвечает 48 часов или нарушил условия, приз получает запасной. Запасных колесо выбирает сразу.', 'Приз не меняем на деньги и другой товар.', 'Всем остальным участникам скидка 10% на одну игру, действует до 12 января.']),
+             ('Согласие', ['Участвуя, вы соглашаетесь, что на странице конкурса и в посте о победителях будут видны ваше имя и аватарка из Telegram и номер участника. Телефон и @username не показываем.'])]
+    rules_html = ''.join(f'<h3>{E(h)}</h3><ul>' + ''.join(f'<li>{E(x)}</li>' for x in xs) + '</ul>' for h, xs in rules)
+    title = 'Новогодний конкурс PS SHOP: DualSense, GTA 6 и ещё 3 приза'
+    desc = 'Пять призов от PS SHOP. Колесо фортуны 5 января в 21:00 по Ташкенту.'
+    return f'''<!doctype html>
+<html lang="ru" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+{TG_BOOT}
+<title>{E(title)}</title>
+<meta name="description" content="{E(desc)}">
+<link rel="canonical" href="{SITE_URL}/konkurs/">
+<meta name="theme-color" content="#07061a">
+<meta property="og:title" content="{E(title)}">
+<meta property="og:description" content="{E(desc)}">
+<meta property="og:url" content="{SITE_URL}/konkurs/">
+<meta property="og:image" content="{SITE_URL}/static/img/og-default.jpg">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="stylesheet" href="/static/fonts/fonts.css?v={VERSION}">
+<link rel="stylesheet" href="/static/konkurs.css?v={VERSION}">
+</head>
+<body>
+<header class="k-top"><a href="/"><img src="/static/img/mark-96.webp" width="36" height="36" alt=""><b>PS SHOP</b></a><a href="#rules">Правила</a></header>
+<main>
+<section class="hero">
+  <p class="eyebrow">Новый год 2027</p>
+  <h1>Разыгрываем <span>5 призов</span></h1>
+  <p class="lead">Главный приз: фиолетовый DualSense. Колесо крутится 5 января в 21:00 по Ташкенту.</p>
+  <div class="count" id="count" hidden><p id="count-label"></p><div id="count-digits"></div></div>
+</section>
+<section id="show" hidden aria-live="polite"></section>
+<section id="me" class="card"><p class="muted">Загружаем…</p></section>
+<section id="wheel-box" class="card">
+  <h2>Колесо фортуны</h2>
+  <p class="muted" id="wheel-note"></p>
+  <div class="wheel"><canvas id="wheel" width="800" height="800" aria-label="Колесо с участниками"></canvas><i class="pin"></i></div>
+  <div id="winners"></div>
+  <details id="fair" hidden><summary>Проверить честность</summary><div id="fair-body"></div></details>
+</section>
+<section class="card"><h2>Призы</h2><ol class="prizes">{prize_html}</ol></section>
+<section class="card"><h2>Что нужно сделать</h2><ol class="steps">
+  <li>Подписаться на канал <a href="{CONTACTS['channel']}" target="_blank" rel="noopener">@psshopgo</a></li>
+  <li>Войти здесь через Telegram и получить свой номер участника</li>
+  <li>Подписаться на Instagram <a href="{CONTACTS['instagram']}" target="_blank" rel="noopener">PS SHOP</a> и PS SHOP Prime и написать свой ник</li>
+  <li>Вступить в группу <a href="https://t.me/psshopprime" target="_blank" rel="noopener">@psshopprime</a> и пригласить минимум 10 человек по личной ссылке</li>
+</ol></section>
+<section class="card"><h2>Как мы не можем подкрутить</h2>
+  <p>5 января в 20:50 список участников фиксируется, и на этой странице появляется его отпечаток (SHA-256). Случайное число берётся из открытого источника drand уже после этого, в 21:00. Его не знает никто заранее, и мы тоже. Победителей можно пересчитать самому: кнопка «Проверить честность» под колесом.</p>
+</section>
+<section class="card rules" id="rules"><h2>Правила</h2>{rules_html}</section>
+</main>
+<footer><a href="/">psshop.uz</a> · <a href="/ru/privacy/">Персональные данные</a></footer>
+<script>window.NG={cfg};</script>
+<script src="/static/konkurs.js?v={VERSION}" defer></script>
+</body>
+</html>
+'''
+
+
 def page_privacy():
     paras = [p for p in i18n_uz.PRIVACY]
     body = '<div class="wrap about"><div class="page-head"><h1>Персональные данные и cookie</h1></div><div class="about-text glass">' + ''.join(f'<h2>{E(h)}</h2><p>{E(t)}</p>' for h, t in paras) + '</div></div>'
@@ -1498,6 +1572,11 @@ def main():
     write('reviews/index.html', page_reviews(load_reviews()))
     write('about/index.html', page_about())
     write('privacy/index.html', page_privacy())
+    konkurs = with_base(page_konkurs())  # только русский: пишем мимо write(), один текст на оба адреса
+    for rel in ('konkurs', os.path.join('ru', 'konkurs'), os.path.join('uz', 'konkurs')):
+        os.makedirs(os.path.join(DIST, rel), exist_ok=True)
+        with open(os.path.join(DIST, rel, 'index.html'), 'w', encoding='utf-8') as f:
+            f.write(konkurs)
     os.makedirs(os.path.join(DIST, 'admin'), exist_ok=True)  # одна страница, без перевода и без карты сайта
     open(os.path.join(DIST, 'admin', 'index.html'), 'w', encoding='utf-8').write(page_admin())
     write('promos/index.html', page_promos(games, sv))

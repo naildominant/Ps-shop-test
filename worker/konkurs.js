@@ -1,0 +1,199 @@
+/**
+ * Новогодний конкурс PS SHOP (psshop.uz/konkurs). Правила: PS-Shop/Конкурс-НГ-2027/ПРАВИЛА.md.
+ * Данные лежат в том же Durable Object «Auth» (ключи ng:*). Наружу только номер, имя и аватарка.
+ * Ссылки-приглашения и счёт приглашённых присылает скрипт ps-shop-autopost tools/konkurs_ng.py (POST /konkurs/sync).
+ * Честность: в freeze фиксируется список и его sha256, случайное число берётся из drand-раунда, которого ещё не было.
+ */
+const CHANNEL = '@psshopgo';
+const NEED = 10, FIRST_NO = 1001, RESERVES = 5, RECHECK = 40;
+export const PRIZES = ['DualSense фиолетовый', 'GTA 6 Ultimate', 'PS Plus Deluxe на 1 месяц', 'Игра Mafia 2', 'Ваучер 50% на одну игру (до 300\u00a0000 сум)'];
+// drand quicknet: открытый источник случайных чисел, новый раунд каждые 3 секунды
+const DRAND = { hash: '52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971', genesis: 1692803367, period: 3 };
+export const conf = (env) => ({
+  start: Date.parse(env.NG_START || '2026-12-31T12:00:00+05:00'),
+  freeze: Date.parse(env.NG_FREEZE || '2027-01-05T20:50:00+05:00'), // приём закрыт, список фиксируется
+  draw: Date.parse(env.NG_DRAW || '2027-01-05T21:00:00+05:00'),
+});
+const LATE = 7 * 60000; // если скрипт подсчёта молчит, список фиксируется сам через 7 минут после конца приёма
+const hex = (u8) => [...u8].map((b) => b.toString(16).padStart(2, '0')).join('');
+const sha = async (s) => new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)));
+export const roundAt = (ms) => Math.floor((ms / 1000 - DRAND.genesis) / DRAND.period) + 1;
+const cleanInsta = (s) => { const m = String(s || '').trim().replace(/^(https?:\/\/)?(www\.)?instagram\.com\//i, '').replace(/[/?].*$/, '').match(/^@?([A-Za-z0-9._]{2,30})$/); return m ? m[1].toLowerCase() : ''; };
+const cleanName = (s) => String(s || '').replace(/https?:\/\/\S+|t\.me\/\S+|@\S+/gi, '').replace(/\s+/g, ' ').trim().slice(0, 25);
+
+/* ---------- честный розыгрыш: любой может повторить по опубликованным данным ---------- */
+export const listText = (pool, fill) => `участники:${pool.join(',')}\nдобор:${fill.map(([no, n]) => `${no}=${n}`).join(',')}`;
+export async function pick(randomness, pool, fill, prizes = PRIZES.length, reserves = RESERVES) {
+  const left = [...pool], order = [];
+  const total = prizes + reserves;
+  for (let k = 0; order.length < total && left.length; k++) {
+    const n = BigInt('0x' + hex(await sha(`${randomness}:${k}`)));
+    order.push(left.splice(Number(n % BigInt(left.length)), 1)[0]);
+  }
+  for (const [no] of fill) { if (order.length >= total) break; order.push(no); } // добор: кто пригласил больше всех
+  return { winners: order.slice(0, prizes).map((no, i) => ({ no, prize: PRIZES[i] })), reserves: order.slice(prizes) };
+}
+
+/* ---------- часть внутри Durable Object ---------- */
+const people = async (db) => [...(await db.list({ prefix: 'ng:p:' })).values()].sort((a, b) => a.no - b.no);
+const meta = async (db) => (await db.get('ng:meta')) || { staff: [], syncAt: 0, freeze: null, result: null };
+const isStaff = (p, m, owner) => p.tgId === String(owner) || m.staff.includes(p.tgId);
+const eligible = (p) => p.sub === true && p.inv >= NEED;
+const pub = (p) => ({ no: p.no, name: p.name, ph: !!p.photo });
+
+async function doFreeze(db, m, c, now, owner) {
+  if (m.freeze) return m;
+  const all = (await people(db)).filter((p) => !isStaff(p, m, owner));
+  const pool = all.filter(eligible).map((p) => p.no);
+  const fill = pool.length >= PRIZES.length ? [] : all.filter((p) => p.sub === true && p.inv > 0 && p.inv < NEED)
+    .sort((a, b) => b.inv - a.inv || a.no - b.no).map((p) => [p.no, p.inv]);
+  const text = listText(pool, fill);
+  const show = new Set([...pool, ...fill.map((x) => x[0])]);
+  m.freeze = { at: now, pool, fill, text, hash: hex(await sha(text)), round: Math.max(roundAt(c.draw) + 1, roundAt(now) + 3), people: all.filter((p) => show.has(p.no)).map(pub), total: all.length };
+  await db.put('ng:meta', m);
+  return m;
+}
+
+export async function ngAct(self, d, req) {
+  const db = self.db, c = d.conf, now = Date.now(), owner = req.owner;
+  let m = await meta(db);
+  if (d.a === 'public') {
+    if (!m.freeze && now >= c.freeze + LATE) m = await doFreeze(db, m, c, now, owner);
+    const out = { now, start: c.start, freezeAt: c.freeze, draw: c.draw, prizes: PRIZES, need: NEED, syncAt: m.syncAt };
+    if (m.freeze) {
+      const { at, hash, round, text, people: list, pool, fill, total } = m.freeze;
+      return { ...out, phase: m.result ? 'done' : 'frozen', total, people: list, freeze: { at, hash, round, text, pool: pool.length, fill: fill.length }, result: m.result };
+    }
+    const all = (await people(db)).filter((p) => !isStaff(p, m, owner));
+    return { ...out, phase: now < c.start ? 'soon' : now < c.freeze ? 'open' : 'closing', total: all.length, people: all.filter(eligible).map(pub) };
+  }
+  if (d.a === 'result') { // случайное число пришло: считаем один раз
+    if (!m.freeze || now < c.draw) return {};
+    if (!m.result && d.round === m.freeze.round && /^[0-9a-f]{64}$/.test(d.randomness || '')) {
+      const r = await pick(d.randomness, m.freeze.pool, m.freeze.fill);
+      m.result = { randomness: d.randomness, round: d.round, at: now, ...r };
+      await db.put('ng:meta', m);
+    }
+    return { result: m.result };
+  }
+  if (d.a === 'ids') { const p = (await people(db)).find((x) => x.no === d.no); return { photo: p?.photo || '' }; }
+  if (d.a === 'sync') {
+    m.staff = Array.isArray(d.staff) && d.staff.length ? d.staff.map(String) : m.staff;
+    const counted = d.counts && typeof d.counts === 'object';
+    for (const p of await people(db)) {
+      let ch = false;
+      const link = d.links?.[p.tgId];
+      if (link && /^https:\/\/t\.me\/\+[\w-]{5,40}$/.test(link) && link !== p.link) { p.link = link; ch = true; }
+      const s = d.subs?.[p.tgId];
+      if (s) { p.sub = s.sub; p.subAt = now; ch = true; }
+      if (!m.freeze && counted) { const [ok, noava, check] = d.counts[p.tgId] || [0, 0, 0]; if (ok !== p.inv || noava !== p.noava || check !== p.check) { p.inv = ok; p.noava = noava; p.check = check; ch = true; } }
+      if (ch) await db.put(`ng:p:${p.tgId}`, p);
+    }
+    if (counted) m.syncAt = now;
+    await db.put('ng:meta', m);
+    const all = await people(db);
+    // в конце приёма подписку на канал проверяем у всех заново
+    const stale = all.filter((p) => (now >= c.freeze ? (p.subAt || 0) < c.freeze : p.sub !== true && now - (p.subAt || 0) > 10 * 60000));
+    if (d.freeze && now >= c.freeze && !stale.length) m = await doFreeze(db, m, c, now, owner);
+    return { ok: true, participants: all.map((p) => ({ tg: p.tgId, no: p.no, link: p.link || '' })), stale: stale.map((p) => p.tgId), frozen: !!m.freeze, result: m.result };
+  }
+  // дальше только для вошедшего на сайт
+  const { a, s } = await self.who(d.token);
+  if (!a.tgId || !a.verified || s.via === 'pw') return { error: 'need_tg' };
+  const tgId = String(a.tgId), key = `ng:p:${tgId}`;
+  let p = await db.get(key);
+  if (d.a === 'who') return { tgId, joined: !!p, subAt: p?.subAt || 0, sub: p?.sub ?? null, photo: !!p?.photo };
+  if (d.a === 'join') {
+    const insta = cleanInsta(d.insta);
+    if (!insta) return { error: 'invalid_insta' };
+    if (!p) {
+      if (now < c.start) return { error: 'soon' };
+      if (now >= c.freeze || m.freeze) return { error: 'closed' };
+      if (d.consent !== true) return { error: 'no_consent' };
+      if (isStaff({ tgId }, m, owner)) return { error: 'staff' };
+      const no = (await db.get('ng:seq')) || FIRST_NO;
+      await db.put('ng:seq', no + 1);
+      p = { no, tgId, name: cleanName(d.profile?.name) || cleanName(a.name) || `Участник ${no}`, photo: d.profile?.photo || '', insta, sub: null, subAt: 0, inv: 0, noava: 0, check: 0, link: '', joined: now };
+    } else p.insta = insta;
+    await db.put(key, p);
+  }
+  if (!p) return { joined: false, open: now >= c.start && now < c.freeze && !m.freeze, name: a.name };
+  if (typeof d.sub === 'boolean') { p.sub = d.sub; p.subAt = now; await db.put(key, p); }
+  if (d.profile?.photo && !p.photo) { p.photo = d.profile.photo; await db.put(key, p); }
+  const win = m.result?.winners.find((w) => w.no === p.no);
+  return { joined: true, no: p.no, name: p.name, ph: !!p.photo, insta: p.insta, sub: p.sub, inv: p.inv, noava: p.noava, check: p.check, link: p.link, need: NEED, staff: isStaff(p, m, owner), syncAt: m.syncAt, prize: win?.prize || '', reserve: !!m.result?.reserves.includes(p.no) };
+}
+
+/* ---------- часть снаружи: Telegram и drand ---------- */
+const bot = async (token, method, body) => {
+  if (!token) return { ok: false };
+  const r = await fetch(`https://api.telegram.org/bot${token}/${method}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).catch(() => null);
+  return r ? r.json().catch(() => ({ ok: false })) : { ok: false };
+};
+// подписка на канал: отвечает бот, который в канале админ; если ни один не админ, вернём null («проверяется»)
+async function subscribed(tokens, tgId) {
+  for (const t of tokens) {
+    const r = await bot(t, 'getChatMember', { chat_id: CHANNEL, user_id: Number(tgId) });
+    if (!r.ok) continue;
+    const x = r.result;
+    return ['creator', 'administrator', 'member'].includes(x.status) || (x.status === 'restricted' && !!x.is_member);
+  }
+  return null;
+}
+async function profile(env, tgId) {
+  const [chat, ph] = await Promise.all([bot(env.BOT_TOKEN, 'getChat', { chat_id: Number(tgId) }), bot(env.BOT_TOKEN, 'getUserProfilePhotos', { user_id: Number(tgId), limit: 1 })]);
+  return { name: chat.ok ? [chat.result.first_name, chat.result.last_name].filter(Boolean).join(' ') : '', photo: ph.ok ? ph.result.photos?.[0]?.[0]?.file_id || '' : '' };
+}
+
+export async function handleKonkurs(req, env, h, { authCall, agentAuth, postToken }) {
+  const url = new URL(req.url), op = url.pathname.slice('/konkurs/'.length), c = conf(env);
+  const out = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...h } });
+  const call = (d) => authCall(env, 'ng', { conf: c, ...d });
+  const tokens = async () => [await postToken(env), env.BOT_TOKEN].filter(Boolean);
+
+  if (req.method === 'GET' && op === 'state') {
+    const s = await call({ a: 'public' });
+    if (s.phase === 'frozen' && s.now >= c.draw) {
+      const r = await fetch(`https://api.drand.sh/${DRAND.hash}/public/${s.freeze.round}`).then((x) => (x.ok ? x.json() : null)).catch(() => null);
+      if (r?.randomness) { const got = await call({ a: 'result', round: Number(r.round), randomness: r.randomness }); if (got.result) { s.result = got.result; s.phase = 'done'; } }
+    }
+    return out(s);
+  }
+  const ava = /^ava\/(\d{4,7})$/.exec(op);
+  if (req.method === 'GET' && ava) {
+    const { photo } = await call({ a: 'ids', no: Number(ava[1]) });
+    const f = photo ? await bot(env.BOT_TOKEN, 'getFile', { file_id: photo }) : null;
+    const img = f?.ok ? await fetch(`https://api.telegram.org/file/bot${env.BOT_TOKEN}/${f.result.file_path}`) : null;
+    if (!img?.ok) return new Response(null, { status: 404, headers: h });
+    return new Response(img.body, { headers: { 'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=86400', 'Access-Control-Allow-Origin': '*' } });
+  }
+  if (req.method !== 'POST') return out({ error: 'not_found' }, 404);
+  let d;
+  try { const t = await req.text(); if (t.length > (op === 'sync' ? 400000 : 2000)) throw 0; d = JSON.parse(t || '{}'); if (!d || typeof d !== 'object') throw 0; } catch { return out({ error: 'bad' }, 400); }
+
+  if (op === 'sync') {
+    if (!(await agentAuth(req, env))) return out({ error: 'forbidden' }, 403);
+    const data = { a: 'sync', staff: d.staff, links: d.links, counts: d.counts, freeze: d.freeze === true };
+    let r = await call(data);
+    if (r.stale?.length) {
+      const t = await tokens(), subs = {};
+      for (const tg of r.stale.slice(0, RECHECK)) { const sub = await subscribed(t, tg); if (sub !== null) subs[tg] = { sub }; }
+      if (Object.keys(subs).length) r = await call({ a: 'sync', subs, freeze: data.freeze });
+    }
+    return out({ ...r, stale: r.stale?.length || 0 });
+  }
+  const allowed = (env.ALLOWED || '').split(',').map((x) => x.trim()).filter(Boolean);
+  if (!allowed.includes(req.headers.get('Origin') || '') || !['me', 'join'].includes(op)) return out({ error: 'forbidden' }, 403);
+  const token = d.token;
+  const who = await call({ a: 'who', token });
+  if (who.error) return out({ error: who.error }, who.error === 'auth' ? 401 : 400);
+  const extra = {};
+  // подписку проверяем при регистрации и не чаще раза в 30 секунд
+  if (op === 'join' || (who.joined && Date.now() - who.subAt > 30000)) {
+    const sub = await subscribed(await tokens(), who.tgId);
+    if (sub !== null) extra.sub = sub;
+  }
+  if (!who.photo && (op === 'join' || who.joined)) extra.profile = await profile(env, who.tgId);
+  const r = await call({ a: op === 'join' ? 'join' : 'me', token, insta: d.insta, consent: d.consent === true, ...extra });
+  return out(r, r.error === 'auth' ? 401 : r.error ? 400 : 200);
+}

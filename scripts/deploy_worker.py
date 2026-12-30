@@ -53,6 +53,7 @@ def main():
     code = open(os.path.join(ROOT, 'worker', 'worker.js'), 'rb').read()
     auth = open(os.path.join(ROOT, 'worker', 'auth.js'), 'rb').read()
     prime = open(os.path.join(ROOT, 'worker', 'prime.js'), 'rb').read()
+    konkurs = open(os.path.join(ROOT, 'worker', 'konkurs.js'), 'rb').read()
     body = (f'--{b}\r\nContent-Disposition: form-data; name="metadata"; filename="metadata.json"\r\nContent-Type: application/json\r\n\r\n'.encode()
             + json.dumps(meta).encode()
             + f'\r\n--{b}\r\nContent-Disposition: form-data; name="worker.js"; filename="worker.js"\r\nContent-Type: application/javascript+module\r\n\r\n'.encode()
@@ -60,7 +61,9 @@ def main():
             + f'\r\n--{b}\r\nContent-Disposition: form-data; name="auth.js"; filename="auth.js"\r\nContent-Type: application/javascript+module\r\n\r\n'.encode()
             + auth
             + f'\r\n--{b}\r\nContent-Disposition: form-data; name="prime.js"; filename="prime.js"\r\nContent-Type: application/javascript+module\r\n\r\n'.encode()
-            + prime + f'\r\n--{b}--\r\n'.encode())
+            + prime
+            + f'\r\n--{b}\r\nContent-Disposition: form-data; name="konkurs.js"; filename="konkurs.js"\r\nContent-Type: application/javascript+module\r\n\r\n'.encode()
+            + konkurs + f'\r\n--{b}--\r\n'.encode())
     r = call('PUT', f'/accounts/{acc}/workers/scripts/psshop', raw=body, ctype=f'multipart/form-data; boundary={b}')
     print('Worker выложен' if r.get('success') else f'Ошибка: {r.get("errors")}')
 

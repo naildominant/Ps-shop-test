@@ -21,6 +21,7 @@
  */
 
 import { Auth } from './auth.js';
+import { handleKonkurs } from './konkurs.js';
 export { Auth };
 
 const MAX_ORDERS_PER_10_MIN = 5;
@@ -2854,6 +2855,7 @@ export default {
     if (req.method === 'POST' && pathname === '/maxq') return handleMaxQueue(req, env);
     if (req.method === 'POST' && pathname === '/sayterq') return handleSayterQueue(req, env);
     if (req.method === 'POST' && pathname === '/clients') return handleClients(req, env);
+    if (pathname.startsWith('/konkurs/')) return handleKonkurs(req, env, h, { authCall, agentAuth, postToken: botToken });
     if (req.method === 'POST' && pathname.startsWith('/auth/')) return handleAuth(req, env, h, ctx, pathname.slice(6));
     if (req.method === 'POST' && pathname === '/order') return handleOrder(req, env, h, ctx);
     if (req.method === 'GET' && pathname === '/prime/prices') return json(await authCall(env, 'primePrices', {}).catch(() => ({ items: {} })), 200, { ...h, 'Cache-Control': 'no-store' });
