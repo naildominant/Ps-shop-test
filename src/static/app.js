@@ -108,7 +108,19 @@
   const has = (id, opt) => cart.some((i) => i.id === id && i.opt === opt);
   // Приставка покупателя (окно при входе): 'PS4' | 'PS5' | '' (закрыл без выбора) | null (ещё не спрашивали)
   let myCon = store.get('ps.console', null);
-  const chosen = () => (myCon === 'PS4' || myCon === 'PS5' ? myCon : '');
+  const isCon = (c) => c === 'PS4' || c === 'PS5';
+  const chosen = () => (isCon(myCon) ? myCon : '');
+  // у зарегистрированного приставка из регистрации главнее
+  { const me = store.get('ps.me', {}); if (!IS_PRIME && me.reg && isCon(me.console) && me.console !== myCon) { myCon = me.console; store.set('ps.console', myCon); } }
+  const known = () => !!(store.get('ps.me', {}).reg && chosen()); // зарегистрирован и приставка известна: не спрашиваем
+  // сменил приставку: запоминаем и в регистрации, чтобы не расходились
+  function keepCon(c) {
+    const me = store.get('ps.me', {});
+    if (IS_PRIME || !isCon(c) || !me.reg || me.console === c) return;
+    store.set('ps.me', { ...me, console: c });
+    if (me.token && PS.api) api('update', { ...extra(), token: me.token, console: c });
+  }
+  let tgAuto = null; // автовход в мини-приложении Telegram: окно ждёт его
   const isAuto = (b) => b.matches('.card-add:not(.pc-add), [data-auto]'); // «+» без выбора платформы на месте
   // Какую версию класть: opt — ключ варианта, missing — приставка, на которой этой игры нет
   function verFor(id, opt) {
@@ -208,6 +220,7 @@
   function setCon(c) {
     const changed = c !== chosen();
     myCon = c; store.set('ps.console', c);
+    keepCon(c);
     footCon();
     loadCatalog().then(() => {
       if (c && changed && !IS_PRIME && switchCart(c)) toast(T(`Корзина обновлена под ${c}`, `Savat ${c} uchun yangilandi`));
@@ -232,11 +245,11 @@
       setTimeout(() => d.close(), 380); // успеть увидеть, что выбрано
     });
     d.addEventListener('keydown', (e) => { if (e.key === 'Escape') e.preventDefault(); });
-    d.addEventListener('close', () => { if (!done) askCon(true); }); // системное «назад» и подобное: без ответа не пускаем
+    d.addEventListener('close', () => { if (!done && !known()) askCon(true); }); // системное «назад» и подобное: без ответа не пускаем
   }
   // Окно при каждом открытии сайта и обновлении страницы; при переходах внутри одного захода не повторяем
   function needAsk() {
-    if (IS_PRIME) return false;
+    if (IS_PRIME || known()) return false;
     if (performance.getEntriesByType?.('navigation')[0]?.type === 'reload') return true;
     const inside = document.referrer.startsWith(`${location.origin}/`);
     try { return !inside || !sessionStorage.getItem('ps.asked'); } catch { return !inside; }
@@ -376,6 +389,7 @@
     }
     err.hidden = true;
     if (d.website) return; // ловушка для ботов
+    keepCon(d.console);
     store.set('ps.me', { ...store.get('ps.me', {}), name: d.name, contact: d.contact, phone: d.contact, tg: d.tg, reg: 1, ...(IS_PRIME ? {} : { console: d.console }) });
     $('#me-open')?.classList.add('is-reg');
     if (!IS_PRIME && chosen() && d.console !== chosen()) { myCon = d.console; store.set('ps.console', myCon); footCon(); } // поправил приставку в заявке
@@ -578,7 +592,10 @@
     const was = acc(); const token = res.token || was.token;
     store.set('ps.me', { token, reg: 1, name: u.name, phone: u.phone, contact: u.phone, tg: u.tg, email: u.email, console: u.console || was.console || '', via: u.via, admin: u.admin, eco: u.eco || '', hasPass: u.hasPass, keys: u.keys, tgLinked: u.tgLinked });
     meBtn?.classList.add('is-reg');
-    if (!IS_PRIME && (u.console === 'PS4' || u.console === 'PS5') && u.console !== chosen()) setCon(u.console);
+    if (IS_PRIME) return;
+    if (isCon(u.console)) { if (u.console !== chosen()) setCon(u.console); }
+    else if (chosen()) { store.set('ps.me', { ...acc(), console: '' }); keepCon(chosen()); } // в аккаунте приставки нет: берём выбранную
+    if (known()) $('dialog.pop-con')?.close();
   }
   async function refresh() {
     const t = acc().token; if (!t) return false;
@@ -673,7 +690,7 @@
             ${field('p-phone', T('Телефон', 'Telefon'), 'name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+998 90 123 45 67"', me.phone || '')}
             ${field('p-mail', `${T('Почта', 'Pochta')} <span class="hint">${T('(по желанию)', '(ixtiyoriy)')}</span>`, 'name="email" type="email" autocomplete="email" autocapitalize="none"', me.email || '')}
             ${TGD ? '' : field('p-newpass', T('Придумайте пароль', 'Parol o‘ylab toping'), 'name="password" type="password" autocomplete="new-password" placeholder="' + T('не меньше 6 знаков', 'kamida 6 ta belgi') + '"')}
-            ${conField(me.console || chosen())}
+            ${conField(chosen() || me.console)}
             <label class="me-agree"><input type="checkbox" name="consent" value="1"><span>${T('Я согласен на', 'Men')} <a href="${POLICY}" target="_blank" rel="noopener">${T('обработку персональных данных', 'shaxsiy ma’lumotlarim qayta ishlanishiga')}</a>${T('', ' roziman')}</span></label>
             <div class="hp" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div>
             ${errBox}
@@ -817,7 +834,7 @@
   $('#cart-body')?.addEventListener('click', (e) => { if (e.target.closest('[data-auth-order]')) { track('form_start'); openProfile({ order: true }); } });
   if (PS.api) {
     if (tgPending()) tgPoll();
-    else if (TGD && !authed()) api('tgApp', { initData: TGD }).then((r) => { if (r.token) { apply(r); if (drawer.classList.contains('is-open')) renderCart(); } });
+    else if (TGD && !authed()) tgAuto = api('tgApp', { initData: TGD }).then((r) => { if (r.token) { apply(r); if (drawer.classList.contains('is-open')) renderCart(); } });
   }
 
   /* согласие на cookie */
@@ -1188,9 +1205,12 @@
   $$('[data-add]').forEach(syncBtn);
   footCon(); pickOnPage();
   if (needAsk()) { // мягко: ждём, пока страница загрузится, и ещё чуть-чуть
-    const later = () => setTimeout(askCon, 600);
-    if (document.readyState === 'complete') later(); else addEventListener('load', later, { once: true });
-    setTimeout(askCon, 2000); // медленная загрузка: не ждём все картинки
+    const ask = () => { if (!known()) askCon(); };
+    const later = () => setTimeout(ask, 600);
+    Promise.race([tgAuto, new Promise((r) => setTimeout(r, tgAuto ? 3000 : 0))]).then(() => {
+      if (document.readyState === 'complete') later(); else addEventListener('load', later, { once: true });
+      setTimeout(ask, 2000); // медленная загрузка: не ждём все картинки
+    });
   }
   reveal();
 })();
