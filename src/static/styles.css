@@ -1124,3 +1124,10 @@ body:has(.chat:not([hidden])) .mgr { display: none; }
 .cookie div { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; }
 .cookie .btn { min-height: 44px; height: auto; padding-inline: 10px; font-size: 14px; }
 .pop-me h2 { padding-inline: 34px; font-size: 22px; }
+.pw { position: relative; display: grid; }
+.pw input { width: 100%; padding-right: 54px; }
+.pw button { position: absolute; top: 50%; right: 3px; transform: translateY(-50%); width: 46px; height: 44px; display: grid; place-items: center; background: none; border: 0; color: var(--muted); cursor: pointer; }
+.pw button svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.pw button .off { display: none; }
+.pw button[aria-pressed="true"] { color: var(--text); }
+.pw button[aria-pressed="true"] .off { display: inline; }

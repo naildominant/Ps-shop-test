@@ -625,7 +625,12 @@
     let d = $('dialog.pop-me');
     if (!d) d = popup('pop-me', '<div class="me-in"></div>');
     const box = $('.me-in', d); const order = !!opt.order; let busy = false;
-    const field = (id, label, attrs, value = '') => `<div class="field"><label for="${id}">${label}</label><input id="${id}" ${attrs} value="${esc(value)}"></div>`;
+    const EYE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="off" d="M4 4l16 16"/></svg>';
+    const field = (id, label, attrs, value = '') => {
+      const input = `<input id="${id}" ${attrs} value="${esc(value)}">`;
+      // у пароля кнопка «показать»
+      return `<div class="field"><label for="${id}">${label}</label>${attrs.includes('type="password"') ? `<div class="pw">${input}<button type="button" data-a="eye" aria-pressed="false" aria-label="${T('Показать пароль', 'Parolni ko‘rsatish')}">${EYE}</button></div>` : input}</div>`;
+    };
     const conField = (con) => (IS_PRIME ? '' : `<div class="field"><fieldset><legend>${T('Консоль', 'Konsol')}</legend><div class="seg">${['PS4', 'PS5'].map((c) => `<label><input type="radio" name="console" value="${c}" ${con === c ? 'checked' : ''}><span>${c}</span></label>`).join('')}</div></fieldset></div>`);
     const errBox = '<p class="err" role="alert" hidden></p>';
     const fail = (code) => { const e = $('.err', box); if (e) { e.textContent = errText(code); e.hidden = false; } };
@@ -758,7 +763,11 @@
     box.onclick = (e) => {
       const b = e.target.closest('[data-a]'); if (!b) return;
       const a = b.dataset.a;
-      if (a === 'reg' || a === 'login' || a === 'pass') views[a]();
+      if (a === 'eye') {
+        const i = b.previousElementSibling; const show = i.type === 'password';
+        i.type = show ? 'text' : 'password'; b.setAttribute('aria-pressed', String(show));
+      }
+      else if (a === 'reg' || a === 'login' || a === 'pass') views[a]();
       else if (a === 'back') { clearTimeout(tgTimer); store.set('ps.tgl', null); if (authed()) views.me(); else views.login(); }
       else if (a === 'tg') tgBegin(false);
       else if (a === 'link') tgBegin(true);
