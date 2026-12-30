@@ -451,7 +451,7 @@
     const kind = b.dataset.prime;
     if (kind === 'courier') return act('prime', { act: 'courierOn', cid: Number(b.dataset.cid), on: b.dataset.on === '1' });
     const [label, field] = NUMS[kind];
-    const v = await ask(b.dataset.name, kind === 'price' ? 'Новая цена появится на сайте с утренним обновлением каталога (в 8:00).' : '', [{ name: field, label, type: 'number', value: b.dataset.value }], 'Сохранить');
+    const v = await ask(b.dataset.name, kind === 'price' ? 'Новая цена появится на сайте после ночного обновления каталога, к утру.' : '', [{ name: field, label, type: 'number', value: b.dataset.value }], 'Сохранить');
     if (v) act('prime', { act: kind, id: b.dataset.id, variant: b.dataset.variant || '', was: b.dataset.value, ...v });
   }
 
