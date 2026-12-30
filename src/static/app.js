@@ -373,7 +373,9 @@
     }
     err.hidden = true;
     if (d.website) return; // ловушка для ботов
-    store.set('ps.me', { ...store.get('ps.me', {}), name: d.name, contact: d.contact, phone: d.contact, tg: d.tg, reg: 1, ...(IS_PRIME ? {} : { console: d.console }) });
+    const was = store.get('ps.me', {}).phone;
+    store.set('ps.me', { ...store.get('ps.me', {}), ...(was === d.contact ? {} : { adm: '' }), name: d.name, contact: d.contact, phone: d.contact, tg: d.tg, reg: 1, ...(IS_PRIME ? {} : { console: d.console }) });
+    $('#me-open')?.classList.add('is-reg');
     if (!IS_PRIME && chosen() && d.console !== chosen()) { myCon = d.console; store.set('ps.console', myCon); footCon(); } // поправил приставку в заявке
     const text = orderText(d);
     const items = cart.map((i) => { const x = info(i); return x.prime ? { id: i.id, title: `PRIME · ${x.title}`, option: `${x.opt ? `${x.opt}, ` : ''}${usdFrom(x.usd)}`.slice(0, 40), price: 0 } : { id: i.id, title: x.title, option: x.opt, price: x.price }; });
@@ -522,6 +524,66 @@
     $('#chat-fab')?.addEventListener('click', () => mgrSet(false));
   }
   $('#cart-open')?.addEventListener('click', openCart);
+  /* ---------- профиль: регистрация без заказа ---------- */
+  // Данные живут только на этом устройстве; сервер ничего о клиенте не возвращает (номер может ввести кто угодно).
+  const PERSON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.3-4 4.2-5.5 7.5-5.5s6.2 1.5 7.5 5.5"/></svg>';
+  const meBtn = (() => {
+    const cart0 = $('#cart-open'); if (!cart0 || !PS.api) return null;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'icon-btn me-open'; b.id = 'me-open';
+    b.setAttribute('aria-label', T('Войти или открыть профиль', 'Kirish yoki profil')); b.innerHTML = PERSON;
+    cart0.before(b); b.addEventListener('click', openProfile);
+    b.classList.toggle('is-reg', !!store.get('ps.me', {}).reg);
+    return b;
+  })();
+  const adminLink = (u) => (/^https:\/\//.test(u || '') ? `<a class="btn btn-main btn-block me-admin" href="${esc(u)}" target="_blank" rel="noopener">${T('Открыть Экосистему', 'Ekotizimni ochish')}</a>` : '');
+  function openProfile() {
+    const me = store.get('ps.me', {}); const tgu = tgUser(); const old = String(me.contact || '');
+    const phone = me.phone || (checkPhone(old).ok ? old : ''); const tg = me.tg || (old.startsWith('@') ? old : tgu.contact) || '';
+    const con = me.console || chosen();
+    const d = popup('pop-me', `<h2>${me.reg && phone ? T('Мой профиль', 'Mening profilim') : T('Регистрация', 'Ro‘yxatdan o‘tish')}</h2>
+      ${adminLink(me.adm)}
+      <form class="form" id="me-form" novalidate>
+        <div class="field"><label for="p-name">${T('Имя', 'Ism')}</label><input id="p-name" name="name" autocomplete="given-name" value="${esc(me.name || tgu.name || '')}"></div>
+        <div class="field"><label for="p-phone">${T('Телефон', 'Telefon')}</label><input id="p-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+998 90 123 45 67" value="${esc(phone)}"></div>
+        <div class="field"><label for="p-tg">Telegram <span class="hint">${T('(по желанию)', '(ixtiyoriy)')}</span></label><input id="p-tg" name="tg" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="@username" value="${esc(tg)}"></div>
+        ${IS_PRIME ? '' : `<div class="field"><fieldset><legend>${T('Консоль', 'Konsol')}</legend><div class="seg">${['PS4', 'PS5'].map((c) => `<label><input type="radio" name="console" value="${c}" ${con === c ? 'checked' : ''}><span>${c}</span></label>`).join('')}</div></fieldset></div>`}
+        <div class="hp" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div>
+        <p class="err" role="alert" hidden></p>
+        <button class="btn btn-main btn-block" type="submit">${T('Сохранить', 'Saqlash')}</button>
+        <p class="hint">${T('Имя, телефон и просмотренные игры сохраняем, чтобы оформлять заказы и подбирать вам предложения.', 'Buyurtmalarni rasmiylashtirish va sizga takliflar tanlash uchun ism, telefon va ko‘rilgan o‘yinlarni saqlaymiz.')}</p>
+      </form>`);
+    const f = $('#me-form', d); let busy = false;
+    f.addEventListener('submit', async (e) => {
+      e.preventDefault(); if (busy) return;
+      const v = Object.fromEntries(new FormData(f).entries());
+      const name = String(v.name || '').trim(); const c = checkPhone(v.phone); const t = checkTg(v.tg); const err = $('.err', f); const bad = [];
+      $$('input', f).forEach((i) => i.removeAttribute('aria-invalid'));
+      const mark = (id, msg) => { bad.push(msg); $(id, f)?.setAttribute('aria-invalid', 'true'); };
+      if (name.length < 2) mark('#p-name', T('Напишите имя', 'Ismingizni yozing'));
+      if (!c.ok) mark('#p-phone', T('Укажите номер телефона полностью, например +998 90 123 45 67', 'Telefon raqamingizni to‘liq kiriting, masalan +998 90 123 45 67'));
+      if (!t.ok) mark('#p-tg', T('Проверьте Telegram: @username латиницей (или оставьте поле пустым)', 'Telegramni tekshiring: @username lotin harflarida (yoki bo‘sh qoldiring)'));
+      if (!IS_PRIME && !v.console) bad.push(T('Выберите консоль: PS4 или PS5', 'Konsolni tanlang: PS4 yoki PS5'));
+      err.textContent = bad.join('. '); err.hidden = !bad.length;
+      if (bad.length) return;
+      busy = true; const btn = $('button[type=submit]', f); btn.disabled = true;
+      let res = null;
+      try {
+        // text/plain: запрос без предварительной проверки браузера, проходит и во встроенных браузерах
+        const r = await fetch(`${PS.api}/register`, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, signal: AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined, body: JSON.stringify({ name, phone: c.value, tg: t.value, console: v.console || '', lang: UZ ? 'uz' : 'ru', vid: String(store.get('ps.vid', '') || ''), website: v.website || '', prime: IS_PRIME, initData: TGD }) });
+        res = await r.json(); if (!r.ok || !res.ok) res = null;
+      } catch { res = null; }
+      busy = false; btn.disabled = false;
+      if (!res) { err.textContent = T('Не получилось сохранить. Проверьте интернет и попробуйте ещё раз.', 'Saqlab bo‘lmadi. Internetni tekshirib, qayta urinib ko‘ring.'); err.hidden = false; return; }
+      store.set('ps.me', { ...store.get('ps.me', {}), name, contact: c.value, phone: c.value, tg: t.value, reg: 1, adm: res.admin || '', ...(IS_PRIME ? {} : { console: v.console }) });
+      meBtn?.classList.add('is-reg');
+      if (!IS_PRIME && v.console !== chosen()) setCon(v.console);
+      $('#p-phone', f).value = c.value; $('#p-tg', f).value = t.value;
+      $('.me-admin', d)?.remove();
+      if (res.admin) { $('h2', d).textContent = T('Мой профиль', 'Mening profilim'); f.insertAdjacentHTML('beforebegin', adminLink(res.admin)); }
+      else { d.close(); toast(T('Сохранено', 'Saqlandi')); }
+    });
+  }
+
   scrim?.addEventListener('click', closeCart);
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && drawer.classList.contains('is-open') && !$('dialog.pop[open]')) closeCart(); });
   $('#cart-body')?.addEventListener('submit', (e) => { if (e.target.id === 'order') { e.preventDefault(); submitOrder(e.target); } });
