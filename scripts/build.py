@@ -500,6 +500,15 @@ def page_privacy():
     return layout(title='Персональные данные и cookie | PS SHOP', desc='Какие данные сохраняет psshop.uz и зачем.', body=body, path='/privacy/', page='privacy')
 
 
+def page_admin():
+    ver = dt.datetime.now().strftime('%Y%m%d%H%M')
+    cfg = json.dumps({'base': BASE, 'api': ORDER_API.rstrip('/')})
+    return ('<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+            '<meta name="robots" content="noindex, nofollow"><title>PS SHOP — админка</title>'
+            f'<link rel="icon" href="{BASE}/favicon.ico"><link rel="stylesheet" href="{BASE}/static/admin.css?v={ver}"></head>'
+            f'<body class="guest"><div id="app"></div><script>window.PS={cfg}</script><script src="{BASE}/static/admin.js?v={ver}"></script></body></html>')
+
+
 def page_about():
     body = f'''<div class="wrap about">
   <div class="page-head"><h1>О нас</h1></div>
@@ -1460,6 +1469,8 @@ def main():
     write('reviews/index.html', page_reviews(load_reviews()))
     write('about/index.html', page_about())
     write('privacy/index.html', page_privacy())
+    os.makedirs(os.path.join(DIST, 'admin'), exist_ok=True)  # одна страница, без перевода и без карты сайта
+    open(os.path.join(DIST, 'admin', 'index.html'), 'w', encoding='utf-8').write(page_admin())
     write('promos/index.html', page_promos(games, sv))
     # старые адреса игр-дублей (data/redirects.json: {"старый-id": "новый-id"}) ведут на оставленную карточку
     rd_file = os.path.join(ROOT, 'data', 'redirects.json')

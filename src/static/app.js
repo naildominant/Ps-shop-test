@@ -289,6 +289,7 @@
   const primeSum = () => cart.reduce((s, i) => { const x = info(i); if (x?.prime) { s.n++; s.usd += x.usd; } return s; }, { n: 0, usd: 0 });
 
   function renderCart() {
+    queueMicrotask(() => { showPause(); checkPause(); });
     const body = $('#cart-body');
     if (!cart.length) {
       body.innerHTML = `${conLine()}<div class="cart-empty"><p>${T('В корзине пока пусто', 'Savat hozircha bo‘sh')}</p>${IS_PRIME ? `<a class="btn btn-main" href="${P}/prime/">${T('Смотреть консоли и аксессуары', 'Konsollar va aksessuarlarni ko‘rish')}</a>` : `<a class="btn btn-main" href="${P}/catalog/">${T('Открыть каталог', 'Katalogni ochish')}</a>`}</div>`;
@@ -367,7 +368,26 @@
     return /^@?[a-zA-Z][a-zA-Z0-9_]{4,31}$/.test(s) ? { ok: true, value: s.startsWith('@') ? s : `@${s}` } : { ok: false };
   }
   let sending = false;
+  // приём заказов приостановлен владельцем
+  let paused = false; let pausedAt = 0;
+  async function checkPause() {
+    if (!PS.api || Date.now() - pausedAt < 30000) return paused;
+    pausedAt = Date.now();
+    try { paused = !!(await (await fetch(`${PS.api}/status`, { cache: 'no-store', signal: AbortSignal.timeout ? AbortSignal.timeout(4000) : undefined })).json()).paused; } catch { /* не узнали: заказ не блокируем */ }
+    showPause(); return paused;
+  }
+  function showPause() {
+    const box = $('#order, #order-gate'); if (!box) return;
+    let note = $('.paused', box);
+    if (paused && !note) {
+      note = document.createElement('p'); note.className = 'err paused'; note.setAttribute('role', 'alert');
+      note.innerHTML = `${T('Приём заказов временно приостановлен. Напишите менеджеру:', 'Buyurtma qabul qilish vaqtincha to‘xtatilgan. Menejerga yozing:')} <a href="${MGR}" target="_blank" rel="noopener">Telegram</a>`;
+      box.prepend(note);
+    } else if (!paused) note?.remove();
+    const b = $('button[type=submit], [data-auth-order]', box); if (b) b.disabled = paused;
+  }
   async function submitOrder(f) {
+    if (await checkPause()) return;
     const d = Object.fromEntries(new FormData(f).entries());
     Object.keys(d).forEach((k) => { d[k] = String(d[k] || '').trim(); });
     const err = $('#o-err'); const bad = [];
@@ -790,7 +810,7 @@
       else if (a === 'link') tgBegin(true);
       else if (a === 'key') keyLogin();
       else if (a === 'addkey') keyAdd();
-      else if (a === 'admin') { d.close(); openAdmin(); }
+      else if (a === 'admin') location.assign(`${PS.base || ''}/admin/`);
       else if (a === 'out') { api('logout', { token: acc().token }); forget(); d.close(); toast(T('Вы вышли', 'Chiqdingiz')); }
     };
     if (opt.view) views[opt.view]();
@@ -798,37 +818,6 @@
     else if (authed()) { views.me(); const t = acc().admin; refresh().then((ok) => { if (!d.open) return; if (!ok && !authed()) views.login(); else if (acc().admin !== t) views.me(); }); }
     else if (TGD) { views.reg(); api('tgApp', { initData: TGD }).then((r) => { if (r.token && d.open) signedIn(r, order); }); }
     else views[order && !acc().phone ? 'reg' : 'login']();
-  }
-
-  /* админка владельца: заявки, цифры, клиенты (сервер отдаёт только по его входу через Telegram или Face ID) */
-  function openAdmin() {
-    const d = popup('pop-adm', `<h2>Админка</h2><div class="adm-tabs" role="tablist">${[['num', 'Цифры'], ['ord', 'Заявки'], ['cl', 'Клиенты']].map(([v, n]) => `<button type="button" data-v="${v}">${n}</button>`).join('')}</div><div class="adm-body"><p>Загружаю…</p></div>`);
-    let data = null; let view = 'ord';
-    const body = $('.adm-body', d);
-    const n = (x) => Number(x || 0).toLocaleString('ru-RU');
-    const row = (a, b) => `<p class="adm-row"><span>${a}</span><b>${b}</b></p>`;
-    const card = (title, inner) => (inner ? `<section class="adm-card"><h3>${title}</h3>${inner}</section>` : '');
-    const tops = (title, list) => card(title, (list || []).map(([t, c]) => row(esc(t), Number(c))).join(''));
-    const PER = [['today', 'Сегодня'], ['d7', '7 дней'], ['d30', '30 дней']];
-    const ST = { buy: 'Купил', disc: 'Купил со скидкой', wait: 'В обработке', no: 'Отказался' };
-    const when = (t) => (t ? new Date(t).toLocaleString('ru-RU', { timeZone: 'Asia/Tashkent', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '');
-    const draw = () => {
-      $$('.adm-tabs button', d).forEach((b) => b.classList.toggle('on', b.dataset.v === view));
-      if (!data) return;
-      if (view === 'num') {
-        const s = data.stats; const v = data.visits;
-        body.innerHTML = PER.map(([k, name]) => card(name, `${v ? row('Людей на сайте', n(v[k]?.people)) + row('Клали в корзину', n(v[k]?.cart)) : ''}${s ? row('Заявок', n(s[k]?.orders)) + row('Купили', n(s[k]?.bought)) + row('Выручка, сум', n(s[k]?.sum)) : ''}`)).join('')
-          + tops('Что заказывают за 30 дней', s?.top?.[30]) + tops('Что смотрят', v?.games) + tops('Что ищут', v?.search) + tops('Откуда приходят', v?.sources);
-      } else if (view === 'ord') {
-        body.innerHTML = (data.orders || []).map((o) => `<section class="adm-card">${row(esc(o.name || 'Без имени'), o.total ? `${n(o.total)} сум` : '')}<p class="adm-sub">${esc([`№${o.no}`, when(o.t), ST[o.st] || 'Новая', o.console].filter(Boolean).join(' · '))}</p><p>${esc(o.contact || '')}</p>${(o.items || []).map((i) => `<p class="adm-sub">${esc(i[0] + (i[1] ? ` (${i[1]})` : ''))}</p>`).join('')}</section>`).join('') || '<p>Заявок пока нет</p>';
-      } else {
-        const list = [['PS SHOP', data.lists.ps], ['Prime', data.lists.prime]];
-        body.innerHTML = list.map(([name, l]) => `<h3>${name}: ${l.length}</h3>${[...l].sort((a, b) => String(b['Последний визит']).localeCompare(String(a['Последний визит']))).slice(0, 200).map((c) => `<section class="adm-card">${row(esc(c['Имя'] || 'Без имени'), esc(c['Телефон'] || ''))}<p class="adm-sub">${esc([c['PlayStation'], c['Telegram'], `заявок: ${c['Заявок'] || 0}`].filter(Boolean).join(' · '))}</p>${c['Что заказывал'] ? `<p class="adm-sub">Заказывал: ${esc(c['Что заказывал'])}</p>` : ''}${c['Смотрел игры'] ? `<p class="adm-sub">Смотрел: ${esc(c['Смотрел игры'])}</p>` : ''}</section>`).join('')}`).join('');
-      }
-    };
-    $('.adm-tabs', d).addEventListener('click', (e) => { const b = e.target.closest('[data-v]'); if (b) { view = b.dataset.v; draw(); } });
-    draw();
-    api('admin', { token: acc().token }).then((r) => { if (r.lists) { data = r; draw(); } else { body.innerHTML = `<p>${esc(errText(r.error))}</p>`; if (r.error === 'auth') forget(); } });
   }
 
   $('#cart-body')?.addEventListener('click', (e) => { if (e.target.closest('[data-auth-order]')) { track('form_start'); openProfile({ order: true }); } });

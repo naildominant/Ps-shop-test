@@ -290,7 +290,7 @@ async function handleAuth(req, env, h, ctx, op) {
   const origin = req.headers.get('Origin') || '';
   const allowed = (env.ALLOWED || '').split(',').map((x) => x.trim()).filter(Boolean);
   const head = { ...h, 'Cache-Control': 'no-store' };
-  if (!allowed.includes(origin) || !AUTH_OPS.has(op)) return json({ error: 'forbidden' }, 403, head);
+  if (!allowed.includes(origin) || (!AUTH_OPS.has(op) && !ADM_OPS.has(op))) return json({ error: 'forbidden' }, 403, head);
   let d;
   try { const t = await req.text(); if (t.length > 8000) throw 0; d = JSON.parse(t); if (!d || typeof d !== 'object') throw 0; } catch { return json({ error: 'bad' }, 400, head); }
   if (d.website) return json({ error: 'bad' }, 400, head); // ловушка для ботов
@@ -298,15 +298,50 @@ async function handleAuth(req, env, h, ctx, op) {
   if (op === 'login') d.phone = normPhone(d.login);
   const u = typeof d.initData === 'string' && d.initData ? await tgVerify(env.BOT_TOKEN, d.initData).catch(() => null) : null;
   delete d.initData;
+  if (ADM_OPS.has(op)) {
+    const who = await authCall(env, 'admin', { token: d.token });
+    if (who.error || !who.ok) return json({ error: who.error || 'auth' }, AUTH_STATUS[who.error] || 401, head);
+    const r = await adminAct(env, op, d);
+    return json(r, r.error ? 400 : 200, head);
+  }
   const out = await authCall(env, op, d, { ip: req.headers.get('CF-Connecting-IP') || 'unknown', tgUser: u ? { id: u.id } : null });
   if (out.error) return json({ error: out.error }, AUTH_STATUS[out.error] || 400, head);
   const { sync, ...res } = out;
   if (sync) { const save = saveClient(env, sync).catch(() => {}); if (ctx) ctx.waitUntil(save); else await save; }
   if (res.me && res.me.admin) res.me.eco = env.ADMIN_URL || '';
   if (op === 'tgStart') res.url = `https://t.me/psshop_zayavki_bot?start=in_${res.code}`;
-  if (op === 'admin') { const data = await clientsData(env); return data ? json(data, 200, head) : json({ error: 'server' }, 502, head); }
+  if (op === 'admin') { const data = await clientsData(env); if (data) data.paused = (await env.STORE.get('shop:pause')) === '1'; return data ? json(data, 200, head) : json({ error: 'server' }, 502, head); }
   return json(res, 200, head);
 }
+const PAY_WAYS = ['', 'Наличные', 'Карта', 'Click', 'Payme', 'Другое'];
+// Действия со страницы /admin. Права уже проверены (вход владельца).
+async function adminAct(env, op, d) {
+  if (op === 'admPause') {
+    await env.STORE.put('shop:pause', d.on ? '1' : '');
+    return { ok: true, paused: !!d.on };
+  }
+  const n = Number(d.n) || 0;
+  const raw = n && await env.STORE.get(`order:${n}`);
+  if (!raw) return { error: 'no_order' };
+  const o = JSON.parse(raw);
+  if (op === 'admPay') {
+    if (!PAY_WAYS.includes(d.pay)) return { error: 'bad' };
+    o.log = [...(o.log || []), { t: Date.now(), pay: d.pay, was: o.pay || '', by: 'админка' }].slice(-30);
+    o.pay = d.pay;
+    await env.STORE.put(`order:${n}`, JSON.stringify(o), { expirationTtl: 60 * 60 * 24 * 180 });
+    await oaTouch(env, n, o).catch(() => {});
+    return { ok: true, order: oaEntry(n, o) };
+  }
+  if (!Object.prototype.hasOwnProperty.call(ORD_ST, d.st)) return { error: 'bad' };
+  const reason = String(d.reason || '').trim().slice(0, 200);
+  const sum = Math.round(Number(d.sum) || 0);
+  if (d.st === 'no' && reason.length < 3) return { error: 'no_reason' };
+  if (d.st === 'disc' && (o.prime || !(sum > 0 && sum < 1e9))) return { error: 'bad_sum' };
+  if (o.prime && d.st === 'buy' && !(sum > 0 && sum < 100000)) return { error: 'bad_sum' }; // Prime: сумма в долларах
+  const r = await setOrderStatus(env, n, d.st, sum || undefined, { by: 'админка', reason });
+  return r.ok ? { ok: true, order: oaEntry(n, r.o), note: r.text } : { error: 'no_order' };
+}
+const ADM_OPS = new Set(['admStatus', 'admPay', 'admPause']);
 async function authBot(env, op, d) {
   const out = await authCall(env, op, d).catch(() => ({ error: 'server' }));
   for (const x of out.send || []) await ordTg(env, x.method, x.payload);
@@ -604,13 +639,15 @@ async function clientHelp(env, chat, o) {
       : 'Это бот заказов PS SHOP. Сюда приходит подтверждение и статус вашей заявки с сайта. По любым вопросам напишите менеджеру.',
     reply_markup: { inline_keyboard: [[{ text: uz ? '🎮 Do‘kon' : '🎮 Магазин', web_app: { url: uz ? 'https://psshop.uz/' : 'https://psshop.uz/ru/' } }], [{ text: L(o, 'write'), url: MANAGER }], [{ text: L(o, 'site'), url: uz ? 'https://psshop.uz/' : 'https://psshop.uz/ru/' }]] } });
 }
-async function setOrderStatus(env, n, key, paid) {
+async function setOrderStatus(env, n, key, paid, meta = {}) {
   const raw = await env.STORE.get(`order:${n}`);
   if (!raw) return { ok: false, text: `Заявка №${ON(n)} не найдена` };
   const o = JSON.parse(raw);
   const st = ORD_ST[key];
   const sum = o.prime ? '' : key === 'buy' ? Number(o.row[5]) || 0 : key === 'disc' ? paid : '';
   if (o.prime && key === 'buy' && paid) { o.paidUsd = paid; o.row[8] = `Куплено за $${paid}`; }
+  o.log = [...(o.log || []), { t: Date.now(), from: o.status || '', st: key, by: meta.by || 'бот заявок', ...(meta.reason ? { reason: meta.reason } : {}) }].slice(-30);
+  if (meta.reason) o.row[8] = meta.reason;
   o.row[7] = st.label; o.row[11] = sum; o.row[12] = Date.now(); o.status = key;
   await env.STORE.put(`order:${n}`, JSON.stringify(o), { expirationTtl: 60 * 60 * 24 * 180 });
   await oaTouch(env, n, o).catch(() => {}); // сводный список для /orderapp (не должен ломать смену статуса)
@@ -849,7 +886,8 @@ function oaItems(o) {
 function oaEntry(n, o) {
   const row = o.row || [];
   return { n: Number(n), no: ON(n), t: Number(row[0]) || 0, name: String(o.name || row[1] || ''), contact: String(o.contact || row[2] || ''), console: String(o.console || row[3] || ''),
-    items: oaItems(o), total: Number(o.total) || Number(row[5]) || 0, st: o.status || '', paid: Number(row[11]) || 0, cl: o.client ? 1 : 0, u: Number(row[12]) || 0 };
+    items: oaItems(o), total: Number(o.total) || Number(row[5]) || 0, st: o.status || '', paid: Number(row[11]) || 0, cl: o.client ? 1 : 0, u: Number(row[12]) || 0,
+    pay: o.pay || '', log: o.log || [], prime: o.prime ? 1 : 0, usd: Number(o.usd) || 0, paidUsd: Number(o.paidUsd) || 0 };
 }
 const oaPaid = (e) => (e.st === 'disc' ? e.paid : e.st === 'buy' ? (e.paid || e.total) : 0);
 async function oaTouch(env, n, o) { // обновить запись в сводном списке (если она там уже есть)
@@ -2807,6 +2845,7 @@ export default {
     if (req.method === 'POST' && pathname === '/clients') return handleClients(req, env);
     if (req.method === 'POST' && pathname.startsWith('/auth/')) return handleAuth(req, env, h, ctx, pathname.slice(6));
     if (req.method === 'POST' && pathname === '/order') return handleOrder(req, env, h, ctx);
+    if (req.method === 'GET' && pathname === '/status') return json({ paused: !!env.STORE && (await env.STORE.get('shop:pause')) === '1' }, 200, { ...h, 'Cache-Control': 'no-store' });
     if (req.method === 'POST' && pathname === '/event') return handleEvent(req, env, h);
     if (req.method === 'POST' && pathname === '/visit') return handleVisit(req, env, h, ctx);
     if (req.method === 'GET' && pathname === '/hits') return handleHits(env, h);
