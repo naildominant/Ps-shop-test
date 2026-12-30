@@ -263,7 +263,7 @@ async function handleClients(req, env) {
 }
 
 // Регистрация без заказа (значок профиля на сайте). Без кода и пароля, поэтому назад не отдаём ничего из базы,
-// а чужие сохранённые данные не переписываем (soft). Админ (секрет ADMIN_PHONE или подпись Telegram владельца) получает только
+// а чужие сохранённые данные не переписываем (soft). Админ (только подпись Telegram владельца) получает только
 // адрес Экосистемы (секрет ADMIN_URL); сами данные открываются там по Face ID / Touch ID.
 async function handleRegister(req, env, h, ctx) {
   const origin = req.headers.get('Origin') || '';
@@ -276,7 +276,8 @@ async function handleRegister(req, env, h, ctx) {
   if (name.length < 2 || name.length > 60 || !phone || (!prime && !['PS4', 'PS5'].includes(o.console))) return json({ ok: false, error: 'invalid' }, 400, h);
   if (await tooMany(env, `reg:${req.headers.get('CF-Connecting-IP') || 'unknown'}`)) return json({ ok: false, error: 'too many' }, 429, h);
   const owner = typeof o.initData === 'string' && o.initData ? await oaAuth(env, o.initData) : null;
-  if (owner || (env.ADMIN_PHONE && normPhone(env.ADMIN_PHONE) === phone)) return json({ ok: true, admin: env.ADMIN_URL || '' }, 200, h);
+  // номер телефона прав не даёт: его может ввести кто угодно
+  if (owner) return json({ ok: true, admin: env.ADMIN_URL || '' }, 200, h);
   const list = prime ? 'prime' : 'ps', vid = String(o.vid || '').slice(0, 12);
   const save = (async () => {
     await rememberClient(env, vid, list, phone);

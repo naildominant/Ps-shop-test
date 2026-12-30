@@ -115,7 +115,7 @@ test('таблица не отвечает — заявка всё равно п
     assert.equal(d.ok, true);
   } finally { tg.restore(); }
 });
-test('регистрация без заказа: клиент в базе, чужое не переписывается, админ получает только адрес', async () => {
+test('регистрация без заказа: клиент в базе, чужое не переписывается, номер прав админа не даёт', async () => {
   const w = wire();
   const env = { ...w.env, ADMIN_PHONE: '+998 90 000 00 09', ADMIN_URL: 'https://admin.test/#sayt' };
   const reg = (extra) => W.fetch(post('/register', { name: 'Тест', phone: '900000003', console: 'PS4', tg: 'first_name', lang: 'ru', vid: 'vidreg001', ...extra }, hdr), env, ctx).then((r) => r.json());
@@ -126,8 +126,8 @@ test('регистрация без заказа: клиент в базе, чу
     await new Promise((r) => setTimeout(r, 50));
     let c = w.rows('Клиенты');
     assert.equal(c.length, 1); assert.equal(c[0]['Имя'], 'Тест'); assert.equal(c[0]['Telegram'], '@first_name'); assert.equal(c[0]['PlayStation'], 'PS4'); assert.equal(c[0]['Заявок'], 0);
-    assert.deepEqual(await reg({ phone: '+998900000009' }), { ok: true, admin: 'https://admin.test/#sayt' });
-    assert.equal(w.rows('Клиенты').length, 1, 'админа в клиенты не пишем');
+    assert.deepEqual(await reg({ phone: '+998900000009' }), { ok: true }, 'по одному номеру прав админа нет');
+    await new Promise((r) => setTimeout(r, 50));
     const bad = await W.fetch(post('/register', { name: 'Тест', phone: '900000004', console: 'PS4' }, { Origin: 'https://evil.test' }), env, ctx);
     assert.equal(bad.status, 403);
     const d = await (await W.fetch(new Request('https://w.test/clients', { method: 'POST', headers: { 'X-Clients-Key': 'k-test' } }), env, ctx)).json();
