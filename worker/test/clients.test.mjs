@@ -46,7 +46,7 @@ function wire() {
 }
 const W = await loadWorker();
 const hdr = { Origin: 'https://psshop.uz' };
-const VISIT = (sid, extra = {}) => ({ sid, vid: 'vidtest01', n: 1, start: 1767000000000, dur: 40, games: ['Игра Один'], ev: [{ t: 1, k: 'search', v: 'фифа' }, { t: 2, k: 'add', v: 'Игра Два (PS5)' }, { t: 3, k: 'add', v: 'Тестовая игра (PS5)' }], ...extra });
+const VISIT = (sid, extra = {}) => ({ sid, vid: 'vidtest01', n: 1, start: 1767000000000, dur: 40, games: ['Игра Один'], ev: [{ t: 1, k: 'search', v: 'фифа' }, { t: 2, k: 'add', v: 'Игра Два (PS5)' }, { t: 3, k: 'add', v: 'Тестовая игра (PS5)' }, { t: 4, k: 'add', v: 'prime:dualsense (white)' }], ...extra });
 const order = (W2, env, extra) => W2.fetch(post('/order', ORDER({ contact: '+998 90 000 00 01', tg: 'test_client', vid: 'vidtest01', ...extra }), hdr), env, ctx);
 
 test('один клиент = одна строка: визиты до и после заявки, повторная заявка, статус «Купил»', async () => {
@@ -69,6 +69,7 @@ test('один клиент = одна строка: визиты до и пос
     assert.equal(c.length, 1); assert.equal(c[0]['Заявок'], 2); assert.equal(c[0]['Telegram'], '@test_client', 'прежнее не стёрто');
     assert.equal(c[0]['Смотрел игры'], 'Игра Один; Игра Три');
     assert.match(c[0]['Клал в корзину и не купил'], /Тестовая игра/);
+    assert.doesNotMatch(c[0]['Клал в корзину и не купил'], /prime/i, 'товары Prime не смешиваются с PS SHOP');
     // купил первую заявку → сумма и корзина
     await w.env.STORE.put('orderbot:secret', 's');
     const n = Number(await w.env.STORE.get('order:seq'));

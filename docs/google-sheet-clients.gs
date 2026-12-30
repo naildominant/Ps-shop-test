@@ -88,7 +88,10 @@ function clientBuild_(book, data, list, d) {
   const boughtNames = {};
   bought.forEach(function (o) { clItems_(o).forEach(function (x) { boughtNames[clName_(x)] = 1; }); });
   const viewedCol = prime ? 'Смотрел' : 'Смотрел игры';
-  const cart = merge('Клал в корзину и не купил', from('Положил в корзину')).filter(function (x) { return !boughtNames[clName_(x)]; });
+  // Корзина сайта одна на визит: товары Prime (prime:…) идут только в базу Prime, игры и подписки только в PS SHOP.
+  const cart = merge('Клал в корзину и не купил', from('Положил в корзину').map(function (x) { return x.replace(/^prime:/, 'PRIME · '); }))
+    .map(function (x) { return x.replace(/^prime:/, 'PRIME · '); })
+    .filter(function (x) { return (x.indexOf('PRIME · ') === 0) === prime && !boughtNames[clName_(x)]; });
   const what = clUniq_(orders.reduce(function (a, o) { return a.concat(clItems_(o)); }, []));
   const lastVisit = Math.max(clTime_(old['Последний визит']), visits.length ? clTime_(visits[visits.length - 1]['Начало визита']) : 0, clTime_(last['Дата']));
   const registered = clTime_(old['Дата регистрации']) || clTime_((orders[0] || {})['Дата']) || Date.now();
