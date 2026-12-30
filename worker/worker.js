@@ -284,7 +284,7 @@ async function saveClient(env, c) {
   await rememberClient(env, c.vid, c.list, c.phone);
   await clientSync(env, c);
 }
-const AUTH_OPS = new Set(['register', 'login', 'me', 'update', 'password', 'logout', 'admin', 'tgApp', 'tgStart', 'tgPoll', 'pkRegStart', 'pkRegFinish', 'pkLoginStart', 'pkLoginFinish']);
+const AUTH_OPS = new Set(['prime', 'staffList', 'staffGrant', 'staffRevoke', 'register', 'login', 'me', 'update', 'password', 'logout', 'admin', 'tgApp', 'tgStart', 'tgPoll', 'pkRegStart', 'pkRegFinish', 'pkLoginStart', 'pkLoginFinish']);
 const AUTH_STATUS = { auth: 401, too_many: 429, server: 502 };
 async function handleAuth(req, env, h, ctx, op) {
   const origin = req.headers.get('Origin') || '';
@@ -301,8 +301,8 @@ async function handleAuth(req, env, h, ctx, op) {
   if (ADM_OPS.has(op)) {
     const who = await authCall(env, 'admin', { token: d.token });
     if (who.error || !who.ok) return json({ error: who.error || 'auth' }, AUTH_STATUS[who.error] || 401, head);
-    const r = await adminAct(env, op, d);
-    return json(r, r.error ? 400 : 200, head);
+    const r = await adminAct(env, op, d, who.role);
+    return json(r, r.error === 'auth' ? 401 : r.error ? 400 : 200, head);
   }
   const out = await authCall(env, op, d, { ip: req.headers.get('CF-Connecting-IP') || 'unknown', tgUser: u ? { id: u.id } : null });
   if (out.error) return json({ error: out.error }, AUTH_STATUS[out.error] || 400, head);
@@ -310,13 +310,22 @@ async function handleAuth(req, env, h, ctx, op) {
   if (sync) { const save = saveClient(env, sync).catch(() => {}); if (ctx) ctx.waitUntil(save); else await save; }
   if (res.me && res.me.admin) res.me.eco = env.ADMIN_URL || '';
   if (op === 'tgStart') res.url = `https://t.me/psshop_zayavki_bot?start=in_${res.code}`;
-  if (op === 'admin') { const data = await clientsData(env); if (data) data.paused = (await env.STORE.get('shop:pause')) === '1'; return data ? json(data, 200, head) : json({ error: 'server' }, 502, head); }
+  if (op === 'admin') {
+    const data = await clientsData(env);
+    if (!data) return json({ error: 'server' }, 502, head);
+    if (res.role !== 'owner') { // Руслану отдаём только Prime: фильтр на сервере, а не в меню
+      return json({ ok: true, role: 'prime', name: res.name, lists: { ps: [], prime: data.lists?.prime || [] }, orders: (data.orders || []).filter((o) => o.prime) }, 200, head);
+    }
+    data.paused = (await env.STORE.get('shop:pause')) === '1';
+    return json({ ...data, role: 'owner' }, 200, head);
+  }
   return json(res, 200, head);
 }
 const PAY_WAYS = ['', 'Наличные', 'Карта', 'Click', 'Payme', 'Другое'];
 // Действия со страницы /admin. Права уже проверены (вход владельца).
-async function adminAct(env, op, d) {
+async function adminAct(env, op, d, role) {
   if (op === 'admPause') {
+    if (role !== 'owner') return { error: 'auth' };
     await env.STORE.put('shop:pause', d.on ? '1' : '');
     return { ok: true, paused: !!d.on };
   }
@@ -324,9 +333,10 @@ async function adminAct(env, op, d) {
   const raw = n && await env.STORE.get(`order:${n}`);
   if (!raw) return { error: 'no_order' };
   const o = JSON.parse(raw);
+  if (role !== 'owner' && !o.prime) return { error: 'auth' }; // Руслану заявки PS SHOP закрыты
   if (op === 'admPay') {
     if (!PAY_WAYS.includes(d.pay)) return { error: 'bad' };
-    o.log = [...(o.log || []), { t: Date.now(), pay: d.pay, was: o.pay || '', by: 'админка' }].slice(-30);
+    o.log = [...(o.log || []), { t: Date.now(), pay: d.pay, was: o.pay || '', by: role === 'owner' ? 'админка' : 'Руслан' }].slice(-30);
     o.pay = d.pay;
     await env.STORE.put(`order:${n}`, JSON.stringify(o), { expirationTtl: 60 * 60 * 24 * 180 });
     await oaTouch(env, n, o).catch(() => {});
@@ -338,7 +348,7 @@ async function adminAct(env, op, d) {
   if (d.st === 'no' && reason.length < 3) return { error: 'no_reason' };
   if (d.st === 'disc' && (o.prime || !(sum > 0 && sum < 1e9))) return { error: 'bad_sum' };
   if (o.prime && d.st === 'buy' && !(sum > 0 && sum < 100000)) return { error: 'bad_sum' }; // Prime: сумма в долларах
-  const r = await setOrderStatus(env, n, d.st, sum || undefined, { by: 'админка', reason });
+  const r = await setOrderStatus(env, n, d.st, sum || undefined, { by: role === 'owner' ? 'админка' : 'Руслан', reason, who: role });
   return r.ok ? { ok: true, order: oaEntry(n, r.o), note: r.text } : { error: 'no_order' };
 }
 const ADM_OPS = new Set(['admStatus', 'admPay', 'admPause']);
@@ -380,7 +390,7 @@ async function handleOrder(req, env, h, ctx) {
   if (n && env.STORE) {
     const keep = { expirationTtl: 60 * 60 * 24 * 180 };
     const lang = o.lang === 'uz' ? 'uz' : 'ru';
-    const items = (o.items || []).slice(0, 30).map((i) => ({ title: String(i.title || '').slice(0, 120), option: String(i.option || '').slice(0, 40), price: Number(i.price) || 0 }));
+    const items = (o.items || []).slice(0, 30).map((i) => ({ title: String(i.title || '').slice(0, 120), option: String(i.option || '').slice(0, 40), price: Number(i.price) || 0, ...(prime && /^prime:[a-z0-9-]{1,60}$/.test(String(i.id || '')) ? { id: String(i.id) } : {}) }));
     const rec = { html, row, mid, lang, items, total: Number(o.total) || 0, console: o.console, name, contact, tg, ...(prime ? { prime: 1, usd: Number(o.usd) || 0, ...(chat ? { chat: String(chat) } : {}) } : {}) };
     await env.STORE.put(`order:${n}`, JSON.stringify(rec), keep);
     if (code) await env.STORE.put(`ordc:${code}`, String(n), keep);
@@ -652,6 +662,7 @@ async function setOrderStatus(env, n, key, paid, meta = {}) {
   await env.STORE.put(`order:${n}`, JSON.stringify(o), { expirationTtl: 60 * 60 * 24 * 180 });
   await oaTouch(env, n, o).catch(() => {}); // сводный список для /orderapp (не должен ломать смену статуса)
   await ordRender(env, n, o);
+  if (o.prime) await authCall(env, 'primeSale', { n: Number(n), sold: key === 'buy', items: (o.items || []).map((i) => i.id).filter(Boolean), by: meta.who || 'bot' }).catch(() => {}); // склад Prime
   await toSheet(env, o.row);
   const phone = normPhone(o.contact || o.row[2]);
   if (phone) await clientSync(env, { list: o.prime ? 'prime' : 'ps', phone }); // пересчитать покупки и сумму клиента
@@ -880,7 +891,7 @@ async function ownerPanel(env, chat, origin) {
     reply_markup: { inline_keyboard: [[{ text: '📋 Заявки', web_app: { url: `${origin}/orderapp` } }], [{ text: '🎧 Макс', callback_data: 'mx:show' }], [{ text: '🎮 Магазин', web_app: { url: 'https://psshop.uz/ru/' } }]] } });
 }
 function oaItems(o) {
-  if (Array.isArray(o.items) && o.items.length) return o.items.slice(0, 30).map((i) => [String(i.title || ''), String(i.option || ''), Number(i.price) || 0]);
+  if (Array.isArray(o.items) && o.items.length) return o.items.slice(0, 30).map((i) => [String(i.title || ''), String(i.option || ''), Number(i.price) || 0, String(i.id || '')]);
   return String((o.row || [])[4] || '').split('\n').filter(Boolean).slice(0, 30).map((l) => { const m = /^(.*) \((.*)\) — [\d\s]+ uzs$/.exec(l); return m ? [m[1], m[2], 0] : [l, '', 0]; });
 }
 function oaEntry(n, o) {
@@ -2845,6 +2856,7 @@ export default {
     if (req.method === 'POST' && pathname === '/clients') return handleClients(req, env);
     if (req.method === 'POST' && pathname.startsWith('/auth/')) return handleAuth(req, env, h, ctx, pathname.slice(6));
     if (req.method === 'POST' && pathname === '/order') return handleOrder(req, env, h, ctx);
+    if (req.method === 'GET' && pathname === '/prime/prices') return json(await authCall(env, 'primePrices', {}).catch(() => ({ items: {} })), 200, { ...h, 'Cache-Control': 'no-store' });
     if (req.method === 'GET' && pathname === '/status') return json({ paused: !!env.STORE && (await env.STORE.get('shop:pause')) === '1' }, 200, { ...h, 'Cache-Control': 'no-store' });
     if (req.method === 'POST' && pathname === '/event') return handleEvent(req, env, h);
     if (req.method === 'POST' && pathname === '/visit') return handleVisit(req, env, h, ctx);

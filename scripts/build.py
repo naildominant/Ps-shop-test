@@ -16,6 +16,7 @@ import os
 import re
 import shutil
 import urllib.parse
+import urllib.request
 
 import i18n_uz
 
@@ -960,8 +961,36 @@ def page_rent(sv):
 
 
 # ---------- Prime: приставки и аксессуары ----------
+_PRIME = None
+
+
 def load_prime():
-    return json.load(open(os.path.join(ROOT, 'data', 'prime.json'), encoding='utf-8'))
+    """data/prime.json плюс цены, изменённые в кабинете Prime (они главнее и не затираются обновлением каталога)."""
+    global _PRIME
+    if _PRIME:
+        return _PRIME
+    data = json.load(open(os.path.join(ROOT, 'data', 'prime.json'), encoding='utf-8'))
+    over = {}
+    for _ in range(3):
+        try:
+            req = urllib.request.Request(ORDER_API.rstrip('/') + '/prime/prices', headers={'User-Agent': 'psshop-build'})
+            over = json.load(urllib.request.urlopen(req, timeout=15)).get('items') or {}
+            break
+        except Exception as e:  # сайт собирается и без сервера: тогда цены из prime.json
+            print('Цены из кабинета Prime не получены:', e)
+    for it in data['items']:
+        o = over.get('prime:' + it['id'])
+        if not o:
+            continue
+        for v in it.get('variants', []):
+            if v['name'] in o.get('variants', {}):
+                v['from'] = int(o['variants'][v['name']])
+        if o.get('from'):
+            it['from'] = int(o['from'])
+        elif it.get('variants'):
+            it['from'] = min(v['from'] for v in it['variants'])
+    _PRIME = data
+    return data
 
 
 def prime_tg(pr, text):

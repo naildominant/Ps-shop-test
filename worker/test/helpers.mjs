@@ -5,7 +5,7 @@ export const FAKE_TOKEN = '123456:TEST-not-a-real-token-for-unit-tests';
 export const OWNER = 1000001, BUYER = 2000002;
 export async function loadWorker(file = path.join(here, '..', 'worker.js')) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'psw-')); const f = path.join(dir, 'w.mjs');
-  fs.copyFileSync(file, f); fs.copyFileSync(path.join(path.dirname(file), 'auth.js'), path.join(dir, 'auth.js')); fs.writeFileSync(path.join(dir, 'package.json'), '{"type":"module"}'); return (await import(f + '?' + Math.random())).default;
+  fs.copyFileSync(file, f); for (const m of ['auth.js', 'prime.js']) fs.copyFileSync(path.join(path.dirname(file), m), path.join(dir, m)); fs.writeFileSync(path.join(dir, 'package.json'), '{"type":"module"}'); return (await import(f + '?' + Math.random())).default;
 }
 export class KV {
   constructor() { this.m = new Map(); this.gets = 0; this.puts = 0; }

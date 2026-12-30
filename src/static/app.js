@@ -610,7 +610,7 @@
   function apply(res) {
     const u = res.me; if (!u) return;
     const was = acc(); const token = res.token || was.token;
-    store.set('ps.me', { token, reg: 1, name: u.name, phone: u.phone, contact: u.phone, tg: u.tg, email: u.email, console: u.console || was.console || '', via: u.via, admin: u.admin, eco: u.eco || '', hasPass: u.hasPass, keys: u.keys, tgLinked: u.tgLinked });
+    store.set('ps.me', { token, reg: 1, name: u.name, phone: u.phone, contact: u.phone, tg: u.tg, email: u.email, console: u.console || was.console || '', via: u.via, admin: u.admin, role: u.role || '', eco: u.eco || '', hasPass: u.hasPass, keys: u.keys, tgLinked: u.tgLinked });
     meBtn?.classList.add('is-reg');
     if (IS_PRIME) return;
     if (isCon(u.console)) { if (u.console !== chosen()) setCon(u.console); }
@@ -738,7 +738,7 @@
       me() {
         const me = acc();
         box.innerHTML = `<h2>${T('Мой кабинет', 'Mening kabinetim')}</h2>
-          ${me.admin ? `<button type="button" class="btn btn-main btn-block" data-a="admin">${T('Админка', 'Admin panel')}</button>${/^https:\/\//.test(me.eco) ? `<a class="btn btn-block me-alt" href="${esc(me.eco)}" target="_blank" rel="noopener">${T('Открыть Экосистему', 'Ekotizimni ochish')}</a>` : ''}` : ''}
+          ${me.admin || me.role === 'prime' ? `<button type="button" class="btn btn-main btn-block" data-a="admin">${T('Админка', 'Admin panel')}</button>${/^https:\/\//.test(me.eco) ? `<a class="btn btn-block me-alt" href="${esc(me.eco)}" target="_blank" rel="noopener">${T('Открыть Экосистему', 'Ekotizimni ochish')}</a>` : ''}` : ''}
           <form class="form" novalidate>
             <p class="me-phone">${esc(me.phone)}</p>
             ${field('p-name', T('Имя', 'Ism'), 'name="name" autocomplete="given-name"', me.name)}
@@ -815,7 +815,7 @@
     };
     if (opt.view) views[opt.view]();
     else if (tgPending()) views.tg();
-    else if (authed()) { views.me(); const t = acc().admin; refresh().then((ok) => { if (!d.open) return; if (!ok && !authed()) views.login(); else if (acc().admin !== t) views.me(); }); }
+    else if (authed()) { views.me(); const t = acc().admin; const me0role = acc().role; refresh().then((ok) => { if (!d.open) return; if (!ok && !authed()) views.login(); else if (acc().admin !== t || me0role !== acc().role) views.me(); }); }
     else if (TGD) { views.reg(); api('tgApp', { initData: TGD }).then((r) => { if (r.token && d.open) signedIn(r, order); }); }
     else views[order && !acc().phone ? 'reg' : 'login']();
   }

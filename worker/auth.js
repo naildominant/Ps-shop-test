@@ -55,6 +55,8 @@ const TXT = {
 };
 const say = (chat_id, text, reply_markup) => ({ method: 'sendMessage', payload: { chat_id, text, disable_web_page_preview: true, ...(reply_markup ? { reply_markup } : {}) } });
 
+import { primeAct, primePrices, primeSale } from './prime.js';
+
 export class Auth {
   constructor(state, env) { this.db = state.storage; this.env = env; }
 
@@ -79,8 +81,15 @@ export class Auth {
   async byIndex(kind, value) { return value ? this.acc(await this.db.get(`${kind}:${value}`)) : null; }
   async save(a) { await this.db.put(`a:${a.id}`, a); }
   isAdmin(a, via, m) { return !!m.owner && String(a.tgId || '') === String(m.owner) && via !== 'pw'; }
+  // 'owner' — всё; 'prime' — только кабинет Prime (выдаёт владелец аккаунту, подтверждённому в Telegram); '' — покупатель
+  roleOf(a, via, m) { return this.isAdmin(a, via, m) ? 'owner' : a.role === 'prime' && a.verified ? 'prime' : ''; }
+  async owner(d, m) { const { a, s } = await this.who(d.token); if (!this.isAdmin(a, s.via, m)) this.fail('auth'); return a; }
+  async staff() {
+    const list = await this.db.list({ prefix: 'a:' });
+    return [...list.values()].filter((a) => a.role === 'prime').map((a) => ({ name: a.name, phone: a.phone }));
+  }
   me(a, via, m) {
-    return { name: a.name, phone: a.phone, email: a.email || '', tg: a.tg || '', console: a.console || '', tgLinked: !!a.tgId, verified: !!a.verified, hasPass: !!a.pass, keys: a.keys.length, via, admin: this.isAdmin(a, via, m) };
+    return { name: a.name, phone: a.phone, email: a.email || '', tg: a.tg || '', console: a.console || '', tgLinked: !!a.tgId, verified: !!a.verified, hasPass: !!a.pass, keys: a.keys.length, via, admin: this.isAdmin(a, via, m), role: this.roleOf(a, via, m) };
   }
   async session(a, via, m) {
     const token = rnd(32); const days = this.isAdmin(a, via, m) ? ADMIN_DAYS : SES_DAYS;
@@ -217,7 +226,28 @@ export class Auth {
       return { me: this.me(a, s.via, m) };
     },
     async logout(d) { const { key } = await this.who(d.token); await this.db.delete(key); return { ok: true }; },
-    async admin(d, m) { const { a, s } = await this.who(d.token); if (!this.isAdmin(a, s.via, m)) this.fail('auth'); return { ok: true }; },
+    async admin(d, m) { const { a, s } = await this.who(d.token); const role = this.roleOf(a, s.via, m); if (!role) this.fail('auth'); return { ok: true, role, name: a.name }; },
+    async prime(d, m) {
+      const { a, s } = await this.who(d.token); const role = this.roleOf(a, s.via, m); if (!role) this.fail('auth');
+      return { ok: true, prime: await primeAct(this.db, d, role, (c) => this.fail(c)) };
+    },
+    // цены для сборки сайта и списание со склада: зовёт только сам воркер, из браузера этих действий нет
+    async primePrices() { return { items: await primePrices(this.db) }; },
+    async primeSale(d) { return { changed: await primeSale(this.db, d, d.by || 'owner') }; },
+    async staffList(d, m) { await this.owner(d, m); return { ok: true, staff: await this.staff() }; },
+    async staffGrant(d, m) {
+      await this.owner(d, m);
+      const a = await this.byIndex('p', d.phone);
+      if (!a || !a.verified) this.fail('no_account');
+      a.role = 'prime'; await this.save(a);
+      return { ok: true, staff: await this.staff() };
+    },
+    async staffRevoke(d, m) {
+      await this.owner(d, m);
+      const a = await this.byIndex('p', d.phone);
+      if (a) { a.role = ''; a.gen++; await this.save(a); }
+      return { ok: true, staff: await this.staff() };
+    },
 
     async tgApp(d, m) {
       if (!m.tgUser) this.fail('auth');
