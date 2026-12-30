@@ -1077,6 +1077,12 @@
   "source": "wikipedia",
   "url": "https://upload.wikimedia.org/wikipedia/en/8/8e/MarvelTokonFinal.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
  },
+ "mass-effect-legendary": {
+  "appid": 1328670,
+  "match": "Mass Effect™ Legendary Edition",
+  "score": 1.0,
+  "source": "steam"
+ },
  "metal-gear-solid-master-collection": {
   "source": "channel",
   "why": "не найдено"
@@ -1548,6 +1554,12 @@
   "score": 1.0,
   "source": "wikipedia",
   "url": "https://upload.wikimedia.org/wikipedia/en/9/95/Saros_cover_art.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+ },
+ "sea-of-thieves": {
+  "appid": 1172620,
+  "match": "Sea of Thieves: 2026 Edition",
+  "score": 0.85,
+  "source": "steam"
  },
  "sekiro-shadows-die-twice": {
   "appid": 814380,

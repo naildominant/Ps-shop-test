@@ -1,5 +1,37 @@
 [
  {
+  "title": "MASS EFFECT LEGENDARY",
+  "post": 1533,
+  "date": "2026-12-30",
+  "ps4": 259000,
+  "ps5": 259000,
+  "editions": null,
+  "preorder": false,
+  "release_post": null,
+  "lang": "voice",
+  "edition": "Legendary",
+  "players": "1",
+  "notes": [],
+  "gameplay": "https://www.youtube.com/watch?v=Lp5xuIrEu94",
+  "id": "mass-effect-legendary"
+ },
+ {
+  "title": "SEA OF THIEVES",
+  "post": 1532,
+  "date": "2026-12-30",
+  "ps4": null,
+  "ps5": 289000,
+  "editions": null,
+  "preorder": false,
+  "release_post": null,
+  "lang": "subs",
+  "edition": "Standard",
+  "players": "1-4 (онлайн)",
+  "notes": [],
+  "gameplay": "https://youtu.be/feXlERsSDeM",
+  "id": "sea-of-thieves"
+ },
+ {
   "title": "STARDEW VALLEY",
   "post": 1527,
   "date": "2026-12-29",
