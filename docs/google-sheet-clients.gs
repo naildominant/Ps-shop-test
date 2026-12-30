@@ -97,10 +97,11 @@ function clientBuild_(book, data, list, d) {
   const registered = clTime_(old['Дата регистрации']) || clTime_((orders[0] || {})['Дата']) || Date.now();
   const rec = {
     'Дата регистрации': new Date(registered),
-    'Имя': String(d.name || last['Имя'] || old['Имя'] || ''),
+    // soft = регистрация без заказа: чужой мог ввести номер клиента, поэтому уже сохранённое не переписываем
+    'Имя': String(d.soft ? old['Имя'] || last['Имя'] || d.name || '' : d.name || last['Имя'] || old['Имя'] || ''),
     'Телефон': clShow_(phone),
-    'Telegram': String(d.tg || lastWith('Telegram') || old['Telegram'] || ''),
-    'PlayStation': String(d.console || lastWith('Консоль') || old['PlayStation'] || ''),
+    'Telegram': String(d.soft ? old['Telegram'] || lastWith('Telegram') || d.tg || '' : d.tg || lastWith('Telegram') || old['Telegram'] || ''),
+    'PlayStation': String(d.soft ? old['PlayStation'] || lastWith('Консоль') || d.console || '' : d.console || lastWith('Консоль') || old['PlayStation'] || ''),
     'Язык': String(d.lang || last['Язык сайта'] || old['Язык'] || ''),
     'Заявок': Math.max(orders.length, Number(old['Заявок']) || 0),
     'Куплено заявок': bought.length,
@@ -150,5 +151,34 @@ function clientRead_(book) {
       return o;
     });
   });
-  return { ok: true, lists: out };
+  return { ok: true, lists: out, visits: clVisits_(book) };
+}
+
+// Посетители сайта для Экосистемы: цифры за сегодня, 7 и 30 дней и что смотрели и искали за 30 дней. Без номеров и имён.
+function clVisits_(book) {
+  const rows = clRows_(book, 'Посетители');
+  const day = Utilities.formatDate(new Date(), 'Asia/Tashkent', 'yyyy-MM-dd');
+  const start = new Date(day + 'T00:00:00+05:00').getTime();
+  const out = {};
+  [['today', 0], ['d7', 6], ['d30', 29]].forEach(function (p) {
+    const xs = rows.filter(function (v) { return clTime_(v['Начало визита']) >= start - p[1] * 86400000; });
+    const who = {};
+    xs.forEach(function (v) { who[v['Посетитель']] = 1; });
+    out[p[0]] = { visits: xs.length, people: Object.keys(who).length,
+      cart: xs.filter(function (v) { return Number(v['Клал в корзину']) > 0; }).length,
+      order: xs.filter(function (v) { return v['Заказ'] === 'да'; }).length };
+  });
+  const month = rows.filter(function (v) { return clTime_(v['Начало визита']) >= start - 29 * 86400000; });
+  const top = function (col, sep) {
+    const c = {};
+    month.forEach(function (v) {
+      const items = sep ? clList_(v[col], sep) : [String(v[col] || '').trim()];
+      items.forEach(function (x) { if (x) c[x] = (c[x] || 0) + 1; });
+    });
+    return Object.keys(c).sort(function (a, b) { return c[b] - c[a]; }).slice(0, 10).map(function (k) { return [k, c[k]]; });
+  };
+  out.games = top('Смотрел игры', ';');
+  out.search = top('Искал', ';');
+  out.sources = top('Источник');
+  return out;
 }

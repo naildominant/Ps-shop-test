@@ -253,7 +253,37 @@ async function handleClients(req, env) {
   const r = await fetch(env.SHEET_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow', body: JSON.stringify({ token: env.SHEET_TOKEN || '', op }) }).catch(() => null);
   const t = r && r.ok ? await r.text() : '';
   if (op === 'backfill') return new Response(JSON.stringify({ ok: t === 'ok' }), { status: t === 'ok' ? 200 : 502, headers: no });
-  return t.startsWith('{') ? new Response(t, { headers: no }) : new Response('{"ok":false}', { status: 502, headers: no });
+  let d = null; try { d = JSON.parse(t); } catch { /* не ответ скрипта */ }
+  if (!d || !d.ok) return new Response('{"ok":false}', { status: 502, headers: no });
+  if (env.STORE) { // заявки и цифры — те же, что в мини-приложении /orderapp
+    const now = Date.now(), list = await oaLoad(env, false, now).catch(() => null);
+    if (list) { d.orders = list.slice().reverse().slice(0, 200); d.stats = oaStats(list, now); }
+  }
+  return new Response(JSON.stringify(d), { headers: no });
+}
+
+// Регистрация без заказа (значок профиля на сайте). Без кода и пароля, поэтому назад не отдаём ничего из базы,
+// а чужие сохранённые данные не переписываем (soft). Админ (секрет ADMIN_PHONE или подпись Telegram владельца) получает только
+// адрес Экосистемы (секрет ADMIN_URL); сами данные открываются там по Face ID / Touch ID.
+async function handleRegister(req, env, h, ctx) {
+  const origin = req.headers.get('Origin') || '';
+  const allowed = (env.ALLOWED || '').split(',').map((x) => x.trim()).filter(Boolean);
+  if (!allowed.includes(origin)) return json({ ok: false }, 403, h);
+  let o;
+  try { const t = await req.text(); if (t.length > 6000) throw 0; o = JSON.parse(t); } catch { return json({ ok: false, error: 'bad json' }, 400, h); }
+  if (!o || o.website) return json({ ok: true }, 200, h);
+  const name = String(o.name || '').trim(), phone = normPhone(o.phone), prime = !!o.prime;
+  if (name.length < 2 || name.length > 60 || !phone || (!prime && !['PS4', 'PS5'].includes(o.console))) return json({ ok: false, error: 'invalid' }, 400, h);
+  if (await tooMany(env, `reg:${req.headers.get('CF-Connecting-IP') || 'unknown'}`)) return json({ ok: false, error: 'too many' }, 429, h);
+  const owner = typeof o.initData === 'string' && o.initData ? await oaAuth(env, o.initData) : null;
+  if (owner || (env.ADMIN_PHONE && normPhone(env.ADMIN_PHONE) === phone)) return json({ ok: true, admin: env.ADMIN_URL || '' }, 200, h);
+  const list = prime ? 'prime' : 'ps', vid = String(o.vid || '').slice(0, 12);
+  const save = (async () => {
+    await rememberClient(env, vid, list, phone);
+    await clientSync(env, { list, phone, vid, name, tg: tgName(o.tg), console: prime ? '' : o.console, lang: o.lang === 'uz' ? 'uz' : 'ru', soft: true });
+  })().catch(() => {});
+  if (ctx) ctx.waitUntil(save); else await save;
+  return json({ ok: true }, 200, h);
 }
 
 async function handleOrder(req, env, h, ctx) {
@@ -2736,6 +2766,7 @@ export default {
     if (req.method === 'POST' && pathname === '/maxq') return handleMaxQueue(req, env);
     if (req.method === 'POST' && pathname === '/sayterq') return handleSayterQueue(req, env);
     if (req.method === 'POST' && pathname === '/clients') return handleClients(req, env);
+    if (req.method === 'POST' && pathname === '/register') return handleRegister(req, env, h, ctx);
     if (req.method === 'POST' && pathname === '/order') return handleOrder(req, env, h, ctx);
     if (req.method === 'POST' && pathname === '/event') return handleEvent(req, env, h);
     if (req.method === 'POST' && pathname === '/visit') return handleVisit(req, env, h, ctx);
