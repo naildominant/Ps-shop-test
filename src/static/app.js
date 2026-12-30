@@ -282,7 +282,9 @@
       return;
     }
     const me0 = store.get('ps.me', {}); const tgu = tgUser();
-    const me = { ...me0, name: me0.name || tgu.name || '', contact: me0.contact || tgu.contact || '' }; // из Telegram — только если своё ещё не вводили; человек может поправить
+    // №255: регистрация один раз на устройстве. Раньше было одно поле «телефон или Telegram» — старое значение раскладываем по двум.
+    const old = String(me0.contact || '');
+    const me = { ...me0, name: me0.name || tgu.name || '', phone: me0.phone || (checkPhone(old).ok ? old : ''), tg: me0.tg || (old.startsWith('@') ? old : tgu.contact) || '' }; // из Telegram — только если своё ещё не вводили; человек может поправить
     const lines = cart.map((i) => {
       const x = info(i);
       return `<div class="line${x.prime ? ' line-prime' : ''}"><a href="${x.href}">${x.cover ? `<img src="${x.cover}" alt="" width="54" height="72" loading="lazy">` : '<span class="ph">PS+</span>'}</a>
@@ -298,8 +300,10 @@
       <p class="hint prime-hint">${T('Цены консолей и аксессуаров указаны «от» в долларах. Точную цену и наличие подтвердит менеджер.', 'Konsollar va aksessuarlar narxi dollarda «dan» deb ko‘rsatilgan. Aniq narx va mavjudligini menejer tasdiqlaydi.')}</p>` : ''}
       ${!IS_PRIME && cart.some((i) => !info(i).prime && CATALOG.byId[i.id].k !== 'sub') ? `<p class="buy-deal cart-deal"><b>${T('От 2 игр делаем скидку', '2 ta o‘yindan chegirma qilamiz')}</b> <a href="${P}/catalog/" data-pick>${T('Выбрать ещё игру', 'Yana o‘yin tanlash')}</a></p>` : ''}
       <form class="form" id="order" novalidate>
+        ${me.reg && me.phone ? `<p class="hint">${T('Ваши данные уже заполнены. Проверьте и оформите заказ.', 'Ma’lumotlaringiz to‘ldirilgan. Tekshirib, buyurtma bering.')}</p>` : ''}
         <div class="field"><label for="o-name">${T('Имя', 'Ism')}</label><input id="o-name" name="name" autocomplete="given-name" required value="${esc(me.name || '')}"></div>
-        <div class="field"><label for="o-contact">${T('Телефон или Telegram', 'Telefon yoki Telegram')}</label><input id="o-contact" name="contact" autocomplete="tel" placeholder="+998 90 123 45 67 ${T('или', 'yoki')} @username" required value="${esc(me.contact || '')}"></div>
+        <div class="field"><label for="o-contact">${T('Телефон', 'Telefon')}</label><input id="o-contact" name="contact" type="tel" inputmode="tel" autocomplete="tel" placeholder="+998 90 123 45 67" required value="${esc(me.phone || '')}"></div>
+        <div class="field"><label for="o-tg">Telegram <span class="hint">${T('(по желанию)', '(ixtiyoriy)')}</span></label><input id="o-tg" name="tg" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="@username" value="${esc(me.tg || '')}"></div>
         ${IS_PRIME ? '' : `<div class="field"><fieldset><legend>${T('Консоль', 'Konsol')}</legend><div class="seg">
           <label><input type="radio" name="console" value="PS4" ${guess === 'PS4' ? 'checked' : ''}><span>PS4</span></label>
           <label><input type="radio" name="console" value="PS5" ${guess === 'PS5' ? 'checked' : ''}><span>PS5</span></label>
@@ -307,6 +311,7 @@
         <div class="hp" aria-hidden="true"><label for="o-site">Сайт</label><input id="o-site" name="website" tabindex="-1" autocomplete="off"></div>
         <p class="err" id="o-err" hidden></p>
         <button class="btn btn-main btn-block" type="submit">${T('Оформить заказ', 'Buyurtma berish')}</button>
+        <p class="hint">${T('Имя, телефон и просмотренные игры сохраняем, чтобы оформить заказ и подобрать вам предложения.', 'Buyurtmani rasmiylashtirish va sizga takliflar tanlash uchun ism, telefon va ko‘rilgan o‘yinlarni saqlaymiz.')}</p>
         <p class="hint">${T('Заявка сразу придёт нам, а наш Telegram-бот пришлёт вам подтверждение. Мы свяжемся с вами и обсудим оплату.', 'Ariza darhol bizga keladi, Telegram-botimiz esa sizga tasdiq yuboradi. Biz siz bilan bog‘lanamiz va to‘lovni kelishib olamiz.')}</p>
       </form>`;
     stagger(body);
@@ -320,15 +325,14 @@
     const sums = [...(games ? [`${T('Итого', 'Jami')}${pr.n ? T(' за игры и подписки', ' (o‘yinlar va obunalar)') : ''}: ${money(total())} ${CUR}`] : []),
       ...(pr.n ? [`${T('Консоли и аксессуары', 'Konsollar va aksessuarlar')}: ${usdFrom(pr.usd)}, ${T('точную цену подтвердит менеджер', 'aniq narxni menejer tasdiqlaydi')}`] : [])];
     return [T('Здравствуйте! Хочу оформить заказ с сайта PS SHOP:', 'Assalomu alaykum! PS SHOP saytidan buyurtma bermoqchiman:'), '', ...lines, '', ...sums,
-      ...(IS_PRIME ? [] : [`${T('Консоль', 'Konsol')}: ${d.console}`]), `${T('Имя', 'Ism')}: ${d.name}`, `${T('Контакт', 'Aloqa')}: ${d.contact}`].join('\n');
+      ...(IS_PRIME ? [] : [`${T('Консоль', 'Konsol')}: ${d.console}`]), `${T('Имя', 'Ism')}: ${d.name}`, `${T('Телефон', 'Telefon')}: ${d.contact}`, ...(d.tg ? [`Telegram: ${d.tg}`] : [])].join('\n');
   }
-  // Контакт: Telegram @username или телефон. Узбекский номер: +998 и ровно 9 цифр (можно без +998 или с 8 в начале).
+  // Телефон обязателен. Узбекский номер: +998 и ровно 9 цифр (можно без +998 или с 8 в начале).
   // Возвращает { ok, value, why }: value — номер в виде +998 90 123 45 67.
-  function checkContact(raw) {
-    const s = raw.trim();
-    const tg = s.replace(/^(https?:\/\/)?(t\.me\/)/i, '');
-    if (/^@?[a-zA-Z][a-zA-Z0-9_]{4,31}$/.test(tg)) return { ok: true, value: tg.startsWith('@') ? tg : `@${tg}` };
-    if (/[a-zA-Zа-яА-Я]/.test(s)) return { ok: false, why: 'contact' };
+  function checkPhone(raw) {
+    const s = String(raw || '').trim();
+    if (!s) return { ok: false, why: 'empty' };
+    if (/[a-zA-Zа-яА-Я@]/.test(s)) return { ok: false, why: 'phone' };
     let d = s.replace(/\D/g, '');
     const plus = s.startsWith('+');
     if (!plus && d.length === 10 && d.startsWith('8')) d = d.slice(1);
@@ -338,7 +342,13 @@
       return { ok: true, value: `+998 ${d.slice(3, 5)} ${d.slice(5, 8)} ${d.slice(8, 10)} ${d.slice(10)}` };
     }
     if (plus && d.length >= 10 && d.length <= 15) return { ok: true, value: `+${d}` }; // номер другой страны
-    return { ok: false, why: d.length < 9 ? 'short' : 'contact' };
+    return { ok: false, why: d.length < 9 ? 'short' : 'phone' };
+  }
+  // Telegram по желанию: @username или ссылка t.me/username
+  function checkTg(raw) {
+    const s = String(raw || '').trim().replace(/^(https?:\/\/)?(t\.me\/)/i, '');
+    if (!s) return { ok: true, value: '' };
+    return /^@?[a-zA-Z][a-zA-Z0-9_]{4,31}$/.test(s) ? { ok: true, value: s.startsWith('@') ? s : `@${s}` } : { ok: false };
   }
   let sending = false;
   async function submitOrder(f) {
@@ -347,11 +357,13 @@
     const err = $('#o-err'); const bad = [];
     $$('input', f).forEach((i) => i.removeAttribute('aria-invalid'));
     if (d.name.length < 2) bad.push(['#o-name', T('Напишите имя', 'Ismingizni yozing')]);
-    const c = checkContact(d.contact);
+    const c = checkPhone(d.contact); const t = checkTg(d.tg);
     if (c.ok) { d.contact = c.value; $('#o-contact').value = c.value; }
     else if (c.why === 'short') bad.push(['#o-contact', T('Номер неполный: после +998 нужно 9 цифр, например +998 90 123 45 67', 'Raqam to‘liq emas: +998 dan keyin 9 ta raqam kerak, masalan +998 90 123 45 67')]);
     else if (c.why === 'long') bad.push(['#o-contact', T('В номере лишние цифры: после +998 нужно 9 цифр, например +998 90 123 45 67', 'Raqamda ortiqcha raqamlar bor: +998 dan keyin 9 ta raqam kerak, masalan +998 90 123 45 67')]);
-    else bad.push(['#o-contact', T('Укажите телефон (+998 90 123 45 67) или Telegram @username', 'Telefon (+998 90 123 45 67) yoki Telegram @username kiriting')]);
+    else bad.push(['#o-contact', T('Укажите номер телефона, например +998 90 123 45 67', 'Telefon raqamingizni kiriting, masalan +998 90 123 45 67')]);
+    if (t.ok) { d.tg = t.value; $('#o-tg').value = t.value; }
+    else bad.push(['#o-tg', T('Проверьте Telegram: @username латиницей (или оставьте поле пустым)', 'Telegramni tekshiring: @username lotin harflarida (yoki bo‘sh qoldiring)')]);
     if (!IS_PRIME && !d.console) bad.push([null, T('Выберите консоль: PS4 или PS5', 'Konsolni tanlang: PS4 yoki PS5')]);
     if (bad.length) {
       bad.forEach(([s]) => s && $(s).setAttribute('aria-invalid', 'true'));
@@ -361,7 +373,7 @@
     }
     err.hidden = true;
     if (d.website) return; // ловушка для ботов
-    store.set('ps.me', { ...store.get('ps.me', {}), name: d.name, contact: d.contact, ...(IS_PRIME ? {} : { console: d.console }) });
+    store.set('ps.me', { ...store.get('ps.me', {}), name: d.name, contact: d.contact, phone: d.contact, tg: d.tg, reg: 1, ...(IS_PRIME ? {} : { console: d.console }) });
     if (!IS_PRIME && chosen() && d.console !== chosen()) { myCon = d.console; store.set('ps.console', myCon); footCon(); } // поправил приставку в заявке
     const text = orderText(d);
     const items = cart.map((i) => { const x = info(i); return x.prime ? { id: i.id, title: `PRIME · ${x.title}`, option: `${x.opt ? `${x.opt}, ` : ''}${usdFrom(x.usd)}`.slice(0, 40), price: 0 } : { id: i.id, title: x.title, option: x.opt, price: x.price }; });
@@ -373,7 +385,7 @@
     let viaManager = false; // true: сервер не ответил, заказ уходит менеджеру текстом
     if (PS.api) {
       url = `${PS.bot}?start=${code}`;
-      const payload = { name: d.name, contact: d.contact, ...(IS_PRIME ? { usd: primeSum().usd } : { console: d.console }), items, total: total(), page: location.pathname, lang: UZ ? 'uz' : 'ru', vid: store.get('ps.vid', ''), code, website: d.website };
+      const payload = { name: d.name, contact: d.contact, tg: d.tg, ...(IS_PRIME ? { usd: primeSum().usd } : { console: d.console }), items, total: total(), page: location.pathname, lang: UZ ? 'uz' : 'ru', vid: store.get('ps.vid', ''), code, website: d.website };
       if (TGD) { // внутри Telegram: ждём ответ, чтобы знать, связала ли заявка с покупателем (двойное нажатие закрыто)
         if (sending) return; sending = true;
         const btn = $('button[type=submit]', f); if (btn) btn.disabled = true;
@@ -713,7 +725,7 @@
         return bot(T(`Всё просто: после оплаты мы присылаем логин и пароль, вы добавляете нового пользователя на PlayStation, заходите в Библиотеку и устанавливаете игру. Пришлём подробную инструкцию и поможем на каждом шаге.\n<a href="${P}/install/">Как происходит установка</a>`, `Hammasi oddiy: to‘lovdan keyin login va parol yuboramiz, siz PlayStation ga yangi foydalanuvchi qo‘shasiz, Kutubxonaga kirib o‘yinni o‘rnatasiz. Batafsil yo‘riqnoma yuboramiz va har bir qadamda yordam beramiz.\n<a href="${P}/install/">O‘rnatish qanday bo‘ladi</a>`));
       }
       if (has('как купить', 'как заказ', 'как оформ', 'купить', 'заказ', 'оформ', 'sotib', 'buyurtma', 'qanday olaman', 'xarid')) {
-        return bot(T('1. Добавьте игру в корзину и выберите PS4 или PS5.\n2. Нажмите «Оформить заказ» и оставьте имя и телефон или Telegram.\n3. Вы перейдёте к нам в Telegram с готовым текстом заказа, а мы подключим игру дистанционно.', '1. O‘yinni savatga qo‘shing va PS4 yoki PS5 ni tanlang.\n2. «Buyurtma berish» ni bosing, ism va telefon yoki Telegramingizni qoldiring.\n3. Tayyor buyurtma matni bilan Telegramda bizga o‘tasiz, biz o‘yinni masofadan ulab beramiz.'));
+        return bot(T('1. Добавьте игру в корзину и выберите PS4 или PS5.\n2. Нажмите «Оформить заказ» и оставьте имя и телефон (Telegram по желанию).\n3. Вы перейдёте к нам в Telegram с готовым текстом заказа, а мы подключим игру дистанционно.', '1. O‘yinni savatga qo‘shing va PS4 yoki PS5 ni tanlang.\n2. «Buyurtma berish» ni bosing, ism va telefoningizni qoldiring (Telegram ixtiyoriy).\n3. Tayyor buyurtma matni bilan Telegramda bizga o‘tasiz, biz o‘yinni masofadan ulab beramiz.'));
       }
       if (has('гарант', 'обман', 'безопас', 'надеж', 'вернут', 'возврат', 'отзыв', 'kafolat', 'aldash', 'xavfsiz', 'ishonch', 'qaytar', 'fikr')) {
         return bot(T(`Даём гарантию работоспособности, замены или возврата и безопасности аккаунта. Работаем более 3 лет, на связи 24/7 и после покупки.\n<a href="${P}/reviews/">Отзывы клиентов</a>`, `Ishlashi, almashtirish yoki pulni qaytarish va akkaunt xavfsizligiga kafolat beramiz. 3 yildan ortiq ishlayapmiz, xariddan keyin ham 24/7 aloqadamiz.\n<a href="${P}/reviews/">Mijozlar fikrlari</a>`));
@@ -783,9 +795,10 @@
   }
   if (TGD) { if (window.Telegram?.WebApp) tgInit(); else document.addEventListener('ps-tg', tgInit, { once: true }); }
 
-  /* ---------- посещения (анонимно) -> CRM-таблица ---------- */
-  // Один визит = одна строка в таблице «Посетители». Без имён и телефонов: случайный номер посетителя,
-  // откуда пришёл, путь по страницам, поиски, вопросы в чат, корзина, заказ.
+  /* ---------- посещения -> CRM-таблица ---------- */
+  // Один визит = одна строка в таблице «Посетители»: случайный номер посетителя, откуда пришёл, путь по страницам,
+  // поиски, вопросы в чат, корзина, заказ. Имени и телефона здесь нет; если посетитель оставил заявку, сервер по этому
+  // номеру добавляет просмотренные игры и поиски в его строку в листе «Клиенты» (об этом написано у кнопки заказа).
   const visit = (() => {
     const bot = navigator.webdriver || /bot|crawl|spider|slurp|lighthouse|headless|preview/i.test(navigator.userAgent);
     if (bot || !PS.api) return { mark() {} };

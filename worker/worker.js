@@ -65,6 +65,7 @@ function primeMessage(o, n, t) {
     '',
     `👤 ${esc(o.name)}`,
     `📞 ${esc(contact)}`,
+    ...(o.tg ? [`✈️ ${esc(o.tg)}`] : []),
     ...(url ? [`✍️ <a href="${esc(url)}">Написать в Telegram</a>`] : []),
     '',
     ...(o.items || []).slice(0, 30).map(primeItem),
@@ -86,6 +87,7 @@ function orderMessage(o, n) {
     '',
     `👤 ${esc(o.name)}`,
     `📞 ${esc(contact)}${link ? `  ${link}` : ''}`,
+    ...(o.tg ? [`✈️ ${esc(o.tg)}`] : []),
     ...(prime ? [] : [`🎮 Консоль: ${esc(o.console)}`]),
     '',
     items,
@@ -114,18 +116,39 @@ async function sheetPost(env, payload) {
   }).catch(() => {});
 }
 
-const ORDER_HEADER = ['Дата', 'Имя', 'Контакт', 'Консоль', 'Что заказали', 'Сумма, uzs', 'Язык сайта', 'Статус', 'Комментарий', 'Посетитель', '№ заявки', 'Оплачено, uzs', 'Статус изменён'];
+const ORDER_HEADER = ['Дата', 'Имя', 'Контакт', 'Консоль', 'Что заказали', 'Сумма, uzs', 'Язык сайта', 'Статус', 'Комментарий', 'Посетитель', '№ заявки', 'Оплачено, uzs', 'Статус изменён', 'Telegram'];
 
 // Номер для людей = внутренний n + 1100 (T3 23.11): KV order:<n>, кнопки ord:<n>, а в сообщениях и CRM «№ заявки» — n+1100.
 const ON = (n) => Number(n) + 1100;
 function orderRow(o, n) {
   const items = (o.items || []).slice(0, 30).map((i) => `${i.title} (${i.option})${Number(i.price) ? ` — ${money(i.price)} uzs` : ''}`).join('\n');
-  return [Date.now(), o.name, o.contact, o.console, items, Number(o.total) || 0, o.lang || 'ru', 'Новая', '', String(o.vid || '').slice(0, 12), n ? String(ON(n)) : '', '', ''];
+  return [Date.now(), o.name, o.contact, o.console, items, Number(o.total) || 0, o.lang || 'ru', 'Новая', '', String(o.vid || '').slice(0, 12), n ? String(ON(n)) : '', '', '', o.tg || ''];
 }
 
 async function toSheet(env, row) {
   const n = row[10];
   await sheetPost(env, { sheet: 'Заявки', header: ORDER_HEADER, dates: [0, 12].filter((i) => row[i] !== ''), values: row, ...(n ? { key: n, keyCol: '№ заявки' } : {}) });
+}
+
+/* ---------- База клиентов (листы «Клиенты» и «Клиенты Prime», скрипт docs/google-sheet-clients.gs) ---------- */
+// Клиент = телефон. Строку собирает скрипт таблицы из «Заявок» и «Посетителей»; сервер только говорит, кого пересчитать.
+// KV cvid:<номер посетителя> — чьи будущие визиты дописывать клиенту. Сбой здесь не влияет на приём заявки.
+function normPhone(s) {
+  const t = String(s || '').trim();
+  if (/[a-zA-Zа-яА-Я@]/.test(t)) return '';
+  let d = t.replace(/\D/g, '');
+  const plus = t.startsWith('+');
+  if (!plus && d.length === 10 && d.startsWith('8')) d = d.slice(1);
+  if (!plus && d.length === 9) d = `998${d}`;
+  return d.length >= 10 && d.length <= 15 ? `+${d}` : '';
+}
+const tgName = (x) => { const m = String(x || '').trim().replace(/^(https?:\/\/)?t\.me\//i, '').match(/^@?([a-zA-Z][a-zA-Z0-9_]{4,31})$/); return m ? `@${m[1]}` : ''; };
+const clientSync = (env, c) => sheetPost(env, { op: 'client', ...c });
+async function rememberClient(env, vid, list, phone) {
+  if (!env.STORE || !/^[a-z0-9]{4,12}$/.test(vid)) return;
+  const was = JSON.parse((await env.STORE.get(`cvid:${vid}`)) || '{}');
+  if (was[list] === phone) return;
+  await env.STORE.put(`cvid:${vid}`, JSON.stringify({ ...was, [list]: phone }), { expirationTtl: 60 * 60 * 24 * 365 });
 }
 
 const VISIT_HEADER = ['Начало визита', 'Посетитель', 'Визит №', 'Новый', 'Источник', 'Откуда пришёл', 'Метка рекламы',
@@ -203,7 +226,7 @@ function visitRow(v, cf) {
     path, searches.join('; '), chat.join('; '), adds.join('; '), other.join('; '), story];
 }
 
-// Визит с сайта (анонимно) -> строка в листе «Посетители» Google Таблицы.
+// Визит с сайта -> строка в листе «Посетители» Google Таблицы. Если посетитель уже клиент (оставлял заявку), обновляем и его строку.
 async function handleVisit(req, env, h, ctx) {
   const origin = req.headers.get('Origin') || '';
   const allowed = (env.ALLOWED || '').split(',').map((x) => x.trim()).filter(Boolean);
@@ -212,8 +235,25 @@ async function handleVisit(req, env, h, ctx) {
   try { const t = await req.text(); if (t.length > 24000) throw 0; v = JSON.parse(t); } catch { return new Response(null, { status: 400, headers: h }); }
   if (!/^[a-z0-9]{4,12}$/.test(v.sid || '') || !/^[a-z0-9]{4,12}$/.test(v.vid || '')) return new Response(null, { status: 400, headers: h });
   const send = sheetPost(env, { sheet: 'Посетители', header: VISIT_HEADER, dates: [0], key: v.sid, keyCol: 'Код визита', values: visitRow(v, req.cf || {}) });
-  if (ctx) ctx.waitUntil(send); else await send;
+  const all = send.then(async () => {
+    const known = env.STORE ? JSON.parse((await env.STORE.get(`cvid:${v.vid}`)) || '{}') : {};
+    for (const [list, phone] of Object.entries(known)) await clientSync(env, { list, phone, vid: v.vid });
+  }).catch(() => {});
+  if (ctx) ctx.waitUntil(all); else await all;
   return new Response(null, { status: 204, headers: h });
+}
+
+// База клиентов для Экосистемы 3105 (сервер-сервер, по секрету CLIENTS_KEY). Из браузера не открывается: без ключа 403.
+// backfill: один раз перенести прежние заявки в базу (повтор безвреден).
+async function handleClients(req, env) {
+  const no = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };
+  const key = req.headers.get('X-Clients-Key') || '';
+  if (!env.CLIENTS_KEY || !sameStr(key, env.CLIENTS_KEY) || !env.SHEET_URL) return new Response('{"ok":false}', { status: 403, headers: no });
+  const op = new URL(req.url).searchParams.get('op') === 'backfill' ? 'backfill' : 'read';
+  const r = await fetch(env.SHEET_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow', body: JSON.stringify({ token: env.SHEET_TOKEN || '', op }) }).catch(() => null);
+  const t = r && r.ok ? await r.text() : '';
+  if (op === 'backfill') return new Response(JSON.stringify({ ok: t === 'ok' }), { status: t === 'ok' ? 200 : 502, headers: no });
+  return t.startsWith('{') ? new Response(t, { headers: no }) : new Response('{"ok":false}', { status: 502, headers: no });
 }
 
 async function handleOrder(req, env, h, ctx) {
@@ -224,6 +264,8 @@ async function handleOrder(req, env, h, ctx) {
   const contact = String(o.contact || '').trim();
   const prime = isPrimeOrder(o);
   if (prime) o.console = '';
+  const tg = tgName(o.tg), phone = normPhone(contact); // новая форма: contact = телефон, tg отдельно; старая: в contact что угодно
+  o.tg = tg;
   if (name.length < 2 || name.length > 60 || contact.length < 5 || contact.length > 60 || (!prime && !['PS4', 'PS5'].includes(o.console))
       || !Array.isArray(o.items) || !o.items.length) {
     return json({ ok: false, error: 'invalid' }, 400, h);
@@ -247,7 +289,7 @@ async function handleOrder(req, env, h, ctx) {
     const keep = { expirationTtl: 60 * 60 * 24 * 180 };
     const lang = o.lang === 'uz' ? 'uz' : 'ru';
     const items = (o.items || []).slice(0, 30).map((i) => ({ title: String(i.title || '').slice(0, 120), option: String(i.option || '').slice(0, 40), price: Number(i.price) || 0 }));
-    const rec = { html, row, mid, lang, items, total: Number(o.total) || 0, console: o.console, name, contact, ...(prime ? { prime: 1, usd: Number(o.usd) || 0, ...(chat ? { chat: String(chat) } : {}) } : {}) };
+    const rec = { html, row, mid, lang, items, total: Number(o.total) || 0, console: o.console, name, contact, tg, ...(prime ? { prime: 1, usd: Number(o.usd) || 0, ...(chat ? { chat: String(chat) } : {}) } : {}) };
     await env.STORE.put(`order:${n}`, JSON.stringify(rec), keep);
     if (code) await env.STORE.put(`ordc:${code}`, String(n), keep);
     if (tgu && mid) {
@@ -261,7 +303,13 @@ async function handleOrder(req, env, h, ctx) {
       }
     }
   }
-  if (ctx) ctx.waitUntil(toSheet(env, row));
+  const list = prime ? 'prime' : 'ps', vid = String(o.vid || '').slice(0, 12);
+  const save = toSheet(env, row).then(async () => { // сначала заявка, потом клиент: скрипт читает лист «Заявки»
+    if (!phone) return;
+    await rememberClient(env, vid, list, phone);
+    await clientSync(env, { list, phone, vid, name, tg, console: o.console, lang: o.lang === 'uz' ? 'uz' : 'ru' });
+  }).catch(() => {});
+  if (ctx) ctx.waitUntil(save); else await save;
   return json({ ok: !!mid, n, linked }, mid ? 200 : 502, h);
 }
 
@@ -511,6 +559,8 @@ async function setOrderStatus(env, n, key, paid) {
   await oaTouch(env, n, o).catch(() => {}); // сводный список для /orderapp (не должен ломать смену статуса)
   await ordRender(env, n, o);
   await toSheet(env, o.row);
+  const phone = normPhone(o.contact || o.row[2]);
+  if (phone) await clientSync(env, { list: o.prime ? 'prime' : 'ps', phone }); // пересчитать покупки и сумму клиента
   if (o.client && !o.quiet && o.notified !== key && CLIENT_MSG[key]) {
     const t = CLIENT_MSG[key][o.lang === 'uz' ? 'uz' : 'ru'](n);
     const r = await ordTg(env, 'sendMessage', { chat_id: o.client, text: t, reply_markup: { inline_keyboard: [[{ text: L(o, 'write'), url: mgrOf(o) }]] } });
@@ -2685,6 +2735,7 @@ export default {
     if (req.method === 'POST' && pathname === '/orderapp/api') return handleOrderAppApi(req, env);
     if (req.method === 'POST' && pathname === '/maxq') return handleMaxQueue(req, env);
     if (req.method === 'POST' && pathname === '/sayterq') return handleSayterQueue(req, env);
+    if (req.method === 'POST' && pathname === '/clients') return handleClients(req, env);
     if (req.method === 'POST' && pathname === '/order') return handleOrder(req, env, h, ctx);
     if (req.method === 'POST' && pathname === '/event') return handleEvent(req, env, h);
     if (req.method === 'POST' && pathname === '/visit') return handleVisit(req, env, h, ctx);

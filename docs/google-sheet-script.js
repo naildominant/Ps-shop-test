@@ -12,6 +12,7 @@ function setup() {
 function doPost(e) {
   const d = JSON.parse(e.postData.contents);
   if (d.token !== TOKEN) return ContentService.createTextOutput('forbidden');
+  if (d.op) return clientsOp_(d); // база клиентов — файл Clients.gs (docs/google-sheet-clients.gs)
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
