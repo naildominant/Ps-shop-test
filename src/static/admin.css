@@ -252,3 +252,6 @@ input.grow{flex:1;min-width:220px}
 .cabs b.s{display:none}
 .cabs b{font-weight:700}
 @media(max-width:1180px){.cabs b.l{display:none}.cabs b.s{display:inline}}
+.tag.lead{background:#fff3d6;color:#7a5200}
+.tag.client{background:#e2f5e9;color:#17663a}
+#rows th,#rows td:nth-child(3){white-space:nowrap}
