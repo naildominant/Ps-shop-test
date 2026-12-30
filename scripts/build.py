@@ -328,7 +328,7 @@ def footer():
       </ul>
     </div>
   </div>
-  <div class="wrap foot-note">PS SHOP — независимый магазин. PlayStation, PS4 и PS5 — товарные знаки их владельцев.</div>
+  <div class="wrap foot-note">PS SHOP — независимый магазин. PlayStation, PS4 и PS5 — товарные знаки их владельцев. <a href="/privacy/">Персональные данные и cookie</a></div>
 </footer>'''
 
 
@@ -492,6 +492,12 @@ def extra_services_block():
   <a class="btn btn-sm" href="{CONTACTS['manager']}?text={urllib.parse.quote(q)}" target="_blank" rel="noopener">{icon('tg')}Узнать цену</a></article>'''
                     for t, d, q in EXTRA_SERVICES)
     return f'''<section class="sec wrap"><div class="sec-head"><h2>Доп. услуги</h2></div><div class="xs-grid">{cards}</div></section>'''
+
+
+def page_privacy():
+    paras = [p for p in i18n_uz.PRIVACY]
+    body = '<div class="wrap about"><div class="page-head"><h1>Персональные данные и cookie</h1></div><div class="about-text glass">' + ''.join(f'<h2>{E(h)}</h2><p>{E(t)}</p>' for h, t in paras) + '</div></div>'
+    return layout(title='Персональные данные и cookie | PS SHOP', desc='Какие данные сохраняет psshop.uz и зачем.', body=body, path='/privacy/', page='privacy')
 
 
 def page_about():
@@ -1453,6 +1459,7 @@ def main():
     write('install/index.html', page_install())
     write('reviews/index.html', page_reviews(load_reviews()))
     write('about/index.html', page_about())
+    write('privacy/index.html', page_privacy())
     write('promos/index.html', page_promos(games, sv))
     # старые адреса игр-дублей (data/redirects.json: {"старый-id": "новый-id"}) ведут на оставленную карточку
     rd_file = os.path.join(ROOT, 'data', 'redirects.json')

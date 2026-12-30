@@ -43,13 +43,21 @@ def main():
     kv = next(n['id'] for n in call('GET', f'/accounts/{acc}/storage/kv/namespaces?per_page=100')['result'] if n['title'] == 'psshop-store')
     bindings = [{'type': 'kv_namespace', 'name': 'STORE', 'namespace_id': kv}]
     bindings += [{'type': 'plain_text', 'name': k, 'text': v} for k, v in {**VARS, **extra}.items()]
+    bindings.append({'type': 'durable_object_namespace', 'name': 'AUTH', 'class_name': 'Auth'})
+    scripts = call('GET', f'/accounts/{acc}/workers/scripts').get('result') or []
+    tag = next((x.get('migration_tag') for x in scripts if x.get('id') == 'psshop'), None)
     meta = {'main_module': 'worker.js', 'compatibility_date': '2024-09-23', 'bindings': bindings, 'keep_bindings': ['secret_text', 'ai']}
+    if not tag:
+        meta['migrations'] = {'new_tag': 'v1', 'new_sqlite_classes': ['Auth']}
     b = uuid.uuid4().hex
     code = open(os.path.join(ROOT, 'worker', 'worker.js'), 'rb').read()
+    auth = open(os.path.join(ROOT, 'worker', 'auth.js'), 'rb').read()
     body = (f'--{b}\r\nContent-Disposition: form-data; name="metadata"; filename="metadata.json"\r\nContent-Type: application/json\r\n\r\n'.encode()
             + json.dumps(meta).encode()
             + f'\r\n--{b}\r\nContent-Disposition: form-data; name="worker.js"; filename="worker.js"\r\nContent-Type: application/javascript+module\r\n\r\n'.encode()
-            + code + f'\r\n--{b}--\r\n'.encode())
+            + code
+            + f'\r\n--{b}\r\nContent-Disposition: form-data; name="auth.js"; filename="auth.js"\r\nContent-Type: application/javascript+module\r\n\r\n'.encode()
+            + auth + f'\r\n--{b}--\r\n'.encode())
     r = call('PUT', f'/accounts/{acc}/workers/scripts/psshop', raw=body, ctype=f'multipart/form-data; boundary={b}')
     print('Worker выложен' if r.get('success') else f'Ошибка: {r.get("errors")}')
 

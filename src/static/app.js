@@ -299,7 +299,10 @@
       ${pr.n ? `<div class="total total-prime"><span>${T('Консоли и аксессуары', 'Konsollar va aksessuarlar')}</span><b class="num">${usdFrom(pr.usd)}</b></div>
       <p class="hint prime-hint">${T('Цены консолей и аксессуаров указаны «от» в долларах. Точную цену и наличие подтвердит менеджер.', 'Konsollar va aksessuarlar narxi dollarda «dan» deb ko‘rsatilgan. Aniq narx va mavjudligini menejer tasdiqlaydi.')}</p>` : ''}
       ${!IS_PRIME && cart.some((i) => !info(i).prime && CATALOG.byId[i.id].k !== 'sub') ? `<p class="buy-deal cart-deal"><b>${T('От 2 игр делаем скидку', '2 ta o‘yindan chegirma qilamiz')}</b> <a href="${P}/catalog/" data-pick>${T('Выбрать ещё игру', 'Yana o‘yin tanlash')}</a></p>` : ''}
-      <form class="form" id="order" novalidate>
+      ${PS.api && !me0.token ? `<div class="form" id="order-gate">
+        <p class="hint">${T('Чтобы отправить заказ, зарегистрируйтесь или войдите. Это один раз.', 'Buyurtma yuborish uchun ro‘yxatdan o‘ting yoki kiring. Bu bir marta.')}</p>
+        <button type="button" class="btn btn-main btn-block" data-auth-order>${T('Оформить заказ', 'Buyurtma berish')}</button>
+      </div>` : `<form class="form" id="order" novalidate>
         ${me.reg && me.phone ? `<p class="hint">${T('Ваши данные уже заполнены. Проверьте и оформите заказ.', 'Ma’lumotlaringiz to‘ldirilgan. Tekshirib, buyurtma bering.')}</p>` : ''}
         <div class="field"><label for="o-name">${T('Имя', 'Ism')}</label><input id="o-name" name="name" autocomplete="given-name" required value="${esc(me.name || '')}"></div>
         <div class="field"><label for="o-contact">${T('Телефон', 'Telefon')}</label><input id="o-contact" name="contact" type="tel" inputmode="tel" autocomplete="tel" placeholder="+998 90 123 45 67" required value="${esc(me.phone || '')}"></div>
@@ -313,9 +316,9 @@
         <button class="btn btn-main btn-block" type="submit">${T('Оформить заказ', 'Buyurtma berish')}</button>
         <p class="hint">${T('Имя, телефон и просмотренные игры сохраняем, чтобы оформить заказ и подобрать вам предложения.', 'Buyurtmani rasmiylashtirish va sizga takliflar tanlash uchun ism, telefon va ko‘rilgan o‘yinlarni saqlaymiz.')}</p>
         <p class="hint">${T('Заявка сразу придёт нам, а наш Telegram-бот пришлёт вам подтверждение. Мы свяжемся с вами и обсудим оплату.', 'Ariza darhol bizga keladi, Telegram-botimiz esa sizga tasdiq yuboradi. Biz siz bilan bog‘lanamiz va to‘lovni kelishib olamiz.')}</p>
-      </form>`;
+      </form>`}`;
     stagger(body);
-    const f = $('#order');
+    const f = $('#order'); if (!f) return;
     f.addEventListener('focusin', () => track('form_start'), { once: true });
   }
 
@@ -373,8 +376,7 @@
     }
     err.hidden = true;
     if (d.website) return; // ловушка для ботов
-    const was = store.get('ps.me', {}).phone;
-    store.set('ps.me', { ...store.get('ps.me', {}), ...(was === d.contact ? {} : { adm: '' }), name: d.name, contact: d.contact, phone: d.contact, tg: d.tg, reg: 1, ...(IS_PRIME ? {} : { console: d.console }) });
+    store.set('ps.me', { ...store.get('ps.me', {}), name: d.name, contact: d.contact, phone: d.contact, tg: d.tg, reg: 1, ...(IS_PRIME ? {} : { console: d.console }) });
     $('#me-open')?.classList.add('is-reg');
     if (!IS_PRIME && chosen() && d.console !== chosen()) { myCon = d.console; store.set('ps.console', myCon); footCon(); } // поправил приставку в заявке
     const text = orderText(d);
@@ -524,64 +526,298 @@
     $('#chat-fab')?.addEventListener('click', () => mgrSet(false));
   }
   $('#cart-open')?.addEventListener('click', openCart);
-  /* ---------- профиль: регистрация без заказа ---------- */
-  // Данные живут только на этом устройстве; сервер ничего о клиенте не возвращает (номер может ввести кто угодно).
+  /* ---------- аккаунт: вход, регистрация, кабинет ---------- */
+  // Проверяет всё сервер (worker/auth.js). Права владельца даёт только его Telegram, не номер и не пароль.
   const PERSON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.3-4 4.2-5.5 7.5-5.5s6.2 1.5 7.5 5.5"/></svg>';
+  const acc = () => store.get('ps.me', {});
+  const authed = () => !!acc().token;
+  const POLICY = `${P}/privacy/`;
+  const CAN_KEY = !!(window.PublicKeyCredential && navigator.credentials && window.AuthenticatorAttestationResponse?.prototype.getPublicKey);
   const meBtn = (() => {
     const cart0 = $('#cart-open'); if (!cart0 || !PS.api) return null;
     const b = document.createElement('button'); b.type = 'button'; b.className = 'icon-btn me-open'; b.id = 'me-open';
-    b.setAttribute('aria-label', T('Войти или открыть профиль', 'Kirish yoki profil')); b.innerHTML = PERSON;
-    cart0.before(b); b.addEventListener('click', openProfile);
-    b.classList.toggle('is-reg', !!store.get('ps.me', {}).reg);
+    b.setAttribute('aria-label', T('Войти или открыть кабинет', 'Kirish yoki kabinet')); b.innerHTML = PERSON;
+    cart0.before(b); b.addEventListener('click', () => openProfile());
+    b.classList.toggle('is-reg', authed());
     return b;
   })();
-  const adminLink = (u) => (/^https:\/\//.test(u || '') ? `<a class="btn btn-main btn-block me-admin" href="${esc(u)}" target="_blank" rel="noopener">${T('Открыть Экосистему', 'Ekotizimni ochish')}</a>` : '');
-  function openProfile() {
-    const me = store.get('ps.me', {}); const tgu = tgUser(); const old = String(me.contact || '');
-    const phone = me.phone || (checkPhone(old).ok ? old : ''); const tg = me.tg || (old.startsWith('@') ? old : tgu.contact) || '';
-    const con = me.console || chosen();
-    const d = popup('pop-me', `<h2>${me.reg && phone ? T('Мой профиль', 'Mening profilim') : T('Регистрация', 'Ro‘yxatdan o‘tish')}</h2>
-      ${adminLink(me.adm)}
-      <form class="form" id="me-form" novalidate>
-        <div class="field"><label for="p-name">${T('Имя', 'Ism')}</label><input id="p-name" name="name" autocomplete="given-name" value="${esc(me.name || tgu.name || '')}"></div>
-        <div class="field"><label for="p-phone">${T('Телефон', 'Telefon')}</label><input id="p-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+998 90 123 45 67" value="${esc(phone)}"></div>
-        <div class="field"><label for="p-tg">Telegram <span class="hint">${T('(по желанию)', '(ixtiyoriy)')}</span></label><input id="p-tg" name="tg" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="@username" value="${esc(tg)}"></div>
-        ${IS_PRIME ? '' : `<div class="field"><fieldset><legend>${T('Консоль', 'Konsol')}</legend><div class="seg">${['PS4', 'PS5'].map((c) => `<label><input type="radio" name="console" value="${c}" ${con === c ? 'checked' : ''}><span>${c}</span></label>`).join('')}</div></fieldset></div>`}
-        <div class="hp" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div>
-        <p class="err" role="alert" hidden></p>
-        <button class="btn btn-main btn-block" type="submit">${T('Сохранить', 'Saqlash')}</button>
-        <p class="hint">${T('Имя, телефон и просмотренные игры сохраняем, чтобы оформлять заказы и подбирать вам предложения.', 'Buyurtmalarni rasmiylashtirish va sizga takliflar tanlash uchun ism, telefon va ko‘rilgan o‘yinlarni saqlaymiz.')}</p>
-      </form>`);
-    const f = $('#me-form', d); let busy = false;
-    f.addEventListener('submit', async (e) => {
-      e.preventDefault(); if (busy) return;
-      const v = Object.fromEntries(new FormData(f).entries());
-      const name = String(v.name || '').trim(); const c = checkPhone(v.phone); const t = checkTg(v.tg); const err = $('.err', f); const bad = [];
-      $$('input', f).forEach((i) => i.removeAttribute('aria-invalid'));
-      const mark = (id, msg) => { bad.push(msg); $(id, f)?.setAttribute('aria-invalid', 'true'); };
-      if (name.length < 2) mark('#p-name', T('Напишите имя', 'Ismingizni yozing'));
-      if (!c.ok) mark('#p-phone', T('Укажите номер телефона полностью, например +998 90 123 45 67', 'Telefon raqamingizni to‘liq kiriting, masalan +998 90 123 45 67'));
-      if (!t.ok) mark('#p-tg', T('Проверьте Telegram: @username латиницей (или оставьте поле пустым)', 'Telegramni tekshiring: @username lotin harflarida (yoki bo‘sh qoldiring)'));
-      if (!IS_PRIME && !v.console) bad.push(T('Выберите консоль: PS4 или PS5', 'Konsolni tanlang: PS4 yoki PS5'));
-      err.textContent = bad.join('. '); err.hidden = !bad.length;
-      if (bad.length) return;
-      busy = true; const btn = $('button[type=submit]', f); btn.disabled = true;
-      let res = null;
+  const ERR = {
+    invalid_name: T('Напишите имя', 'Ismingizni yozing'),
+    invalid_phone: T('Укажите номер телефона полностью, например +998 90 123 45 67', 'Telefon raqamingizni to‘liq kiriting, masalan +998 90 123 45 67'),
+    invalid_email: T('Проверьте почту', 'Pochtani tekshiring'),
+    invalid_tg: T('Проверьте Telegram: @username латиницей (или оставьте пустым)', 'Telegramni tekshiring: @username lotin harflarida (yoki bo‘sh qoldiring)'),
+    weak_pass: T('Пароль: не меньше 6 знаков', 'Parol: kamida 6 ta belgi'),
+    no_console: T('Выберите консоль: PS4 или PS5', 'Konsolni tanlang: PS4 yoki PS5'),
+    no_consent: T('Отметьте согласие на обработку персональных данных', 'Shaxsiy ma’lumotlarni qayta ishlashga rozilikni belgilang'),
+    exists_phone: T('На этот номер уже есть аккаунт. Нажмите «Вход» или войдите через Telegram.', 'Bu raqamda akkaunt bor. «Kirish»ni bosing yoki Telegram orqali kiring.'),
+    exists_email: T('На эту почту уже есть аккаунт', 'Bu pochtada akkaunt bor'),
+    bad_login: T('Неверный телефон, почта или пароль', 'Telefon, pochta yoki parol noto‘g‘ri'),
+    old_pass: T('Старый пароль неверный', 'Eski parol noto‘g‘ri'),
+    too_many: T('Слишком много попыток. Подождите 15 минут.', 'Urinishlar juda ko‘p. 15 daqiqa kuting.'),
+    unknown_key: T('Этот отпечаток или Face ID ещё не подключён. Войдите паролем или через Telegram.', 'Bu barmoq izi yoki Face ID hali ulanmagan. Parol yoki Telegram orqali kiring.'),
+    device: T('Не удалось проверить устройство. Попробуйте ещё раз.', 'Qurilmani tekshirib bo‘lmadi. Qayta urinib ko‘ring.'),
+    need_tg: T('Чтобы подключить Face ID, войдите через Telegram', 'Face ID ulash uchun Telegram orqali kiring'),
+    auth: T('Войдите заново', 'Qayta kiring'),
+    net: T('Нет связи. Проверьте интернет и попробуйте ещё раз.', 'Aloqa yo‘q. Internetni tekshirib, qayta urinib ko‘ring.'),
+  };
+  const errText = (code) => ERR[code] || ERR.net;
+  async function api(op, data) {
+    try {
+      // text/plain: запрос без предварительной проверки браузера, проходит и во встроенных браузерах
+      const r = await fetch(`${PS.api}/auth/${op}`, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, signal: AbortSignal.timeout ? AbortSignal.timeout(20000) : undefined, body: JSON.stringify(data) });
+      return await r.json();
+    } catch { return { error: 'net' }; }
+  }
+  const extra = () => ({ lang: UZ ? 'uz' : 'ru', prime: IS_PRIME, vid: String(store.get('ps.vid', '') || '') });
+  function forget() {
+    store.set('ps.me', {}); meBtn?.classList.remove('is-reg');
+    if (drawer.classList.contains('is-open') && $('#order', drawer)) renderCart();
+  }
+  function apply(res) {
+    const u = res.me; if (!u) return;
+    const was = acc(); const token = res.token || was.token;
+    store.set('ps.me', { token, reg: 1, name: u.name, phone: u.phone, contact: u.phone, tg: u.tg, email: u.email, console: u.console || was.console || '', via: u.via, admin: u.admin, eco: u.eco || '', hasPass: u.hasPass, keys: u.keys, tgLinked: u.tgLinked });
+    meBtn?.classList.add('is-reg');
+    if (!IS_PRIME && (u.console === 'PS4' || u.console === 'PS5') && u.console !== chosen()) setCon(u.console);
+  }
+  async function refresh() {
+    const t = acc().token; if (!t) return false;
+    const r = await api('me', { token: t });
+    if (r.me) { apply(r); return true; }
+    if (r.error === 'auth') forget();
+    return false;
+  }
+  // вход прошёл во время оформления заказа: сразу отправляем заказ
+  function resumeOrder() {
+    openCart();
+    loadCatalog().then(() => { renderCart(); setTimeout(() => $('#order')?.requestSubmit(), 500); }).catch(() => {});
+  }
+  function signedIn(res, order) {
+    apply(res); store.set('ps.tgl', null);
+    $('dialog.pop-me')?.close();
+    toast(T('Вы вошли', 'Kirdingiz'));
+    if (order && cart.length) resumeOrder();
+  }
+
+  /* вход через Telegram: бот спрашивает номер и число с экрана */
+  let tgTimer = 0;
+  const tgPending = () => { const p = store.get('ps.tgl', null); return p && p.until > Date.now() ? p : null; };
+  async function tgPoll() {
+    clearTimeout(tgTimer);
+    const p = tgPending(); if (!p) return;
+    const r = await api('tgPoll', { code: p.code, poll: p.poll });
+    if (!tgPending()) return;
+    if (r.token) return signedIn(r, p.order);
+    if (r.expired) {
+      store.set('ps.tgl', null);
+      const e = $('.pop-me .err'); if (e) { e.textContent = T('Вход не подтверждён. Начните ещё раз.', 'Kirish tasdiqlanmadi. Qaytadan boshlang.'); e.hidden = false; }
+      return;
+    }
+    tgTimer = setTimeout(tgPoll, 2500);
+  }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && tgPending()) tgPoll(); });
+
+  /* Face ID / отпечаток (passkey) */
+  const u8 = (s) => Uint8Array.from(atob(String(s).replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+  const b64u = (b) => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+
+  function openProfile(opt = {}) {
+    let d = $('dialog.pop-me');
+    if (!d) d = popup('pop-me', '<div class="me-in"></div>');
+    const box = $('.me-in', d); const order = !!opt.order; let busy = false;
+    const field = (id, label, attrs, value = '') => `<div class="field"><label for="${id}">${label}</label><input id="${id}" ${attrs} value="${esc(value)}"></div>`;
+    const conField = (con) => (IS_PRIME ? '' : `<div class="field"><fieldset><legend>${T('Консоль', 'Konsol')}</legend><div class="seg">${['PS4', 'PS5'].map((c) => `<label><input type="radio" name="console" value="${c}" ${con === c ? 'checked' : ''}><span>${c}</span></label>`).join('')}</div></fieldset></div>`);
+    const errBox = '<p class="err" role="alert" hidden></p>';
+    const fail = (code) => { const e = $('.err', box); if (e) { e.textContent = errText(code); e.hidden = false; } };
+    const values = (f) => Object.fromEntries(new FormData(f).entries());
+    const onForm = (fn) => {
+      const f = $('form', box);
+      f.addEventListener('submit', async (e) => {
+        e.preventDefault(); if (busy) return; busy = true;
+        const btn = $('button[type=submit]', f); btn.disabled = true; $('.err', f).hidden = true;
+        try { await fn(values(f), f); } finally { busy = false; btn.disabled = false; }
+      });
+    };
+    // Telegram и Face ID под обеими формами
+    const others = (withKey) => (TGD ? '' : `<p class="me-or">${T('или', 'yoki')}</p>
+      ${withKey && CAN_KEY ? `<button type="button" class="btn btn-block me-alt" data-a="key">${T('Войти по Face ID или отпечатку', 'Face ID yoki barmoq izi bilan kirish')}</button>` : ''}
+      <button type="button" class="btn btn-block me-alt" data-a="tg">${T('Войти через Telegram', 'Telegram orqali kirish')}</button>
+      <p class="hint">${T('Входя через Telegram, вы соглашаетесь на', 'Telegram orqali kirib, siz')} <a href="${POLICY}" target="_blank" rel="noopener">${T('обработку персональных данных', 'shaxsiy ma’lumotlarni qayta ishlashga')}</a>${T('.', ' rozilik bildirasiz.')}</p>`);
+    let keyStart = null;
+    const views = {
+      login() {
+        const had = acc().phone || '';
+        box.innerHTML = `<h2>${T('Вход', 'Kirish')}</h2>${order ? `<p>${T('Войдите, чтобы отправить заказ.', 'Buyurtma yuborish uchun kiring.')}</p>` : ''}
+          <form class="form" novalidate>
+            ${field('p-login', T('Телефон или почта', 'Telefon yoki pochta'), 'name="login" autocomplete="username webauthn"', had)}
+            ${field('p-pass', T('Пароль', 'Parol'), 'name="password" type="password" autocomplete="current-password"')}
+            ${errBox}
+            <button class="btn btn-main btn-block" type="submit">${T('Войти', 'Kirish')}</button>
+          </form>
+          <p class="hint">${T('Забыли пароль? Войдите через Telegram и задайте новый.', 'Parolni unutdingizmi? Telegram orqali kirib, yangisini qo‘ying.')}</p>
+          ${others(true)}
+          <button type="button" class="link-quiet me-switch" data-a="reg">${T('Нет аккаунта? Зарегистрироваться', 'Akkaunt yo‘qmi? Ro‘yxatdan o‘tish')}</button>`;
+        onForm(async (v) => { const r = await api('login', v); if (r.token) signedIn(r, order); else fail(r.error); });
+        if (CAN_KEY && !TGD) keyStart = api('pkLoginStart', {}).then((r) => (keyStart.value = r));
+      },
+      reg() {
+        const me = acc(); const tgu = tgUser();
+        box.innerHTML = `<h2>${T('Регистрация', 'Ro‘yxatdan o‘tish')}</h2>${order ? `<p>${T('Один раз, и заказ отправится.', 'Bir marta, va buyurtma yuboriladi.')}</p>` : ''}
+          <form class="form" novalidate>
+            ${field('p-name', T('Имя', 'Ism'), 'name="name" autocomplete="given-name"', me.name || tgu.name || '')}
+            ${field('p-phone', T('Телефон', 'Telefon'), 'name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+998 90 123 45 67"', me.phone || '')}
+            ${field('p-mail', `${T('Почта', 'Pochta')} <span class="hint">${T('(по желанию)', '(ixtiyoriy)')}</span>`, 'name="email" type="email" autocomplete="email" autocapitalize="none"', me.email || '')}
+            ${TGD ? '' : field('p-newpass', T('Придумайте пароль', 'Parol o‘ylab toping'), 'name="password" type="password" autocomplete="new-password" placeholder="' + T('не меньше 6 знаков', 'kamida 6 ta belgi') + '"')}
+            ${conField(me.console || chosen())}
+            <label class="me-agree"><input type="checkbox" name="consent" value="1"><span>${T('Я согласен на', 'Men')} <a href="${POLICY}" target="_blank" rel="noopener">${T('обработку персональных данных', 'shaxsiy ma’lumotlarim qayta ishlanishiga')}</a>${T('', ' roziman')}</span></label>
+            <div class="hp" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div>
+            ${errBox}
+            <button class="btn btn-main btn-block" type="submit">${T('Зарегистрироваться', 'Ro‘yxatdan o‘tish')}</button>
+          </form>
+          ${others(false)}
+          <button type="button" class="link-quiet me-switch" data-a="login">${T('Уже есть аккаунт? Войти', 'Akkaunt bormi? Kirish')}</button>`;
+        onForm(async (v) => {
+          const c = checkPhone(v.phone);
+          if (!c.ok) return fail('invalid_phone');
+          const r = await api('register', { ...extra(), name: v.name, phone: c.value, email: v.email || '', password: v.password || '', console: v.console || '', consent: v.consent === '1', website: v.website || '', tg: tgu.contact || '', initData: TGD });
+          if (r.token) signedIn(r, order); else fail(r.error);
+        });
+      },
+      tg() {
+        const p = tgPending(); if (!p) return views.login();
+        box.innerHTML = `<h2>${T('Вход через Telegram', 'Telegram orqali kirish')}</h2>
+          <p>${T('Откройте бота, отправьте свой номер и нажмите это число:', 'Botni oching, raqamingizni yuboring va shu sonni bosing:')}</p>
+          <p class="me-num">${p.num}</p>
+          <a class="btn btn-main btn-block" href="${esc(p.url)}" target="_blank" rel="noopener">${T('Открыть Telegram', 'Telegramni ochish')}</a>
+          <p class="hint">${T('Потом вернитесь сюда, вход пройдёт сам.', 'So‘ng shu yerga qayting, kirish o‘zi bo‘ladi.')}</p>${errBox}
+          <button type="button" class="link-quiet me-switch" data-a="back">${T('Отмена', 'Bekor qilish')}</button>`;
+        tgPoll();
+      },
+      me() {
+        const me = acc();
+        box.innerHTML = `<h2>${T('Мой кабинет', 'Mening kabinetim')}</h2>
+          ${me.admin ? `<button type="button" class="btn btn-main btn-block" data-a="admin">${T('Админка', 'Admin panel')}</button>${/^https:\/\//.test(me.eco) ? `<a class="btn btn-block me-alt" href="${esc(me.eco)}" target="_blank" rel="noopener">${T('Открыть Экосистему', 'Ekotizimni ochish')}</a>` : ''}` : ''}
+          <form class="form" novalidate>
+            <p class="me-phone">${esc(me.phone)}</p>
+            ${field('p-name', T('Имя', 'Ism'), 'name="name" autocomplete="given-name"', me.name)}
+            ${field('p-mail', T('Почта', 'Pochta'), 'name="email" type="email" autocapitalize="none"', me.email)}
+            ${field('p-tg', 'Telegram', 'name="tg" autocapitalize="none" spellcheck="false" placeholder="@username"', me.tg)}
+            ${conField(me.console || chosen())}
+            ${errBox}
+            <button class="btn btn-main btn-block" type="submit">${T('Сохранить', 'Saqlash')}</button>
+          </form>
+          ${CAN_KEY && !TGD ? `<button type="button" class="btn btn-block me-alt" data-a="addkey">${me.keys ? T('Добавить ещё Face ID или отпечаток', 'Yana Face ID yoki barmoq izi qo‘shish') : T('Подключить Face ID или отпечаток', 'Face ID yoki barmoq izini ulash')}</button>` : ''}
+          <button type="button" class="btn btn-block me-alt" data-a="pass">${me.hasPass ? T('Сменить пароль', 'Parolni almashtirish') : T('Задать пароль', 'Parol qo‘yish')}</button>
+          ${me.tgLinked || TGD ? '' : `<button type="button" class="btn btn-block me-alt" data-a="link">${T('Привязать Telegram', 'Telegramni ulash')}</button>`}
+          <button type="button" class="link-quiet me-switch" data-a="out">${T('Выйти', 'Chiqish')}</button>`;
+        onForm(async (v) => {
+          const t = checkTg(v.tg); if (!t.ok) return fail('invalid_tg');
+          const r = await api('update', { ...extra(), token: me.token, name: v.name, email: v.email, tg: t.value, console: v.console || '' });
+          if (r.me) { apply(r); d.close(); toast(T('Сохранено', 'Saqlandi')); } else fail(r.error);
+        });
+        const note = document.createElement('p'); note.className = 'err'; note.hidden = true; box.append(note);
+        if (CAN_KEY && !TGD) keyStart = api('pkRegStart', { token: me.token }).then((r) => (keyStart.value = r));
+      },
+      pass() {
+        const me = acc(); const needOld = me.hasPass && me.via === 'pw';
+        box.innerHTML = `<h2>${T('Пароль', 'Parol')}</h2><form class="form" novalidate>
+          ${needOld ? field('p-old', T('Старый пароль', 'Eski parol'), 'name="old" type="password" autocomplete="current-password"') : ''}
+          ${field('p-newpass', T('Новый пароль', 'Yangi parol'), 'name="password" type="password" autocomplete="new-password"')}
+          ${errBox}<button class="btn btn-main btn-block" type="submit">${T('Сохранить', 'Saqlash')}</button></form>
+          <button type="button" class="link-quiet me-switch" data-a="back">${T('Назад', 'Orqaga')}</button>`;
+        onForm(async (v) => { const r = await api('password', { token: me.token, password: v.password, old: v.old || '' }); if (r.me) { apply(r); toast(T('Пароль сохранён', 'Parol saqlandi')); views.me(); } else fail(r.error); });
+      },
+    };
+    async function tgBegin(link) {
+      const r = await api('tgStart', { ...extra(), console: chosen(), token: link ? acc().token : '' });
+      if (!r.code) return fail(r.error);
+      store.set('ps.tgl', { code: r.code, poll: r.poll, num: r.num, url: r.url, order, until: Date.now() + 9 * 60000 });
+      views.tg();
+    }
+    async function keyLogin() {
+      let s = keyStart && keyStart.value; if (!s) s = await keyStart;
+      if (!s || !s.challenge) return fail(s?.error);
+      let c; try { c = await navigator.credentials.get({ publicKey: { challenge: u8(s.challenge), rpId: 'psshop.uz', userVerification: 'required', timeout: 60000 } }); } catch { keyStart = api('pkLoginStart', {}).then((r) => (keyStart.value = r)); return fail('device'); }
+      const r = await api('pkLoginFinish', { id: b64u(c.rawId), client: b64u(c.response.clientDataJSON), auth: b64u(c.response.authenticatorData), sig: b64u(c.response.signature) });
+      if (r.token) signedIn(r, order); else fail(r.error);
+    }
+    async function keyAdd() {
+      let s = keyStart && keyStart.value; if (!s) s = await keyStart;
+      const note = box.lastElementChild; const bad = (code) => { note.textContent = errText(code); note.hidden = false; };
+      if (!s || !s.challenge) return bad(s?.error);
+      let c;
       try {
-        // text/plain: запрос без предварительной проверки браузера, проходит и во встроенных браузерах
-        const r = await fetch(`${PS.api}/register`, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, signal: AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined, body: JSON.stringify({ name, phone: c.value, tg: t.value, console: v.console || '', lang: UZ ? 'uz' : 'ru', vid: String(store.get('ps.vid', '') || ''), website: v.website || '', prime: IS_PRIME, initData: TGD }) });
-        res = await r.json(); if (!r.ok || !res.ok) res = null;
-      } catch { res = null; }
-      busy = false; btn.disabled = false;
-      if (!res) { err.textContent = T('Не получилось сохранить. Проверьте интернет и попробуйте ещё раз.', 'Saqlab bo‘lmadi. Internetni tekshirib, qayta urinib ko‘ring.'); err.hidden = false; return; }
-      store.set('ps.me', { ...store.get('ps.me', {}), name, contact: c.value, phone: c.value, tg: t.value, reg: 1, adm: res.admin || '', ...(IS_PRIME ? {} : { console: v.console }) });
-      meBtn?.classList.add('is-reg');
-      if (!IS_PRIME && v.console !== chosen()) setCon(v.console);
-      $('#p-phone', f).value = c.value; $('#p-tg', f).value = t.value;
-      $('.me-admin', d)?.remove();
-      if (res.admin) { $('h2', d).textContent = T('Мой профиль', 'Mening profilim'); f.insertAdjacentHTML('beforebegin', adminLink(res.admin)); }
-      else { d.close(); toast(T('Сохранено', 'Saqlandi')); }
-    });
+        c = await navigator.credentials.create({ publicKey: { challenge: u8(s.challenge), rp: { id: 'psshop.uz', name: 'PS SHOP' }, user: { id: u8(s.userId), name: s.name, displayName: s.display },
+          pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }], excludeCredentials: s.exclude.map((id) => ({ type: 'public-key', id: u8(id) })),
+          authenticatorSelection: { residentKey: 'required', userVerification: 'required' }, attestation: 'none', timeout: 60000 } });
+      } catch { return views.me(); }
+      const res = c.response;
+      const r = await api('pkRegFinish', { token: acc().token, id: b64u(c.rawId), key: b64u(res.getPublicKey()), alg: res.getPublicKeyAlgorithm(), client: b64u(res.clientDataJSON), auth: b64u(res.getAuthenticatorData()) });
+      if (r.me) { apply(r); toast(T('Подключено. Теперь можно входить без пароля.', 'Ulandi. Endi parolsiz kirish mumkin.')); views.me(); } else bad(r.error);
+    }
+    box.onclick = (e) => {
+      const b = e.target.closest('[data-a]'); if (!b) return;
+      const a = b.dataset.a;
+      if (a === 'reg' || a === 'login' || a === 'pass') views[a]();
+      else if (a === 'back') { clearTimeout(tgTimer); store.set('ps.tgl', null); if (authed()) views.me(); else views.login(); }
+      else if (a === 'tg') tgBegin(false);
+      else if (a === 'link') tgBegin(true);
+      else if (a === 'key') keyLogin();
+      else if (a === 'addkey') keyAdd();
+      else if (a === 'admin') { d.close(); openAdmin(); }
+      else if (a === 'out') { api('logout', { token: acc().token }); forget(); d.close(); toast(T('Вы вышли', 'Chiqdingiz')); }
+    };
+    if (opt.view) views[opt.view]();
+    else if (tgPending()) views.tg();
+    else if (authed()) { views.me(); const t = acc().admin; refresh().then((ok) => { if (!d.open) return; if (!ok && !authed()) views.login(); else if (acc().admin !== t) views.me(); }); }
+    else if (TGD) { views.reg(); api('tgApp', { initData: TGD }).then((r) => { if (r.token && d.open) signedIn(r, order); }); }
+    else views[order && !acc().phone ? 'reg' : 'login']();
+  }
+
+  /* админка владельца: заявки, цифры, клиенты (сервер отдаёт только по его входу через Telegram или Face ID) */
+  function openAdmin() {
+    const d = popup('pop-adm', `<h2>Админка</h2><div class="adm-tabs" role="tablist">${[['num', 'Цифры'], ['ord', 'Заявки'], ['cl', 'Клиенты']].map(([v, n]) => `<button type="button" data-v="${v}">${n}</button>`).join('')}</div><div class="adm-body"><p>Загружаю…</p></div>`);
+    let data = null; let view = 'ord';
+    const body = $('.adm-body', d);
+    const n = (x) => Number(x || 0).toLocaleString('ru-RU');
+    const row = (a, b) => `<p class="adm-row"><span>${a}</span><b>${b}</b></p>`;
+    const card = (title, inner) => (inner ? `<section class="adm-card"><h3>${title}</h3>${inner}</section>` : '');
+    const tops = (title, list) => card(title, (list || []).map(([t, c]) => row(esc(t), Number(c))).join(''));
+    const PER = [['today', 'Сегодня'], ['d7', '7 дней'], ['d30', '30 дней']];
+    const ST = { buy: 'Купил', disc: 'Купил со скидкой', wait: 'В обработке', no: 'Отказался' };
+    const when = (t) => (t ? new Date(t).toLocaleString('ru-RU', { timeZone: 'Asia/Tashkent', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '');
+    const draw = () => {
+      $$('.adm-tabs button', d).forEach((b) => b.classList.toggle('on', b.dataset.v === view));
+      if (!data) return;
+      if (view === 'num') {
+        const s = data.stats; const v = data.visits;
+        body.innerHTML = PER.map(([k, name]) => card(name, `${v ? row('Людей на сайте', n(v[k]?.people)) + row('Клали в корзину', n(v[k]?.cart)) : ''}${s ? row('Заявок', n(s[k]?.orders)) + row('Купили', n(s[k]?.bought)) + row('Выручка, сум', n(s[k]?.sum)) : ''}`)).join('')
+          + tops('Что заказывают за 30 дней', s?.top?.[30]) + tops('Что смотрят', v?.games) + tops('Что ищут', v?.search) + tops('Откуда приходят', v?.sources);
+      } else if (view === 'ord') {
+        body.innerHTML = (data.orders || []).map((o) => `<section class="adm-card">${row(esc(o.name || 'Без имени'), o.total ? `${n(o.total)} сум` : '')}<p class="adm-sub">${esc([`№${o.no}`, when(o.t), ST[o.st] || 'Новая', o.console].filter(Boolean).join(' · '))}</p><p>${esc(o.contact || '')}</p>${(o.items || []).map((i) => `<p class="adm-sub">${esc(i[0] + (i[1] ? ` (${i[1]})` : ''))}</p>`).join('')}</section>`).join('') || '<p>Заявок пока нет</p>';
+      } else {
+        const list = [['PS SHOP', data.lists.ps], ['Prime', data.lists.prime]];
+        body.innerHTML = list.map(([name, l]) => `<h3>${name}: ${l.length}</h3>${[...l].sort((a, b) => String(b['Последний визит']).localeCompare(String(a['Последний визит']))).slice(0, 200).map((c) => `<section class="adm-card">${row(esc(c['Имя'] || 'Без имени'), esc(c['Телефон'] || ''))}<p class="adm-sub">${esc([c['PlayStation'], c['Telegram'], `заявок: ${c['Заявок'] || 0}`].filter(Boolean).join(' · '))}</p>${c['Что заказывал'] ? `<p class="adm-sub">Заказывал: ${esc(c['Что заказывал'])}</p>` : ''}${c['Смотрел игры'] ? `<p class="adm-sub">Смотрел: ${esc(c['Смотрел игры'])}</p>` : ''}</section>`).join('')}`).join('');
+      }
+    };
+    $('.adm-tabs', d).addEventListener('click', (e) => { const b = e.target.closest('[data-v]'); if (b) { view = b.dataset.v; draw(); } });
+    draw();
+    api('admin', { token: acc().token }).then((r) => { if (r.lists) { data = r; draw(); } else { body.innerHTML = `<p>${esc(errText(r.error))}</p>`; if (r.error === 'auth') forget(); } });
+  }
+
+  $('#cart-body')?.addEventListener('click', (e) => { if (e.target.closest('[data-auth-order]')) { track('form_start'); openProfile({ order: true }); } });
+  if (PS.api) {
+    if (tgPending()) tgPoll();
+    else if (TGD && !authed()) api('tgApp', { initData: TGD }).then((r) => { if (r.token) { apply(r); if (drawer.classList.contains('is-open')) renderCart(); } });
+  }
+
+  /* согласие на cookie */
+  if (!store.get('ps.cookie', '')) {
+    const c = document.createElement('div'); c.className = 'cookie glass'; c.setAttribute('role', 'region'); c.setAttribute('aria-label', 'Cookie');
+    c.innerHTML = `<p>${T('Мы используем cookie и память браузера, чтобы сайт работал и чтобы понимать, что вам интересно.', 'Sayt ishlashi va sizga nima qiziqligini bilish uchun cookie va brauzer xotirasidan foydalanamiz.')} <a href="${POLICY}">${T('Подробнее', 'Batafsil')}</a></p>
+      <div><button type="button" class="btn btn-main" data-c="all">${T('Принять', 'Qabul qilish')}</button><button type="button" class="btn me-alt" data-c="min">${T('Только необходимые', 'Faqat zarurlari')}</button></div>`;
+    c.addEventListener('click', (e) => { const b = e.target.closest('[data-c]'); if (b) { store.set('ps.cookie', b.dataset.c); c.remove(); } });
+    document.body.appendChild(c);
   }
 
   scrim?.addEventListener('click', closeCart);
@@ -929,7 +1165,7 @@
         os: (/iPhone|iPad/.test(ua) && 'iOS') || (/Android/.test(ua) && 'Android') || (/Windows/.test(ua) && 'Windows') || (/Mac/.test(ua) && 'Mac') || 'другое',
         tg: /Telegram/i.test(ua) || typeof window.TelegramWebview !== 'undefined', ig: /Instagram/i.test(ua),
         scr: `${screen.width}x${screen.height}`, ev: s.ev });
-      if (body === sent) return; sent = body;
+      if (body === sent || store.get('ps.cookie', '') === 'min') return; sent = body;
       try { navigator.sendBeacon(`${PS.api}/visit`, new Blob([body], { type: 'text/plain' })); } catch { /* */ }
     };
     addEventListener('pagehide', send);

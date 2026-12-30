@@ -20,6 +20,9 @@
  * Хранилище KV с именем STORE: ограничение частоты заявок и счётчики корзины.
  */
 
+import { Auth } from './auth.js';
+export { Auth };
+
 const MAX_ORDERS_PER_10_MIN = 5;
 const money = (n) => Number(n || 0).toLocaleString('ru-RU').replace(/ |,/g, ' ');
 const esc = (s) => String(s ?? '').replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
@@ -250,41 +253,64 @@ async function handleClients(req, env) {
   const key = req.headers.get('X-Clients-Key') || '';
   if (!env.CLIENTS_KEY || !sameStr(key, env.CLIENTS_KEY) || !env.SHEET_URL) return new Response('{"ok":false}', { status: 403, headers: no });
   const op = new URL(req.url).searchParams.get('op') === 'backfill' ? 'backfill' : 'read';
-  const r = await fetch(env.SHEET_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow', body: JSON.stringify({ token: env.SHEET_TOKEN || '', op }) }).catch(() => null);
-  const t = r && r.ok ? await r.text() : '';
-  if (op === 'backfill') return new Response(JSON.stringify({ ok: t === 'ok' }), { status: t === 'ok' ? 200 : 502, headers: no });
-  let d = null; try { d = JSON.parse(t); } catch { /* не ответ скрипта */ }
-  if (!d || !d.ok) return new Response('{"ok":false}', { status: 502, headers: no });
+  if (op === 'backfill') {
+    const r = await fetch(env.SHEET_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow', body: JSON.stringify({ token: env.SHEET_TOKEN || '', op }) }).catch(() => null);
+    const t = r && r.ok ? await r.text() : '';
+    return new Response(JSON.stringify({ ok: t === 'ok' }), { status: t === 'ok' ? 200 : 502, headers: no });
+  }
+  const d = await clientsData(env);
+  return new Response(d ? JSON.stringify(d) : '{"ok":false}', { status: d ? 200 : 502, headers: no });
+}
+async function clientsData(env) {
+  if (!env.SHEET_URL) return null;
+  const r = await fetch(env.SHEET_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow', body: JSON.stringify({ token: env.SHEET_TOKEN || '', op: 'read' }) }).catch(() => null);
+  let d = null; try { d = r && r.ok ? await r.json() : null; } catch { /* не ответ скрипта */ }
+  if (!d || !d.ok) return null;
   if (env.STORE) { // заявки и цифры — те же, что в мини-приложении /orderapp
     const now = Date.now(), list = await oaLoad(env, false, now).catch(() => null);
     if (list) { d.orders = list.slice().reverse().slice(0, 200); d.stats = oaStats(list, now); }
   }
-  return new Response(JSON.stringify(d), { headers: no });
+  return d;
 }
 
-// Регистрация без заказа (значок профиля на сайте). Без кода и пароля, поэтому назад не отдаём ничего из базы,
-// а чужие сохранённые данные не переписываем (soft). Админ (только подпись Telegram владельца) получает только
-// адрес Экосистемы (секрет ADMIN_URL); сами данные открываются там по Face ID / Touch ID.
-async function handleRegister(req, env, h, ctx) {
+/* ---------- аккаунты покупателей (worker/auth.js) ---------- */
+async function authCall(env, op, d, extra = {}) {
+  if (!env.AUTH) return { error: 'server' };
+  const r = await env.AUTH.get(env.AUTH.idFromName('main')).fetch('https://auth/', { method: 'POST', body: JSON.stringify({ op, d, owner: env.CHAT_ID || '', ...extra }) });
+  return r.json();
+}
+async function saveClient(env, c) {
+  if (!c || !c.phone) return;
+  await rememberClient(env, c.vid, c.list, c.phone);
+  await clientSync(env, c);
+}
+const AUTH_OPS = new Set(['register', 'login', 'me', 'update', 'password', 'logout', 'admin', 'tgApp', 'tgStart', 'tgPoll', 'pkRegStart', 'pkRegFinish', 'pkLoginStart', 'pkLoginFinish']);
+const AUTH_STATUS = { auth: 401, too_many: 429, server: 502 };
+async function handleAuth(req, env, h, ctx, op) {
   const origin = req.headers.get('Origin') || '';
   const allowed = (env.ALLOWED || '').split(',').map((x) => x.trim()).filter(Boolean);
-  if (!allowed.includes(origin)) return json({ ok: false }, 403, h);
-  let o;
-  try { const t = await req.text(); if (t.length > 6000) throw 0; o = JSON.parse(t); } catch { return json({ ok: false, error: 'bad json' }, 400, h); }
-  if (!o || o.website) return json({ ok: true }, 200, h);
-  const name = String(o.name || '').trim(), phone = normPhone(o.phone), prime = !!o.prime;
-  if (name.length < 2 || name.length > 60 || !phone || (!prime && !['PS4', 'PS5'].includes(o.console))) return json({ ok: false, error: 'invalid' }, 400, h);
-  if (await tooMany(env, `reg:${req.headers.get('CF-Connecting-IP') || 'unknown'}`)) return json({ ok: false, error: 'too many' }, 429, h);
-  const owner = typeof o.initData === 'string' && o.initData ? await oaAuth(env, o.initData) : null;
-  // номер телефона прав не даёт: его может ввести кто угодно
-  if (owner) return json({ ok: true, admin: env.ADMIN_URL || '' }, 200, h);
-  const list = prime ? 'prime' : 'ps', vid = String(o.vid || '').slice(0, 12);
-  const save = (async () => {
-    await rememberClient(env, vid, list, phone);
-    await clientSync(env, { list, phone, vid, name, tg: tgName(o.tg), console: prime ? '' : o.console, lang: o.lang === 'uz' ? 'uz' : 'ru', soft: true });
-  })().catch(() => {});
-  if (ctx) ctx.waitUntil(save); else await save;
-  return json({ ok: true }, 200, h);
+  const head = { ...h, 'Cache-Control': 'no-store' };
+  if (!allowed.includes(origin) || !AUTH_OPS.has(op)) return json({ error: 'forbidden' }, 403, head);
+  let d;
+  try { const t = await req.text(); if (t.length > 8000) throw 0; d = JSON.parse(t); if (!d || typeof d !== 'object') throw 0; } catch { return json({ error: 'bad' }, 400, head); }
+  if (d.website) return json({ error: 'bad' }, 400, head); // ловушка для ботов
+  if (d.phone !== undefined) d.phone = normPhone(d.phone);
+  if (op === 'login') d.phone = normPhone(d.login);
+  const u = typeof d.initData === 'string' && d.initData ? await tgVerify(env.BOT_TOKEN, d.initData).catch(() => null) : null;
+  delete d.initData;
+  const out = await authCall(env, op, d, { ip: req.headers.get('CF-Connecting-IP') || 'unknown', tgUser: u ? { id: u.id } : null });
+  if (out.error) return json({ error: out.error }, AUTH_STATUS[out.error] || 400, head);
+  const { sync, ...res } = out;
+  if (sync) { const save = saveClient(env, sync).catch(() => {}); if (ctx) ctx.waitUntil(save); else await save; }
+  if (res.me && res.me.admin) res.me.eco = env.ADMIN_URL || '';
+  if (op === 'tgStart') res.url = `https://t.me/psshop_zayavki_bot?start=in_${res.code}`;
+  if (op === 'admin') { const data = await clientsData(env); return data ? json(data, 200, head) : json({ error: 'server' }, 502, head); }
+  return json(res, 200, head);
+}
+async function authBot(env, op, d) {
+  const out = await authCall(env, op, d).catch(() => ({ error: 'server' }));
+  for (const x of out.send || []) await ordTg(env, x.method, x.payload);
+  return out;
 }
 
 async function handleOrder(req, env, h, ctx) {
@@ -641,6 +667,12 @@ async function handleOrderBot(req, env, ctx) {
     const ans = (text, alert) => json({ method: 'answerCallbackQuery', callback_query_id: q.id, text, show_alert: !!alert }, 200);
     const ck = /^chk:([a-z0-9]{8,32})$/.exec(q.data || '');
     if (ck && q.message?.chat) { await clientStart(env, { chat: q.message.chat, from: q.from }, ck[1]); return ans(''); }
+    const lg = /^lg:([A-Za-z0-9]{8,24}):(\d{2})$/.exec(q.data || '');
+    if (lg) {
+      const out = await authBot(env, 'botPick', { code: lg[1], num: Number(lg[2]), tgId: q.from?.id });
+      if (q.message?.chat && out.text) await ordTg(env, 'editMessageText', { chat_id: q.message.chat.id, message_id: q.message.message_id, text: out.text });
+      return ans('');
+    }
     const pc = await primeChat(env);
     const inPrime = !!pc && q.message?.chat && String(q.message.chat.id) === String(pc) && String(pc) !== owner;
     if (String(q.from?.id) !== owner && !inPrime) return ans('Нет доступа');
@@ -684,8 +716,14 @@ async function handleOrderBot(req, env, ctx) {
     }
     return new Response('ok');
   }
+  if (msg && msg.chat?.type === 'private' && msg.contact) {
+    const out = await authBot(env, 'botContact', { tgId: msg.from?.id, userId: msg.contact.user_id, phone: normPhone(`+${String(msg.contact.phone_number || '').replace(/\D/g, '')}`), first: msg.from?.first_name, nick: msg.from?.username });
+    if (out.handled) return new Response('ok');
+  }
   if (msg && msg.chat?.type === 'private') {
     const st = /^\/start(?:\s+(\S+))?/.exec(msg.text || '');
+    const login = st && /^in_([A-Za-z0-9]{8,24})$/.exec(st[1] || '');
+    if (login) { await authBot(env, 'botStart', { code: login[1], tgId: msg.from?.id, lang: /^uz/.test(msg.from?.language_code || '') ? 'uz' : 'ru' }); return new Response('ok'); }
     if (String(msg.chat.id) === owner && (/^\/orderapp(?:@\w+)?\s*$/.test(msg.text || '') || (st && !st[1]))) { await ownerPanel(env, msg.chat.id, new URL(req.url).origin); return new Response('ok'); }
     if (st) { await clientStart(env, msg, st[1]); return new Response('ok'); }
     if (String(msg.chat.id) !== owner) { await clientHelp(env, msg.chat.id, { lang: /^uz/.test(msg.from?.language_code || '') ? 'uz' : 'ru' }); return new Response('ok'); }
@@ -2767,7 +2805,7 @@ export default {
     if (req.method === 'POST' && pathname === '/maxq') return handleMaxQueue(req, env);
     if (req.method === 'POST' && pathname === '/sayterq') return handleSayterQueue(req, env);
     if (req.method === 'POST' && pathname === '/clients') return handleClients(req, env);
-    if (req.method === 'POST' && pathname === '/register') return handleRegister(req, env, h, ctx);
+    if (req.method === 'POST' && pathname.startsWith('/auth/')) return handleAuth(req, env, h, ctx, pathname.slice(6));
     if (req.method === 'POST' && pathname === '/order') return handleOrder(req, env, h, ctx);
     if (req.method === 'POST' && pathname === '/event') return handleEvent(req, env, h);
     if (req.method === 'POST' && pathname === '/visit') return handleVisit(req, env, h, ctx);

@@ -798,3 +798,27 @@ UZ.update({
     'Блок питания': 'Quvvat bloki',
     'Камера HD Camera': 'HD Camera kamerasi',
 })
+
+
+# ---- Персональные данные и cookie (страница /privacy/) ----
+PRIVACY = [
+    ('Кто обрабатывает', 'Магазин PS SHOP, Ташкент (сайт psshop.uz). Связь: менеджер в Telegram, ссылка внизу каждой страницы.'),
+    ('Какие данные', 'Имя, номер телефона, по желанию почта и Telegram, модель консоли, ваши заявки, а также какие игры вы смотрели, искали и клали в корзину. Пароль хранится только в зашифрованном виде. Отпечаток пальца и Face ID остаются на вашем устройстве, мы их не получаем.'),
+    ('Зачем', 'Чтобы оформлять и выполнять заказы, связываться с вами, помогать со входом и подбирать предложения.'),
+    ('Где хранятся', 'В сервисах Cloudflare и Google, которые могут находиться за пределами Узбекистана. Другим лицам мы данные не продаём.'),
+    ('Cookie и память браузера', 'Нужны, чтобы сайт помнил корзину, язык, консоль и ваш вход. Если нажать «Только необходимые», сводку о посещении мы не отправляем.'),
+    ('Ваши права', 'Вы можете попросить показать, исправить или удалить свои данные: напишите менеджеру. Мы храним их, пока вы пользуетесь магазином или пока не попросите удалить.'),
+]
+UZ.update({
+    'Персональные данные и cookie': 'Shaxsiy ma’lumotlar va cookie',
+    'Персональные данные и cookie | PS SHOP': 'Shaxsiy ma’lumotlar va cookie | PS SHOP',
+    'Какие данные сохраняет psshop.uz и зачем.': 'psshop.uz qaysi ma’lumotlarni va nima uchun saqlaydi.',
+})
+UZ.update(dict(zip([x for p in PRIVACY for x in p], [
+    'Kim qayta ishlaydi', 'PS SHOP do‘koni, Toshkent (psshop.uz sayti). Aloqa: Telegramdagi menejer, havola har bir sahifa pastida.',
+    'Qaysi ma’lumotlar', 'Ism, telefon raqami, ixtiyoriy ravishda pochta va Telegram, konsol turi, buyurtmalaringiz, shuningdek qaysi o‘yinlarni ko‘rgan, qidirgan va savatga solganingiz. Parol faqat shifrlangan holda saqlanadi. Barmoq izi va Face ID qurilmangizda qoladi, biz ularni olmaymiz.',
+    'Nima uchun', 'Buyurtmalarni rasmiylashtirish va bajarish, siz bilan bog‘lanish, kirishda yordam berish va takliflar tanlash uchun.',
+    'Qayerda saqlanadi', 'Cloudflare va Google xizmatlarida, ular O‘zbekistondan tashqarida joylashgan bo‘lishi mumkin. Ma’lumotlarni boshqalarga sotmaymiz.',
+    'Cookie va brauzer xotirasi', 'Sayt savat, til, konsol va kirishingizni eslab qolishi uchun kerak. «Faqat zarurlari»ni bossangiz, tashrif haqidagi ma’lumotni yubormaymiz.',
+    'Huquqlaringiz', 'Ma’lumotlaringizni ko‘rsatish, tuzatish yoki o‘chirishni so‘rashingiz mumkin: menejerga yozing. Ular do‘kondan foydalanguningizcha yoki o‘chirishni so‘raguningizcha saqlanadi.',
+])))
