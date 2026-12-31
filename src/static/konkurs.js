@@ -86,27 +86,26 @@
       + (joined && !frozen ? `<form id="nick"><label for="insta">Ваш ник в Instagram</label><input type="text" id="insta" name="insta" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="например ali_uz" value="${esc(typed ?? my.insta ?? '')}"><button class="btn ${instaOk ? '' : 'main'}" type="submit">${instaOk ? 'Изменить ник' : 'Сохранить ник'}</button></form>`
         : joined ? '' : '<p class="muted">Ник напишете после получения номера.</p>');
 
-    // 4. группа и приглашения
-    let four = !joined ? status('', 'Личная ссылка появится после получения номера') : my.grp === true ? status('ok', 'Вы в группе') : my.grp === false ? status('bad', 'Пока не видим вас в группе') : status('wait', 'Проверяем, вы в группе или нет');
-    four += link(GR, my?.grp === true ? 'Открыть группу' : 'Вступить в @psshopprime', joined && my.grp !== true);
+    // 4. группа и приглашения: коротко, без объяснений про ссылку
+    let four = joined ? (my.grp === true ? status('ok', 'Вы в группе') : my.grp === false ? status('bad', 'Сначала вступите в группу') : status('wait', 'Проверяем')) : status('', 'Сначала получите номер');
+    four += link(GR, my?.grp === true ? 'Открыть группу' : 'Вступить в группу', joined && my.grp !== true);
     if (joined) {
-      four += `<p class="count-inv"><span>Приглашено друзей</span><b class="${inv >= need ? 'ok' : 'wait'}">${inv} из ${need}</b></p><div class="bar"><i style="width:${Math.min(100, inv / need * 100)}%"></i></div>`;
-      if (my.noava) four += `<p class="muted">Без аватарки, не считаются: ${my.noava}</p>`;
-      if (my.check) four += `<p class="muted">На ручной проверке: ${my.check}</p>`;
-      if (!frozen) four += my.link ? `<p class="muted">Ваша личная ссылка. Друг вступает по ней:</p><p class="link">${esc(my.link)}</p><button class="btn main" data-a="copy">Скопировать ссылку</button>${link(`https://t.me/share/url?url=${encodeURIComponent(my.link)}&text=${encodeURIComponent('Вступай в группу PS SHOP Prime')}`, 'Поделиться')}`
-        : '<p class="verdict">Личная ссылка готовится, обычно до 10 минут.</p>';
-      if (!frozen) four += '<button class="btn" data-a="check">Проверить</button><p class="muted">Группа и приглашённые обновляются раз в 5 минут.</p>';
-    } else four += `<p class="muted">Нужно пригласить ${need} друзей по личной ссылке.</p>`;
+      four += `<p class="count-inv"><span>Приглашено</span><b class="${inv >= need ? 'ok' : 'wait'}">${inv} из ${need}</b></p><div class="bar"><i style="width:${Math.min(100, inv / need * 100)}%"></i></div>`;
+      if (my.noava) four += `<p class="muted">Без аватарки не считаются: ${my.noava}</p>`;
+      if (my.check) four += `<p class="muted">На проверке: ${my.check}</p>`;
+      if (!frozen) four += (my.link ? `<button class="btn main" data-a="copy">Скопировать ссылку</button>${link(`https://t.me/share/url?url=${encodeURIComponent(my.link)}&text=${encodeURIComponent('Вступай в группу PS SHOP Prime')}`, 'Поделиться')}`
+        : '<p class="st wait">Ссылка готовится, до 10 минут</p>') + '<button class="btn" data-a="check">Обновить счёт</button>';
+    }
 
     let verdict = '';
     if (my?.staff) verdict = 'Команда PS SHOP в конкурсе не участвует.';
     else if (joined && st?.phase === 'done' && !showRunning()) verdict = my.prize ? `Поздравляем! Ваш приз: ${my.prize}. Напишите нам в течение 48 часов.` : my.reserve ? 'Вы в запасных. Если победитель не ответит, приз перейдёт дальше.' : 'В этот раз без приза. Вам скидка 10% на одну игру до 12 января.';
     else if (joined && frozen && st.people) verdict = st.people.some((x) => x.no === my.no) ? 'Вы в списке колеса.' : 'Список зафиксирован, вы в него не попали. Вам скидка 10% на одну игру до 12 января.';
     else if (done === 4) verdict = 'Всё сделано. Вы на колесе.';
-    const left = joined && inv < need ? ` Осталось пригласить друзей: ${need - inv}.` : '';
+    const left = joined && inv < need ? ` Осталось пригласить: ${need - inv}.` : '';
     box.innerHTML = `<div class="progress"><h2>Сделано ${done} из 4</h2><div class="bar"><i style="width:${done * 25}%"></i></div><p class="muted">${done === 4 ? 'Все шаги пройдены.' : 'Пройдите все шаги, чтобы попасть на колесо.'}${left}</p></div>
       ${verdict ? `<p class="verdict ${done === 4 || my.prize ? 'yes' : ''}">${esc(verdict)}</p>` : ''}${my?.error === 'net' ? `<p class="err">${errText('net')}</p>` : ''}${err}
-      <ol class="todo">${step(1, joined ? 'Вы участвуете' : 'Войти через Telegram', joined, one)}${step(2, 'Канал @psshopgo', subOk, two)}${step(3, 'Instagram', instaOk, three, '…')}${step(4, 'Группа и 10 друзей', grpOk, four)}</ol>`;
+      <ol class="todo">${step(1, joined ? 'Вы участвуете' : 'Войти через Telegram', joined, one)}${step(2, 'Канал @psshopgo', subOk, two)}${step(3, 'Instagram', instaOk, three, '…')}${step(4, `Пригласите ${need} участников в группу Prime`, grpOk, four)}</ol>`;
   }
   async function join(insta) {
     const r = await post('/konkurs/join', { token: acc().token, insta, consent: true });
@@ -119,7 +118,7 @@
     if (a === 'tg') { b.disabled = true; tgBegin(); }
     else if (a === 'cancel') { clearTimeout(tgTimer); store.set('ps.tgl', null); renderMe(); }
     else if (a === 'join') { b.disabled = true; join(''); }
-    else if (a === 'copy') { try { await navigator.clipboard.writeText(my.link); b.textContent = 'Скопировано'; } catch { b.textContent = 'Выделите ссылку и скопируйте'; } }
+    else if (a === 'copy') { try { await navigator.clipboard.writeText(my.link); b.textContent = 'Скопировано'; } catch { b.insertAdjacentHTML('afterend', `<p class="link">${esc(my.link)}</p>`); b.textContent = 'Скопируйте ссылку ниже'; } }
     else if (a === 'check') { b.disabled = true; b.textContent = 'Проверяем…'; await loadMe(true); }
     else if (a === 'ig') { store.set('ng.ig', true); setTimeout(renderMe, 500); }
   });
