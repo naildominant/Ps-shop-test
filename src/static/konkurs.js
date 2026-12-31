@@ -30,7 +30,7 @@
     clearTimeout(tgTimer);
     const p = pending(); if (!p) return;
     const r = await post('/auth/tgPoll', { code: p.code, poll: p.poll });
-    if (r.token) { keep(r); store.set('ps.tgl', null); return loadMe(); }
+    if (r.token) { keep(r); store.set('ps.tgl', null); return loadMe(true); }
     if (r.expired) { store.set('ps.tgl', null); return renderMe('Вход не подтверждён. Начните ещё раз.'); }
     tgTimer = setTimeout(tgPoll, 2500);
   }
@@ -41,72 +41,94 @@
     store.set('ps.tgl', { code: r.code, poll: r.poll, num: r.num, url: r.url, order: false, until: Date.now() + 9 * 60000 });
     renderMe(); tgPoll();
   }
-  async function loadMe() {
+  async function loadMe(check = false) {
     if (!acc().token && TGD) { const r = await post('/auth/tgApp', { initData: TGD }); if (r.token) keep(r); }
     if (!acc().token) { my = null; return renderMe(); }
-    const r = await post('/konkurs/me', { token: acc().token });
-    if (r.error === 'auth') { store.set('ps.me', {}); my = null; } else my = r;
+    const r = await post('/konkurs/me', { token: acc().token, check });
+    if (r.error === 'auth') { store.set('ps.me', {}); my = null; }
+    else if (r.error !== 'net' || !my?.joined) my = r; // нет связи: оставляем то, что уже видно
     renderMe();
   }
 
-  /* ---------- мой номер и мой статус ---------- */
+  /* ---------- мои шаги: кнопка и честный статус ---------- */
+  const IG = 'https://www.instagram.com/psshop.uz/', CH = 'https://t.me/psshopgo', GR = 'https://t.me/psshopprime';
+  const status = (kind, text) => `<p class="st ${kind}">${esc(text)}</p>`;
+  const link = (href, text, main, act = '') => `<a class="btn ${main ? 'main' : ''}" href="${esc(href)}" target="_blank" rel="noopener" ${act ? `data-a="${act}"` : ''}>${text}</a>`;
+  const step = (n, title, done, body, mark) => `<li class="step ${done ? 'done' : ''}" id="step${n}"><h3><i>${done ? mark || '✓' : n}</i>${title}</h3>${body}</li>`;
   function renderMe(error = '') {
     const box = $('#me'); const p = pending();
+    const typed = $('#insta')?.value;
     const err = error ? `<p class="err" role="alert">${esc(error)}</p>` : '';
-    if (p) {
-      box.innerHTML = `<h2>Вход через Telegram</h2><p>Откройте бота, отправьте свой номер телефона и нажмите это число:</p><p class="num">${esc(p.num)}</p>
-        <a class="btn main" href="${esc(p.url)}" target="_blank" rel="noopener">Открыть Telegram</a><p class="muted">Потом вернитесь сюда, вход пройдёт сам.</p><button class="btn" data-a="cancel">Отмена</button>`;
-      return;
-    }
-    if (!my || my.error === 'need_tg' || my.error === 'net') {
-      box.innerHTML = `<h2>Участвовать</h2><p>Войдите через Telegram и получите свой номер участника. Имя и аватарка подтянутся из Telegram.</p>${my?.error === 'net' ? `<p class="err">${errText('net')}</p>` : ''}${err}
-        <button class="btn main" data-a="tg">Войти через Telegram</button><p class="muted">Входя, вы соглашаетесь на <a href="/ru/privacy/">обработку персональных данных</a>.</p>`;
-      return;
-    }
-    if (!my.joined) {
-      const soon = st && now() < st.start;
-      box.innerHTML = my.open ? `<h2>Вы вошли. Остался один шаг</h2><form id="join"><label for="insta">Ваш ник в Instagram</label><input type="text" id="insta" name="insta" autocapitalize="none" autocomplete="off" placeholder="например psshop.uz">
-        <label class="agree"><input type="checkbox" id="agree"><span>Согласен с <a href="#rules">правилами</a>: моё имя, аватарка и номер участника видны на колесе.</span></label>${err}<button class="btn main" type="submit">Получить номер участника</button></form>`
-        : `<h2>${soon ? 'Скоро старт' : 'Приём участников закончен'}</h2><p>${soon ? 'Регистрация откроется 31 декабря в 12:00 по Ташкенту.' : 'Следите за колесом ниже.'}</p>`;
-      return;
-    }
-    const need = my.need, inv = my.inv, frozen = st && (st.phase === 'frozen' || st.phase === 'done');
-    const good = my.sub === true && inv >= need && !my.staff;
-    const sub = my.sub === true ? '<b class="ok">есть</b>' : my.sub === false ? '<b class="no-ok">не подписаны</b>' : '<b class="wait">проверяется</b>';
-    let verdict = good ? 'Все условия выполнены. Вы на колесе.' : my.sub === false ? 'Подпишитесь на канал @psshopgo, без этого не участвуете.' : inv < need ? `Осталось пригласить ${need - inv} из ${need}.` : 'Проверяем подписку на канал.';
-    if (my.staff) verdict = 'Команда PS SHOP в конкурсе не участвует.';
-    if (frozen && st.people) { const on = st.people.some((x) => x.no === my.no); verdict = on ? 'Вы в списке колеса.' : 'Список зафиксирован, вы в него не попали. Вам скидка 10% на одну игру до 12 января.'; }
-    if (st?.phase === 'done' && !showRunning()) verdict = my.prize ? `Поздравляем! Ваш приз: ${my.prize}. Напишите нам в течение 48 часов.` : my.reserve ? 'Вы в запасных. Если победитель не ответит, приз перейдёт дальше.' : 'В этот раз без приза. Вам скидка 10% на одну игру до 12 января.';
-    box.innerHTML = `<div class="who">${ava(my)}<div><p class="muted">Ваш номер участника</p><p class="no">${my.no}</p><p>${esc(my.name)}</p></div></div>
-      <p class="verdict ${good ? 'yes' : ''}">${esc(verdict)}</p>
-      <ul class="checks">
-        <li><span>Канал @psshopgo</span>${sub}</li>
-        <li><span>Приглашено в @psshopprime</span><b class="${inv >= need ? 'ok' : 'wait'}">${inv} из ${need}</b></li>
-        ${my.noava ? `<li><span>Без аватарки, не считаются</span><b class="no-ok">${my.noava}</b></li>` : ''}
-        ${my.check ? `<li><span>На ручной проверке</span><b class="wait">${my.check}</b></li>` : ''}
-        <li><span>Instagram: ${esc(my.insta)}</span><b class="wait">проверим у победителей</b></li>
-      </ul><div class="bar"><i style="width:${Math.min(100, inv / need * 100)}%"></i></div>
-      ${frozen ? '' : (my.link ? `<p class="muted">Ваша личная ссылка в группу. Отправьте её друзьям:</p><p class="link">${esc(my.link)}</p>
-        <button class="btn main" data-a="copy">Скопировать ссылку</button><a class="btn" href="https://t.me/share/url?url=${encodeURIComponent(my.link)}&text=${encodeURIComponent('Вступай в группу PS SHOP Prime')}" target="_blank" rel="noopener">Отправить в Telegram</a>`
-        : '<p class="verdict">Личная ссылка готовится, обычно до 10 минут. Эта страница обновится сама.</p>')}
-      ${frozen ? '' : `${my.sub === true ? '' : '<a class="btn" href="https://t.me/psshopgo" target="_blank" rel="noopener">Открыть канал</a>'}<button class="btn" data-a="refresh">Обновить статус</button>`}
-      <p class="muted">Счётчик приглашённых обновляется раз в 5 минут.</p>${err}`;
+    const logged = !!my && !my.error, joined = !!my?.joined;
+    const soon = st && now() < st.start, frozen = st && (st.phase === 'frozen' || st.phase === 'done');
+    const need = st?.need || 10, inv = joined ? my.inv : 0;
+    const subOk = logged && my.sub === true, instaOk = joined && !!my.insta, grpOk = joined && my.grp !== false && inv >= need;
+    const done = [joined, subOk, instaOk, grpOk].filter(Boolean).length;
+
+    // 1. вход и номер
+    let one;
+    if (joined) one = `<div class="who">${ava(my)}<div><p class="muted">Ваш номер участника</p><p class="no">${my.no}</p><p>${esc(my.name)}</p></div></div>`;
+    else if (p) one = `<p>Откройте бота, отправьте свой номер телефона и нажмите это число:</p><p class="num">${esc(p.num)}</p>${link(p.url, 'Открыть Telegram', true)}<p class="muted">Потом вернитесь сюда, вход пройдёт сам.</p><button class="btn" data-a="cancel">Отмена</button>`;
+    else if (!logged) one = `<button class="btn main" data-a="tg">Войти через Telegram</button><p class="muted">Входя, вы соглашаетесь на <a href="/ru/privacy/">обработку персональных данных</a>.</p>`;
+    else if (my.open) one = `${status('ok', 'Вы вошли')}<button class="btn main" data-a="join">Получить номер участника</button><p class="muted">Нажимая, вы соглашаетесь с <a href="#rules">правилами</a>: имя, аватарка и номер будут видны на колесе.</p>`;
+    else one = `${status('ok', 'Вы вошли')}<p class="muted">${soon ? 'Номер участника выдаётся с 31 декабря, 12:00.' : 'Приём участников закончен.'}</p>`;
+
+    // 2. канал: проверяет бот
+    const two = (!logged ? status('', 'Проверим после входа') : my.sub === true ? status('ok', 'Вы подписаны') : my.sub === false ? status('bad', 'Вы ещё не подписаны') : status('wait', 'Проверяется'))
+      + link(CH, subOk ? 'Открыть канал' : 'Подписаться на @psshopgo', logged && !subOk)
+      + (logged && !subOk ? '<button class="btn" data-a="check">Проверить подписку</button>' : '');
+
+    // 3. Instagram: проверить сами не можем, поэтому «подписан» не пишем
+    const opened = store.get('ng.ig', false);
+    const three = status(instaOk ? 'wait' : '', instaOk ? `Ник ${my.insta} записан. Подписку проверим у победителей` : opened ? 'Открыто. Проверим у победителей' : 'Подпишитесь, проверим у победителей')
+      + link(IG, 'Открыть Instagram @psshop.uz', !opened && !instaOk, 'ig')
+      + '<p class="muted">PS SHOP и PS SHOP Prime в одном профиле.</p>'
+      + (joined && !frozen ? `<form id="nick"><label for="insta">Ваш ник в Instagram</label><input type="text" id="insta" name="insta" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="например ali_uz" value="${esc(typed ?? my.insta ?? '')}"><button class="btn ${instaOk ? '' : 'main'}" type="submit">${instaOk ? 'Изменить ник' : 'Сохранить ник'}</button></form>`
+        : joined ? '' : '<p class="muted">Ник напишете после получения номера.</p>');
+
+    // 4. группа и приглашения
+    let four = !joined ? status('', 'Личная ссылка появится после получения номера') : my.grp === true ? status('ok', 'Вы в группе') : my.grp === false ? status('bad', 'Пока не видим вас в группе') : status('wait', 'Проверяем, вы в группе или нет');
+    four += link(GR, my?.grp === true ? 'Открыть группу' : 'Вступить в @psshopprime', joined && my.grp !== true);
+    if (joined) {
+      four += `<p class="count-inv"><span>Приглашено друзей</span><b class="${inv >= need ? 'ok' : 'wait'}">${inv} из ${need}</b></p><div class="bar"><i style="width:${Math.min(100, inv / need * 100)}%"></i></div>`;
+      if (my.noava) four += `<p class="muted">Без аватарки, не считаются: ${my.noava}</p>`;
+      if (my.check) four += `<p class="muted">На ручной проверке: ${my.check}</p>`;
+      if (!frozen) four += my.link ? `<p class="muted">Ваша личная ссылка. Друг вступает по ней:</p><p class="link">${esc(my.link)}</p><button class="btn main" data-a="copy">Скопировать ссылку</button>${link(`https://t.me/share/url?url=${encodeURIComponent(my.link)}&text=${encodeURIComponent('Вступай в группу PS SHOP Prime')}`, 'Поделиться')}`
+        : '<p class="verdict">Личная ссылка готовится, обычно до 10 минут.</p>';
+      if (!frozen) four += '<button class="btn" data-a="check">Проверить</button><p class="muted">Группа и приглашённые обновляются раз в 5 минут.</p>';
+    } else four += `<p class="muted">Нужно пригласить ${need} друзей по личной ссылке.</p>`;
+
+    let verdict = '';
+    if (my?.staff) verdict = 'Команда PS SHOP в конкурсе не участвует.';
+    else if (joined && st?.phase === 'done' && !showRunning()) verdict = my.prize ? `Поздравляем! Ваш приз: ${my.prize}. Напишите нам в течение 48 часов.` : my.reserve ? 'Вы в запасных. Если победитель не ответит, приз перейдёт дальше.' : 'В этот раз без приза. Вам скидка 10% на одну игру до 12 января.';
+    else if (joined && frozen && st.people) verdict = st.people.some((x) => x.no === my.no) ? 'Вы в списке колеса.' : 'Список зафиксирован, вы в него не попали. Вам скидка 10% на одну игру до 12 января.';
+    else if (done === 4) verdict = 'Всё сделано. Вы на колесе.';
+    const left = joined && inv < need ? ` Осталось пригласить друзей: ${need - inv}.` : '';
+    box.innerHTML = `<div class="progress"><h2>Сделано ${done} из 4</h2><div class="bar"><i style="width:${done * 25}%"></i></div><p class="muted">${done === 4 ? 'Все шаги пройдены.' : 'Пройдите все шаги, чтобы попасть на колесо.'}${left}</p></div>
+      ${verdict ? `<p class="verdict ${done === 4 || my.prize ? 'yes' : ''}">${esc(verdict)}</p>` : ''}${my?.error === 'net' ? `<p class="err">${errText('net')}</p>` : ''}${err}
+      <ol class="todo">${step(1, joined ? 'Вы участвуете' : 'Войти через Telegram', joined, one)}${step(2, 'Канал @psshopgo', subOk, two)}${step(3, 'Instagram', instaOk, three, '…')}${step(4, 'Группа и 10 друзей', grpOk, four)}</ol>`;
+  }
+  async function join(insta) {
+    const r = await post('/konkurs/join', { token: acc().token, insta, consent: true });
+    if (r.joined) { my = r; if ($('#insta')) $('#insta').value = r.insta; renderMe(); return loadState(); }
+    renderMe(errText(r.error));
   }
   $('#me').addEventListener('click', async (e) => {
     const b = e.target.closest('[data-a]'); if (!b) return;
     const a = b.dataset.a;
-    if (a === 'tg') tgBegin();
+    if (a === 'tg') { b.disabled = true; tgBegin(); }
     else if (a === 'cancel') { clearTimeout(tgTimer); store.set('ps.tgl', null); renderMe(); }
+    else if (a === 'join') { b.disabled = true; join(''); }
     else if (a === 'copy') { try { await navigator.clipboard.writeText(my.link); b.textContent = 'Скопировано'; } catch { b.textContent = 'Выделите ссылку и скопируйте'; } }
-    else if (a === 'refresh') { b.disabled = true; await loadMe(); }
+    else if (a === 'check') { b.disabled = true; b.textContent = 'Проверяем…'; await loadMe(true); }
+    else if (a === 'ig') { store.set('ng.ig', true); setTimeout(renderMe, 500); }
   });
   $('#me').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const btn = e.target.querySelector('button'); btn.disabled = true;
-    const insta = $('#insta').value, consent = $('#agree').checked;
-    const r = await post('/konkurs/join', { token: acc().token, insta, consent });
-    if (r.joined) { my = r; renderMe(); return loadState(); }
-    renderMe(errText(r.error)); if ($('#insta')) $('#insta').value = insta;
+    const insta = $('#insta').value.trim();
+    if (!insta) return renderMe(errText('invalid_insta'));
+    e.target.querySelector('button').disabled = true;
+    await join(insta);
   });
 
   /* ---------- колесо ---------- */
@@ -229,8 +251,9 @@
     // перед эфиром спрашиваем часто, в остальное время редко
     stTimer = setTimeout(loadState, st && st.phase !== 'done' && left < 15 * 60000 ? 4000 : 60000);
   }
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible') return; if (pending()) tgPoll(); else { loadState(); if (acc().token) loadMe(); } });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible') return; if (pending()) tgPoll(); else { loadState(); if (acc().token) loadMe(true); } });
   setInterval(() => { countdown(); if (st?.result) { note(); fair(); } }, 1000);
-  setInterval(() => { if (my?.joined && st && (st.phase === 'open') && document.visibilityState === 'visible') loadMe(); }, 60000);
+  // пока человек печатает ник, страницу под ним не перерисовываем
+  setInterval(() => { if (my?.joined && st && (st.phase === 'open') && document.visibilityState === 'visible' && document.activeElement?.id !== 'insta') loadMe(); }, 60000);
   loadState().then(() => { if (pending()) { renderMe(); tgPoll(); } else loadMe(); requestAnimationFrame(frame); });
 })();

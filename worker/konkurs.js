@@ -38,14 +38,14 @@ export async function pick(randomness, pool, fill, prizes = PRIZES.length, reser
 const people = async (db) => [...(await db.list({ prefix: 'ng:p:' })).values()].sort((a, b) => a.no - b.no);
 const meta = async (db) => (await db.get('ng:meta')) || { staff: [], syncAt: 0, freeze: null, result: null };
 const isStaff = (p, m, owner) => p.tgId === String(owner) || m.staff.includes(p.tgId);
-const eligible = (p) => p.sub === true && p.inv >= NEED;
+const eligible = (p) => p.sub === true && !!p.insta && p.inv >= NEED;
 const pub = (p) => ({ no: p.no, name: p.name, ph: !!p.photo });
 
 async function doFreeze(db, m, c, now, owner) {
   if (m.freeze) return m;
   const all = (await people(db)).filter((p) => !isStaff(p, m, owner));
   const pool = all.filter(eligible).map((p) => p.no);
-  const fill = pool.length >= PRIZES.length ? [] : all.filter((p) => p.sub === true && p.inv > 0 && p.inv < NEED)
+  const fill = pool.length >= PRIZES.length ? [] : all.filter((p) => p.sub === true && !!p.insta && p.inv > 0 && p.inv < NEED)
     .sort((a, b) => b.inv - a.inv || a.no - b.no).map((p) => [p.no, p.inv]);
   const text = listText(pool, fill);
   const show = new Set([...pool, ...fill.map((x) => x[0])]);
@@ -86,6 +86,8 @@ export async function ngAct(self, d, req) {
       if (link && /^https:\/\/t\.me\/\+[\w-]{5,40}$/.test(link) && link !== p.link) { p.link = link; ch = true; }
       const s = d.subs?.[p.tgId];
       if (s) { p.sub = s.sub; p.subAt = now; ch = true; }
+      const g = d.group?.[p.tgId];
+      if (typeof g === 'boolean' && g !== p.grp) { p.grp = g; ch = true; }
       if (!m.freeze && counted) { const [ok, noava, check] = d.counts[p.tgId] || [0, 0, 0]; if (ok !== p.inv || noava !== p.noava || check !== p.check) { p.inv = ok; p.noava = noava; p.check = check; ch = true; } }
       if (ch) await db.put(`ng:p:${p.tgId}`, p);
     }
@@ -105,7 +107,7 @@ export async function ngAct(self, d, req) {
   if (d.a === 'who') return { tgId, joined: !!p, subAt: p?.subAt || 0, sub: p?.sub ?? null, photo: !!p?.photo };
   if (d.a === 'join') {
     const insta = cleanInsta(d.insta);
-    if (!insta) return { error: 'invalid_insta' };
+    if (d.insta && !insta) return { error: 'invalid_insta' }; // ник можно сохранить позже, отдельным шагом
     if (!p) {
       if (now < c.start) return { error: 'soon' };
       if (now >= c.freeze || m.freeze) return { error: 'closed' };
@@ -114,14 +116,14 @@ export async function ngAct(self, d, req) {
       const no = (await db.get('ng:seq')) || FIRST_NO;
       await db.put('ng:seq', no + 1);
       p = { no, tgId, name: cleanName(d.profile?.name) || cleanName(a.name) || `Участник ${no}`, photo: d.profile?.photo || '', insta, sub: null, subAt: 0, inv: 0, noava: 0, check: 0, link: '', joined: now };
-    } else p.insta = insta;
+    } else if (insta) p.insta = insta;
     await db.put(key, p);
   }
-  if (!p) return { joined: false, open: now >= c.start && now < c.freeze && !m.freeze, name: a.name };
+  if (!p) return { joined: false, open: now >= c.start && now < c.freeze && !m.freeze, name: a.name, sub: typeof d.sub === 'boolean' ? d.sub : null };
   if (typeof d.sub === 'boolean') { p.sub = d.sub; p.subAt = now; await db.put(key, p); }
   if (d.profile?.photo && !p.photo) { p.photo = d.profile.photo; await db.put(key, p); }
   const win = m.result?.winners.find((w) => w.no === p.no);
-  return { joined: true, no: p.no, name: p.name, ph: !!p.photo, insta: p.insta, sub: p.sub, inv: p.inv, noava: p.noava, check: p.check, link: p.link, need: NEED, staff: isStaff(p, m, owner), syncAt: m.syncAt, prize: win?.prize || '', reserve: !!m.result?.reserves.includes(p.no) };
+  return { joined: true, no: p.no, name: p.name, ph: !!p.photo, insta: p.insta, sub: p.sub, grp: p.grp ?? null, inv: p.inv, noava: p.noava, check: p.check, link: p.link, need: NEED, staff: isStaff(p, m, owner), syncAt: m.syncAt, prize: win?.prize || '', reserve: !!m.result?.reserves.includes(p.no) };
 }
 
 /* ---------- часть снаружи: Telegram и drand ---------- */
@@ -173,7 +175,7 @@ export async function handleKonkurs(req, env, h, { authCall, agentAuth, postToke
 
   if (op === 'sync') {
     if (!(await agentAuth(req, env))) return out({ error: 'forbidden' }, 403);
-    const data = { a: 'sync', staff: d.staff, links: d.links, counts: d.counts, freeze: d.freeze === true };
+    const data = { a: 'sync', staff: d.staff, links: d.links, counts: d.counts, group: d.group, freeze: d.freeze === true };
     let r = await call(data);
     if (r.stale?.length) {
       const t = await tokens(), subs = {};
@@ -188,8 +190,8 @@ export async function handleKonkurs(req, env, h, { authCall, agentAuth, postToke
   const who = await call({ a: 'who', token });
   if (who.error) return out({ error: who.error }, who.error === 'auth' ? 401 : 400);
   const extra = {};
-  // подписку проверяем при регистрации и не чаще раза в 30 секунд
-  if (op === 'join' || (who.joined && Date.now() - who.subAt > 30000)) {
+  // подписку проверяем при регистрации и не чаще раза в 30 секунд; по кнопке «Проверить» и возврату на страницу сразу
+  if (op === 'join' || !who.joined || Date.now() - who.subAt > (d.check === true ? 3000 : 30000)) {
     const sub = await subscribed(await tokens(), who.tgId);
     if (sub !== null) extra.sub = sub;
   }

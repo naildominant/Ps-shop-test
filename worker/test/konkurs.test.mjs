@@ -83,3 +83,19 @@ test('розыгрыш повторяется по тем же данным, б�
   assert.deepEqual(await pick(r, [], []), { winners: [], reserves: [] });
   assert.equal(roundAt(1692803367000), 1);
 });
+
+test('номер без ника, ник отдельным шагом, статус группы от скрипта, проверка канала по кнопке', async () => {
+  const out = fakeOutside({ users, members: [] });
+  try {
+    const { auth, call, sync } = await setup();
+    const t = await login(auth, 11, users[11]);
+    assert.equal((await call('/konkurs/me', { token: t })).data.sub, false, 'канал виден ещё до номера');
+    let r = (await call('/konkurs/join', { token: t, consent: true })).data;
+    assert.deepEqual([r.joined, r.insta, r.grp], [true, '', null]);
+    await sync({ counts: { 11: [10, 0, 0] }, group: { 11: true }, subs: {} });
+    assert.equal((await call('/konkurs/me', { token: t })).data.grp, true);
+    assert.equal((await call('/konkurs/state')).data.people.length, 0, 'без ника Instagram на колесо не попадает');
+    r = (await call('/konkurs/join', { token: t, insta: '@ali.uz', consent: true })).data;
+    assert.deepEqual([r.insta, r.no], ['ali.uz', 1001]);
+  } finally { out.restore(); }
+});
