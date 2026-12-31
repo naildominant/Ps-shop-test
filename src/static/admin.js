@@ -153,7 +153,7 @@
   }
   function logout() {
     api('logout', { token: me().token });
-    store.set('ps.me', {}); data = null; loginView();
+    store.set('ps.me', {}); data = null; kon = null; loginView();
   }
 
   async function catalog() {
@@ -178,7 +178,7 @@
 
   /* ---------- каркас ---------- */
   const NAVS = {
-    ps: [['summary', 'home', 'Сводка'], ['orders', 'receipt', 'Заказы'], ['clients', 'users', 'Клиенты'], ['access', 'key', 'Доступ']],
+    ps: [['summary', 'home', 'Сводка'], ['orders', 'receipt', 'Заказы'], ['clients', 'users', 'Клиенты'], ['konkurs', 'star', 'Конкурс'], ['access', 'key', 'Доступ']],
     prime: [['summary', 'home', 'Сводка'], ['orders', 'receipt', 'Заказы'], ['items', 'box', 'Позиции и склад'], ['couriers', 'truck', 'Курьеры'], ['stats', 'chart', 'Аналитика'], ['clients', 'users', 'Клиенты'], ['tasks', 'check', 'Задачи'], ['log', 'clock', 'Журнал']],
   };
   const route = () => (location.hash.replace(/^#\/?/, '') || 'summary').split('/');
@@ -187,7 +187,7 @@
     const [page, id] = route();
     const NAV = NAVS[cab];
     const cur = NAV.some(([p]) => p === page) ? page : 'summary';
-    const views = { summary: summaryView, orders: () => (id ? orderView(id) : ordersView()), clients: () => clientsView(id), access: accessView, items: itemsView, couriers: couriersView, stats: statsView, tasks: tasksView, log: logView };
+    const views = { summary: summaryView, orders: () => (id ? orderView(id) : ordersView()), clients: () => clientsView(id), access: accessView, konkurs: konkursView, items: itemsView, couriers: couriersView, stats: statsView, tasks: tasksView, log: logView };
     const html = cab === 'prime' && !room ? '<div class="err">Данные кабинета Prime не загрузились. Обновите страницу.</div>' : views[cur]();
     document.body.className = 'app';
     app.innerHTML = `<aside class="side"><a class="brand" href="#summary"><img src="${PS.base}/static/img/icon-192.png" alt=""><span>${cab === 'prime' ? 'PRIME' : 'PS SHOP'}</span></a>
@@ -421,6 +421,7 @@
     else if (b.dataset.st) setStatus(Number(b.dataset.n), b.dataset.st);
     else if (b.dataset.a === 'out') logout();
     else if (b.dataset.a === 'refresh') { b.disabled = true; load(true); }
+    else if (b.dataset.a === 'konkurs') { b.disabled = true; konLoad(); }
     else if (b.dataset.a === 'pause') {
       const on = !data.paused;
       const v = await ask(on ? 'Приостановить приём заказов?' : 'Возобновить приём заказов?', on ? 'Покупатели увидят на сайте, что заказы временно не принимаются.' : 'Покупатели снова смогут отправлять заказы.', [], on ? 'Приостановить' : 'Возобновить', on);
@@ -429,6 +430,7 @@
   }
   function onInput(e) {
     const t = e.target;
+    if (t.id === 'kon-q') { konQ = t.value; $('#kon-list').innerHTML = konRows(); return; }
     if (t.dataset.f) {
       filters[t.dataset.f] = t.value; const list = found();
       $('#rows').innerHTML = orderTable(list, 'Ничего не найдено'); $('#count').textContent = `(${list.length})`;
@@ -533,6 +535,39 @@
       return `Добавлен клиент ${esc(l.name)}`;
     };
     return `<h1>Журнал</h1><table><tr><th>Когда</th><th>Кто</th><th>Что изменилось</th></tr>${room.log.slice().reverse().map((l) => `<tr><td>${when(l.t)}</td><td>${who(l.by)}</td><td>${text(l)}</td></tr>`).join('') || '<tr><td colspan="3" class="muted">Изменений пока не было</td></tr>'}</table>`;
+  }
+
+  /* ---------- новогодний конкурс (только владелец, только просмотр) ---------- */
+  let kon = null; let konQ = ''; let konBusy = false;
+  async function konLoad() {
+    if (konBusy) return; konBusy = true;
+    const r = await api('admKonkurs', { token: me().token });
+    konBusy = false;
+    if (r.error === 'auth') return loginView(ERR.auth);
+    kon = r.ok ? r : { error: r.error };
+    render();
+  }
+  const yesNo = (v, t) => `<span class="tag ${v === true ? 'ok' : v === false ? 'bad' : 'warn'}">${t} ${v === true ? 'да' : v === false ? 'нет' : 'проверяется'}</span>`;
+  function konRows() {
+    const q = konQ.trim().toLowerCase().replace(/^[@№]/, '');
+    const list = kon.rows.filter((x) => !q || [String(x.no), x.name, x.tg, x.insta].some((v) => String(v || '').toLowerCase().replace(/^@/, '').includes(q))).reverse();
+    return list.map((x) => {
+      const nick = String(x.tg || '').replace(/^@/, '');
+      return `<section class="card kon"><div class="kon-h"><b>№${x.no}</b><span>${esc(x.name)}</span><span class="tag ${x.done ? 'ok' : ''}">${x.staff ? 'команда' : x.done ? 'всё выполнил' : 'не всё'}</span></div>
+        <p>Telegram: ${nick ? `<a href="https://t.me/${esc(nick)}" target="_blank" rel="noopener">@${esc(nick)}</a>` : '<span class="muted">ника нет</span>'}<br>Instagram: ${x.insta ? `<a href="https://www.instagram.com/${esc(x.insta)}/" target="_blank" rel="noopener">${esc(x.insta)}</a>` : '<span class="muted">не написал</span>'}</p>
+        <p>${yesNo(x.sub, 'Канал:')} ${yesNo(x.grp, 'Группа:')} <span class="tag ${x.inv >= kon.need ? 'ok' : 'warn'}">Приглашено ${x.inv} из ${kon.need}</span></p>
+        ${x.noava || x.check ? `<p class="muted">Не засчитаны: без аватарки ${x.noava}, на проверке ${x.check}</p>` : ''}
+        <p class="muted">Вошёл ${when(x.joined)}</p></section>`;
+    }).join('') || `<div class="empty">${kon.rows.length ? 'Никого не нашли' : 'Участников пока нет'}</div>`;
+  }
+  function konkursView() {
+    if (!kon) { konLoad(); return '<h1>Конкурс</h1><p class="muted">Загружаю…</p>'; }
+    if (kon.error) return `<h1>Конкурс</h1><div class="err">${esc(errText(kon.error))}</div><button type="button" class="sec" data-a="konkurs">Повторить</button>`;
+    return `<h1>Конкурс <span class="muted">(${kon.total})</span></h1>
+      <p>Всего участников: <b>${kon.total}</b>. Выполнили всё: <b>${kon.done}</b>.</p>
+      <div class="filters"><input type="search" id="kon-q" placeholder="Номер, имя или ник" value="${esc(konQ)}" aria-label="Поиск участника" autocapitalize="none"><button type="button" class="sec" data-a="konkurs">Обновить</button></div>
+      <p class="muted">Только просмотр. Группу и приглашённых считаем раз в 5 минут${kon.syncAt ? `, последний раз ${when(kon.syncAt)}` : ''}.</p>
+      <div id="kon-list">${konRows()}</div>`;
   }
 
   /* ---------- доступ (только владелец) ---------- */

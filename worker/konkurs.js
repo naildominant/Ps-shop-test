@@ -99,6 +99,15 @@ export async function ngAct(self, d, req) {
     if (d.freeze && now >= c.freeze && !stale.length) m = await doFreeze(db, m, c, now, owner);
     return { ok: true, participants: all.map((p) => ({ tg: p.tgId, no: p.no, link: p.link || '' })), stale: stale.map((p) => p.tgId), frozen: !!m.freeze, result: m.result };
   }
+  if (d.a === 'list') { // раздел «Конкурс» в админке, только чтение; права проверяет worker.js (только владелец)
+    const rows = [];
+    for (const p of await people(db)) {
+      const uid = await db.get(`t:${p.tgId}`); const acc = uid ? await db.get(`a:${uid}`) : null;
+      const staff = isStaff(p, m, owner);
+      rows.push({ no: p.no, name: p.name, tg: acc?.tg || '', insta: p.insta, sub: p.sub, grp: p.grp ?? null, inv: p.inv, noava: p.noava, check: p.check, joined: p.joined, staff, done: !staff && eligible(p) });
+    }
+    return { ok: true, need: NEED, syncAt: m.syncAt, total: rows.filter((r) => !r.staff).length, done: rows.filter((r) => r.done).length, rows };
+  }
   // дальше только для вошедшего на сайт
   const { a, s } = await self.who(d.token);
   if (!a.tgId || !a.verified || s.via === 'pw') return { error: 'need_tg' };

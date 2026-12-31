@@ -21,7 +21,7 @@
  */
 
 import { Auth } from './auth.js';
-import { handleKonkurs } from './konkurs.js';
+import { handleKonkurs, conf as ngConf } from './konkurs.js';
 export { Auth };
 
 const MAX_ORDERS_PER_10_MIN = 5;
@@ -330,6 +330,7 @@ async function adminAct(env, op, d, role) {
     await env.STORE.put('shop:pause', d.on ? '1' : '');
     return { ok: true, paused: !!d.on };
   }
+  if (op === 'admKonkurs') return role === 'owner' ? authCall(env, 'ng', { a: 'list', conf: ngConf(env) }) : { error: 'auth' };
   const n = Number(d.n) || 0;
   const raw = n && await env.STORE.get(`order:${n}`);
   if (!raw) return { error: 'no_order' };
@@ -352,7 +353,7 @@ async function adminAct(env, op, d, role) {
   const r = await setOrderStatus(env, n, d.st, sum || undefined, { by: role === 'owner' ? 'админка' : 'Руслан', reason, who: role });
   return r.ok ? { ok: true, order: oaEntry(n, r.o), note: r.text } : { error: 'no_order' };
 }
-const ADM_OPS = new Set(['admStatus', 'admPay', 'admPause']);
+const ADM_OPS = new Set(['admStatus', 'admPay', 'admPause', 'admKonkurs']);
 async function authBot(env, op, d) {
   const out = await authCall(env, op, d).catch(() => ({ error: 'server' }));
   for (const x of out.send || []) await ordTg(env, x.method, x.payload);

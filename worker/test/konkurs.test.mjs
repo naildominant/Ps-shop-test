@@ -99,3 +99,24 @@ test('номер без ника, ник отдельным шагом, стат
     assert.deepEqual([r.insta, r.no], ['ali.uz', 1001]);
   } finally { out.restore(); }
 });
+
+test('список участников: только владелец, без входа и чужим не отдаётся', async () => {
+  const out = fakeOutside({ users, members: ['11'] });
+  try {
+    const { auth, call, sync } = await setup();
+    const t = await login(auth, 11, users[11]);
+    await call('/konkurs/join', { token: t, insta: 'ali', consent: true });
+    await sync({ counts: { 11: [4, 1, 0] }, group: { 11: true } });
+    const list = (token) => call('/auth/admKonkurs', { token });
+    for (const bad of [undefined, 'x'.repeat(40), t]) { const r = await list(bad); assert.equal(r.status, 401); assert.equal(r.data.rows, undefined); }
+    const pw = await auth.op('register', { name: 'Пароль', phone: '+998901112233', password: 'secret123', console: 'PS5', consent: true });
+    assert.equal((await list(pw.token)).status, 401);
+    const boss = await login(auth, OWNER, 'Наиль');
+    assert.equal((await call('/auth/admKonkurs', { token: boss }, { Origin: 'https://evil.test' })).status, 403);
+    const r = (await list(boss)).data;
+    assert.deepEqual([r.total, r.done, r.rows[0].no, r.rows[0].insta, r.rows[0].sub, r.rows[0].grp, r.rows[0].inv, r.rows[0].noava], [1, 0, 1001, 'ali', true, true, 4, 1]);
+    assert.ok(!JSON.stringify(r).includes('998'), 'телефонов в списке нет');
+    assert.ok(!JSON.stringify((await call('/konkurs/state')).data).includes('ali'), 'ник Instagram наружу не виден');
+    assert.equal((await call('/konkurs/list')).status, 404);
+  } finally { out.restore(); }
+});

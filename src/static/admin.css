@@ -255,3 +255,10 @@ input.grow{flex:1;min-width:220px}
 .tag.lead{background:#fff3d6;color:#7a5200}
 .tag.client{background:#e2f5e9;color:#17663a}
 #rows th,#rows td:nth-child(3){white-space:nowrap}
+
+/* конкурс: карточки участников */
+.kon{padding:14px 16px;margin-bottom:10px}
+.kon p{margin:8px 0 0;overflow-wrap:anywhere}
+.kon .tag{margin:0 4px 4px 0}
+.kon-h{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.kon-h span:nth-child(2){flex:1;font-weight:700;min-width:0;overflow-wrap:anywhere}
