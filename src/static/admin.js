@@ -565,6 +565,7 @@
     if (kon.error) return `<h1>Конкурс</h1><div class="err">${esc(errText(kon.error))}</div><button type="button" class="sec" data-a="konkurs">Повторить</button>`;
     return `<h1>Конкурс <span class="muted">(${kon.total})</span></h1>
       <p>Всего участников: <b>${kon.total}</b>. Выполнили всё: <b>${kon.done}</b>.</p>
+      <section class="card"><a class="btn" href="${PS.base}/konkurs/?test=1">Проверить самому (тест)</a><p class="muted">Шаги участника и пробное колесо. На настоящий конкурс не влияет.</p></section>
       <div class="filters"><input type="search" id="kon-q" placeholder="Номер, имя или ник" value="${esc(konQ)}" aria-label="Поиск участника" autocapitalize="none"><button type="button" class="sec" data-a="konkurs">Обновить</button></div>
       <p class="muted">Только просмотр. Группу и приглашённых считаем раз в 5 минут${kon.syncAt ? `, последний раз ${when(kon.syncAt)}` : ''}.</p>
       <div id="kon-list">${konRows()}</div>`;

@@ -2,6 +2,8 @@
 (() => {
   const API = window.NG.api, TGD = typeof window.PS_TG === 'string' ? window.PS_TG : '';
   const $ = (s) => document.querySelector(s);
+  const TEST = new URLSearchParams(location.search).get('test') === '1'; // проверка владельцем, сервер пускает только его
+  let real = null; // настоящее состояние, пока крутится пробное колесо
   const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const store = {
     get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
@@ -44,7 +46,7 @@
   async function loadMe(check = false) {
     if (!acc().token && TGD) { const r = await post('/auth/tgApp', { initData: TGD }); if (r.token) keep(r); }
     if (!acc().token) { my = null; return renderMe(); }
-    const r = await post('/konkurs/me', { token: acc().token, check });
+    const r = await post('/konkurs/me', { token: acc().token, check, test: TEST });
     if (r.error === 'auth') { store.set('ps.me', {}); my = null; }
     else if (r.error !== 'net' || !my?.joined) my = r; // нет связи: оставляем то, что уже видно
     renderMe();
@@ -56,12 +58,14 @@
   const link = (href, text, main, act = '') => `<a class="btn ${main ? 'main' : ''}" href="${esc(href)}" target="_blank" rel="noopener" ${act ? `data-a="${act}"` : ''}>${text}</a>`;
   const step = (n, title, done, body, mark) => `<li class="step ${done ? 'done' : ''}" id="step${n}"><h3><i>${done ? mark || '✓' : n}</i>${title}</h3>${body}</li>`;
   function renderMe(error = '') {
+    const cur = real || st;
+    if (TEST) testBar();
     const box = $('#me'); const p = pending();
     const typed = $('#insta')?.value;
     const err = error ? `<p class="err" role="alert">${esc(error)}</p>` : '';
     const logged = !!my && !my.error, joined = !!my?.joined;
-    const soon = st && now() < st.start, frozen = st && (st.phase === 'frozen' || st.phase === 'done');
-    const need = st?.need || 10, inv = joined ? my.inv : 0;
+    const soon = cur && now() < cur.start, frozen = !TEST && cur && (cur.phase === 'frozen' || cur.phase === 'done');
+    const need = cur?.need || 10, inv = joined ? my.inv : 0;
     const subOk = logged && my.sub === true, instaOk = joined && !!my.insta, grpOk = joined && my.grp !== false && inv >= need;
     const done = [joined, subOk, instaOk, grpOk].filter(Boolean).length;
 
@@ -99,16 +103,50 @@
 
     let verdict = '';
     if (my?.staff) verdict = 'Команда PS SHOP в конкурсе не участвует.';
-    else if (joined && st?.phase === 'done' && !showRunning()) verdict = my.prize ? `Поздравляем! Ваш приз: ${my.prize}. Напишите нам в течение 48 часов.` : my.reserve ? 'Вы в запасных. Если победитель не ответит, приз перейдёт дальше.' : 'В этот раз без приза. Вам скидка 10% на одну игру до 12 января.';
-    else if (joined && frozen && st.people) verdict = st.people.some((x) => x.no === my.no) ? 'Вы в списке колеса.' : 'Список зафиксирован, вы в него не попали. Вам скидка 10% на одну игру до 12 января.';
+    else if (TEST) verdict = done === 4 ? 'Всё сделано. Тест пройден.' : '';
+    else if (joined && cur?.phase === 'done' && !showRunning()) verdict = my.prize ? `Поздравляем! Ваш приз: ${my.prize}. Напишите нам в течение 48 часов.` : my.reserve ? 'Вы в запасных. Если победитель не ответит, приз перейдёт дальше.' : 'В этот раз без приза. Вам скидка 10% на одну игру до 12 января.';
+    else if (joined && frozen && cur.people) verdict = cur.people.some((x) => x.no === my.no) ? 'Вы в списке колеса.' : 'Список зафиксирован, вы в него не попали. Вам скидка 10% на одну игру до 12 января.';
     else if (done === 4) verdict = 'Всё сделано. Вы на колесе.';
     const left = joined && inv < need ? ` Осталось пригласить: ${need - inv}.` : '';
     box.innerHTML = `<div class="progress"><h2>Сделано ${done} из 4</h2><div class="bar"><i style="width:${done * 25}%"></i></div><p class="muted">${done === 4 ? 'Все шаги пройдены.' : 'Пройдите все шаги, чтобы попасть на колесо.'}${left}</p></div>
       ${verdict ? `<p class="verdict ${done === 4 || my.prize ? 'yes' : ''}">${esc(verdict)}</p>` : ''}${my?.error === 'net' ? `<p class="err">${errText('net')}</p>` : ''}${err}
       <ol class="todo">${step(1, joined ? 'Вы участвуете' : 'Войти через Telegram', joined, one)}${step(2, 'Канал @psshopgo', subOk, two)}${step(3, 'Instagram', instaOk, three, '…')}${step(4, `Пригласите ${need} участников в группу Prime`, grpOk, four)}</ol>`;
   }
+  /* ---------- тест владельца ---------- */
+  function testBar() {
+    let bar = $('#test-bar');
+    if (!bar) {
+      bar = document.createElement('section'); bar.id = 'test-bar'; bar.className = 'card test';
+      $('#show').before(bar);
+      bar.addEventListener('click', async (e) => {
+        const b = e.target.closest('[data-t]'); if (!b) return;
+        if (b.dataset.t === 'wheel') { b.disabled = true; await demoWheel(); b.disabled = false; }
+        else if (b.dataset.t === 'stop') location.reload();
+        else { b.disabled = true; const r = await post('/konkurs/reset', { token: acc().token, test: true }); if (r.ok) { store.set('ng.ig', false); location.reload(); } else { b.textContent = 'Не получилось, попробуйте ещё'; b.disabled = false; } }
+      });
+    }
+    const owner = !!my && !my.error;
+    const html = my?.error === 'not_owner' ? '<h2>Тестовый режим</h2><p>Он только для владельца.</p><a class="btn" href="/konkurs/">Обычная страница</a>'
+      : `<h2>Тестовый режим</h2><p class="muted">Это видите только вы. На настоящий конкурс и колесо не влияет.</p>${owner ? `<button class="btn main" data-t="${real ? 'stop' : 'wheel'}">${real ? 'Закончить пробное колесо' : 'Пробное колесо'}</button><button class="btn" data-t="reset">Начать тест заново</button>` : '<p class="muted">Сначала войдите в шаге 1.</p>'}<a class="btn" href="/konkurs/">Выйти из теста</a>`;
+    if (bar.dataset.h !== html) { bar.dataset.h = html; bar.innerHTML = html; }
+  }
+  // крутится только в этом телефоне: ничего не отправляет и не сохраняет
+  async function demoWheel() {
+    const r = await post('/auth/admKonkurs', { token: acc().token });
+    if (!r.ok) return renderMe('Не получилось взять список. Войдите в админку ещё раз.');
+    const list = r.rows.filter((x) => !x.staff).map((x) => ({ no: x.no, name: x.name, ph: false }));
+    const fake = ['Алишер', 'Дина', 'Тимур', 'Саида', 'Руслан', 'Мадина', 'Бобур', 'Камила'];
+    for (let i = 0; list.length < 8; i++) list.push({ no: 9001 + i, name: `${fake[i]} (тест)`, ph: false });
+    const left = list.map((p) => p.no), order = [];
+    while (order.length < 10 && left.length) order.push(left.splice(crypto.getRandomValues(new Uint32Array(1))[0] % left.length, 1)[0]);
+    clearTimeout(stTimer);
+    real = st; SPIN = 5000; HOLD = 3000; INTRO = 1000;
+    st = { ...real, phase: 'done', people: list, total: list.length, freeze: null, draw: now() - 2000, result: { at: now() - 2500, winners: order.slice(0, 5).map((no, i) => ({ no, prize: `Проба. ${real.prizes[i]}` })), reserves: order.slice(5) } };
+    revealed = -1; shownKey = ''; dirty = true; note(); fair(); testBar();
+    $('#wheel-box').scrollIntoView({ behavior: 'smooth' });
+  }
   async function join(insta) {
-    const r = await post('/konkurs/join', { token: acc().token, insta, consent: true });
+    const r = await post('/konkurs/join', { token: acc().token, insta, consent: true, test: TEST });
     if (r.joined) { my = r; if ($('#insta')) $('#insta').value = r.insta; renderMe(); return loadState(); }
     renderMe(errText(r.error));
   }
@@ -132,10 +170,10 @@
 
   /* ---------- колесо ---------- */
   // Эфир: считается от времени розыгрыша, поэтому у всех одно и то же. От 5-го приза к главному.
-  const SPIN = 20000, HOLD = 10000, STEP = SPIN + HOLD, INTRO = 10000;
+  let SPIN = 20000, HOLD = 10000, INTRO = 10000;
   const showStart = () => Math.max(st.draw + INTRO, st.result ? st.result.at + 3000 : 0);
   const order = () => [...st.result.winners].reverse();
-  const showRunning = () => st?.phase === 'done' && now() < showStart() + STEP * st.result.winners.length && now() >= st.draw;
+  const showRunning = () => st?.phase === 'done' && now() < showStart() + (SPIN + HOLD) * st.result.winners.length && now() >= st.draw;
   const imgs = new Map();
   function img(p) {
     if (!p.ph) return null;
@@ -180,7 +218,7 @@
     let list = st.people || [], angle = 0, key = 'idle', shown = 0;
     const t = st.phase === 'done' ? now() - showStart() : -1;
     if (st.phase === 'done' && now() >= st.draw && st.result.winners.length) {
-      const w = order(), k = Math.min(w.length - 1, Math.max(0, Math.floor(t / STEP))), inStep = t - k * STEP;
+      const STEP = SPIN + HOLD, w = order(), k = Math.min(w.length - 1, Math.max(0, Math.floor(t / STEP))), inStep = t - k * STEP;
       const out = new Set(w.slice(0, k).map((x) => x.no));
       list = list.filter((p) => !out.has(p.no));
       const target = rest(list, w[k].no);
@@ -197,7 +235,7 @@
   let shownKey = '';
   function show(t, k, stopped, w) {
     const box = $('#show');
-    const live = st.result && now() >= st.draw && now() < showStart() + STEP * st.result.winners.length;
+    const live = st.result && now() >= st.draw && now() < showStart() + (SPIN + HOLD) * st.result.winners.length;
     const key = !live ? 'off' : t < 0 ? 'intro' : `${k}:${stopped}`;
     if (key === shownKey) return;
     const was = shownKey; shownKey = key;
@@ -216,19 +254,20 @@
   }
   function fair() {
     const f = st.freeze; $('#fair').hidden = !f; if (!f) return;
-    const r = st.result && now() >= showStart() + STEP * st.result.winners.length ? st.result : null;
+    const r = st.result && now() >= showStart() + (SPIN + HOLD) * st.result.winners.length ? st.result : null;
     $('#fair-body').innerHTML = `<p>Список зафиксирован ${new Date(f.at).toLocaleString('ru-RU', { timeZone: 'Asia/Tashkent' })} (Ташкент). Его отпечаток SHA-256:</p><pre>${esc(f.hash)}</pre><p>Сам список (только номера):</p><pre>${esc(f.text)}</pre>
       <p>Случайное число: раунд ${f.round} источника <a href="https://api.drand.sh/52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971/public/${f.round}" target="_blank" rel="noopener">drand quicknet</a>.</p>
       ${r ? `<pre>${esc(r.randomness)}</pre>` : ''}<p>Правило: для k = 0, 1, 2… считаем SHA-256 от строки «число:k», берём остаток от деления на количество оставшихся участников, этот участник выбывает из списка и занимает следующее место. Первый выбранный получает главный приз. Если участников меньше пяти, остаток призов идёт по «добору» (номер=приглашённые).</p>`;
   }
   function note() {
     const n = $('#wheel-note'), c = (st.people || []).length;
+    if (real) { n.textContent = 'ПРОБНОЕ КОЛЕСО. Это не розыгрыш, видите только вы.'; return; }
     n.textContent = st.phase === 'done' ? (showRunning() ? 'Идёт прямой эфир. Все видят одно и то же.' : now() < st.draw ? '' : 'Розыгрыш состоялся.')
       : st.phase === 'frozen' ? (now() < st.draw ? `Список зафиксирован: ${c} на колесе из ${st.total} участников.` : 'Ждём случайное число, это несколько секунд.')
         : c ? `Участников: ${st.total}. На колесе (выполнили все условия): ${c}.` : `Участников: ${st.total}. На колесе пока пусто: первым будет тот, кто выполнит все условия.`;
   }
   function countdown() {
-    if (!st) return;
+    if (!st || real) return;
     const t = now(), target = t < st.start ? st.start : t < st.draw ? st.draw : 0;
     $('#count').hidden = !target;
     if (!target) return;
@@ -240,9 +279,11 @@
   let stTimer = 0;
   async function loadState() {
     clearTimeout(stTimer);
+    if (real) return;
     try {
       const sent = Date.now(); const r = await (await fetch(`${API}/konkurs/state`, { cache: 'no-store' })).json();
       skew = r.now - (sent + Date.now()) / 2;
+      if (real) return;
       const phase = st?.phase; st = r; dirty = true; revealed = -1; note(); fair(); countdown();
       if (phase && phase !== r.phase) renderMe();
     } catch { $('#wheel-note').textContent = errText('net'); }

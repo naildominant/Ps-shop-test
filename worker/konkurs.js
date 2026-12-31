@@ -34,6 +34,25 @@ export async function pick(randomness, pool, fill, prizes = PRIZES.length, reser
   return { winners: order.slice(0, prizes).map((no, i) => ({ no, prize: PRIZES[i] })), reserves: order.slice(prizes) };
 }
 
+// Тест владельца: отдельная запись ng:test. В участники, на колесо, в счётчики и итоги она не попадает никак.
+async function ngTest(db, d, a, tgId, now) {
+  let t = (await db.get('ng:test')) || { since: now };
+  if (d.a === 'who') return { tgId, joined: !!t.no, subAt: t.subAt || 0, sub: t.sub ?? null, photo: !!t.no };
+  if (d.a === 'reset') { await db.put('ng:test', { since: now }); return { ok: true }; }
+  if (d.a === 'join') {
+    const insta = cleanInsta(d.insta);
+    if (d.insta && !insta) return { error: 'invalid_insta' };
+    if (!t.no) {
+      if (d.consent !== true) return { error: 'no_consent' };
+      t = { since: t.since, tgId, no: 'ТЕСТ', name: cleanName(d.profile?.name) || cleanName(a.name) || 'Тест', insta, sub: null, subAt: 0, grp: null, inv: 0, noava: 0, check: 0, link: '' };
+    } else if (insta) t.insta = insta;
+    await db.put('ng:test', t);
+  }
+  if (!t.no) return { test: true, joined: false, open: true, name: a.name, sub: typeof d.sub === 'boolean' ? d.sub : null };
+  if (typeof d.sub === 'boolean') { t.sub = d.sub; t.subAt = now; await db.put('ng:test', t); }
+  return { test: true, joined: true, no: t.no, name: t.name, ph: false, insta: t.insta, sub: t.sub, grp: t.grp, inv: t.inv, noava: t.noava, check: t.check, link: t.link, need: NEED };
+}
+
 /* ---------- часть внутри Durable Object ---------- */
 const people = async (db) => [...(await db.list({ prefix: 'ng:p:' })).values()].sort((a, b) => a.no - b.no);
 const meta = async (db) => (await db.get('ng:meta')) || { staff: [], syncAt: 0, freeze: null, result: null };
@@ -92,12 +111,19 @@ export async function ngAct(self, d, req) {
       if (ch) await db.put(`ng:p:${p.tgId}`, p);
     }
     if (counted) m.syncAt = now;
+    let t = await db.get('ng:test');
+    const x = d.tst;
+    if (t?.no && x && x.since === t.since) { // счёт теста: только если после него не начинали заново
+      Object.assign(t, { inv: Number(x.inv) || 0, noava: Number(x.noava) || 0, check: Number(x.check) || 0, grp: !!x.grp });
+      if (/^https:\/\/t\.me\/\+[\w-]{5,40}$/.test(x.link || '')) t.link = x.link;
+      await db.put('ng:test', t);
+    }
     await db.put('ng:meta', m);
     const all = await people(db);
     // в конце приёма подписку на канал проверяем у всех заново
     const stale = all.filter((p) => (now >= c.freeze ? (p.subAt || 0) < c.freeze : p.sub !== true && now - (p.subAt || 0) > 10 * 60000));
     if (d.freeze && now >= c.freeze && !stale.length) m = await doFreeze(db, m, c, now, owner);
-    return { ok: true, participants: all.map((p) => ({ tg: p.tgId, no: p.no, link: p.link || '' })), stale: stale.map((p) => p.tgId), frozen: !!m.freeze, result: m.result };
+    return { ok: true, participants: all.map((p) => ({ tg: p.tgId, no: p.no, link: p.link || '' })), stale: stale.map((p) => p.tgId), frozen: !!m.freeze, result: m.result, test: t?.no ? { tg: t.tgId, link: t.link || '', since: t.since } : null };
   }
   if (d.a === 'list') { // раздел «Конкурс» в админке, только чтение; права проверяет worker.js (только владелец)
     const rows = [];
@@ -112,6 +138,7 @@ export async function ngAct(self, d, req) {
   const { a, s } = await self.who(d.token);
   if (!a.tgId || !a.verified || s.via === 'pw') return { error: 'need_tg' };
   const tgId = String(a.tgId), key = `ng:p:${tgId}`;
+  if (d.test === true) return self.isAdmin(a, s.via, { owner }) ? ngTest(db, d, a, tgId, now) : { error: 'not_owner' };
   let p = await db.get(key);
   if (d.a === 'who') return { tgId, joined: !!p, subAt: p?.subAt || 0, sub: p?.sub ?? null, photo: !!p?.photo };
   if (d.a === 'join') {
@@ -184,7 +211,7 @@ export async function handleKonkurs(req, env, h, { authCall, agentAuth, postToke
 
   if (op === 'sync') {
     if (!(await agentAuth(req, env))) return out({ error: 'forbidden' }, 403);
-    const data = { a: 'sync', staff: d.staff, links: d.links, counts: d.counts, group: d.group, freeze: d.freeze === true };
+    const data = { a: 'sync', staff: d.staff, links: d.links, counts: d.counts, group: d.group, tst: d.tst, freeze: d.freeze === true };
     let r = await call(data);
     if (r.stale?.length) {
       const t = await tokens(), subs = {};
@@ -194,10 +221,12 @@ export async function handleKonkurs(req, env, h, { authCall, agentAuth, postToke
     return out({ ...r, stale: r.stale?.length || 0 });
   }
   const allowed = (env.ALLOWED || '').split(',').map((x) => x.trim()).filter(Boolean);
-  if (!allowed.includes(req.headers.get('Origin') || '') || !['me', 'join'].includes(op)) return out({ error: 'forbidden' }, 403);
-  const token = d.token;
-  const who = await call({ a: 'who', token });
+  if (!allowed.includes(req.headers.get('Origin') || '') || !['me', 'join', 'reset'].includes(op)) return out({ error: 'forbidden' }, 403);
+  const token = d.token, test = d.test === true;
+  if (op === 'reset' && !test) return out({ error: 'forbidden' }, 403);
+  const who = await call({ a: 'who', token, test });
   if (who.error) return out({ error: who.error }, who.error === 'auth' ? 401 : 400);
+  if (op === 'reset') { const r = await call({ a: 'reset', token, test }); return out(r, r.error ? 400 : 200); }
   const extra = {};
   // подписку проверяем при регистрации и не чаще раза в 30 секунд; по кнопке «Проверить» и возврату на страницу сразу
   if (op === 'join' || !who.joined || Date.now() - who.subAt > (d.check === true ? 3000 : 30000)) {
@@ -205,6 +234,6 @@ export async function handleKonkurs(req, env, h, { authCall, agentAuth, postToke
     if (sub !== null) extra.sub = sub;
   }
   if (!who.photo && (op === 'join' || who.joined)) extra.profile = await profile(env, who.tgId);
-  const r = await call({ a: op === 'join' ? 'join' : 'me', token, insta: d.insta, consent: d.consent === true, ...extra });
+  const r = await call({ a: op === 'join' ? 'join' : 'me', token, test, insta: d.insta, consent: d.consent === true, ...extra });
   return out(r, r.error === 'auth' ? 401 : r.error ? 400 : 200);
 }

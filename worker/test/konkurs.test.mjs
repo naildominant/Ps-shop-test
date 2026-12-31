@@ -120,3 +120,37 @@ test('список участников: только владелец, без �
     assert.equal((await call('/konkurs/list')).status, 404);
   } finally { out.restore(); }
 });
+
+test('тест владельца: только он, отдельно от участников и колеса, сброс не трогает чужих', async () => {
+  const out = fakeOutside({ users, members: ['11', String(OWNER)] });
+  try {
+    const { env, auth, call, sync } = await setup();
+    const u = await login(auth, 11, users[11]), boss = await login(auth, OWNER, 'Наиль');
+    await call('/konkurs/join', { token: u, insta: 'ali', consent: true });
+    for (const [path, body] of [['me', {}], ['join', { insta: 'x', consent: true }], ['reset', {}]]) assert.ok((await call('/konkurs/' + path, { token: u, test: true, ...body })).data.error, path);
+    assert.equal((await call('/konkurs/me', { test: true })).status, 401);
+    assert.equal((await call('/konkurs/reset', { token: boss })).status, 403);
+    assert.equal((await call('/konkurs/join', { token: boss, insta: 'boss', consent: true })).data.error, 'staff', 'без теста владелец по-прежнему не участвует');
+    const j = (await call('/konkurs/join', { token: boss, test: true, consent: true })).data;
+    assert.deepEqual([j.test, j.no, j.sub, j.inv], [true, 'ТЕСТ', true, 0]);
+    let s = (await sync({})).data;
+    assert.equal(s.participants.length, 1); assert.equal(s.test.tg, String(OWNER));
+    await sync({ tst: { since: s.test.since, link: 'https://t.me/+TestAbc123', inv: 12, noava: 0, check: 0, grp: true } });
+    await call('/konkurs/join', { token: boss, test: true, insta: 'boss', consent: true });
+    const me = (await call('/konkurs/me', { token: boss, test: true })).data;
+    assert.deepEqual([me.inv, me.grp, me.link, me.insta], [12, true, 'https://t.me/+TestAbc123', 'boss']);
+    const pub = (await call('/konkurs/state')).data;
+    assert.deepEqual([pub.total, pub.people.length], [1, 0]);
+    const adm = (await call('/auth/admKonkurs', { token: boss })).data;
+    assert.deepEqual([adm.total, adm.done, adm.rows.length], [1, 0, 1]);
+    assert.equal((await call('/konkurs/reset', { token: boss, test: true })).data.ok, true);
+    assert.equal((await call('/konkurs/me', { token: boss, test: true })).data.joined, false);
+    await sync({ tst: { since: s.test.since, inv: 12, grp: true } }); // старый счёт после сброса не возвращается
+    assert.equal((await call('/konkurs/join', { token: boss, test: true, consent: true })).data.inv, 0);
+    assert.equal((await call('/konkurs/me', { token: u })).data.no, 1001);
+    env.NG_FREEZE = iso(-1000);
+    await sync({ counts: { 11: [3, 0, 0] }, freeze: true });
+    s = (await call('/konkurs/state')).data;
+    assert.equal(s.total, 1); assert.ok(!s.freeze.text.includes('ТЕСТ'));
+  } finally { out.restore(); }
+});
