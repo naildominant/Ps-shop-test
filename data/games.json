@@ -1,5 +1,21 @@
 [
  {
+  "title": "TITANFALL 2",
+  "post": 1544,
+  "date": "2026-12-31",
+  "ps4": 319000,
+  "ps5": 319000,
+  "editions": null,
+  "preorder": false,
+  "release_post": null,
+  "lang": "voice",
+  "edition": "Ultimate",
+  "players": "1 (онлайн 2-16)",
+  "notes": [],
+  "gameplay": "https://www.youtube.com/watch?v=BUJ6tKbXzOI",
+  "id": "titanfall-2"
+ },
+ {
   "title": "MASS EFFECT LEGENDARY",
   "post": 1533,
   "date": "2026-12-30",

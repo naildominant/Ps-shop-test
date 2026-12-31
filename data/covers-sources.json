@@ -1851,6 +1851,12 @@
   "score": 1.0,
   "source": "steam"
  },
+ "titanfall-2": {
+  "appid": 1237970,
+  "match": "Titanfall® 2",
+  "score": 1.0,
+  "source": "steam"
+ },
  "tom-clancy-s-ghost-recon-wildlands": {
   "appid": 460930,
   "match": "Tom Clancy's Ghost Recon® Wildlands",
