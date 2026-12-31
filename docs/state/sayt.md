@@ -157,3 +157,4 @@
 - Счёт приглашений: ps-shop-autopost tools/konkurs_ng.py, workflow konkurs-ng.yml, стационарный каждые 5 минут (выключить: mode=raspisanie-off).
 - Воркер теперь из 4 файлов (+konkurs.js), deploy_worker.py это учитывает. Старт 12:00 31.12, фиксация 20:50 и колесо 21:00 5.01.
 - Пост с победителями выйдет только при post_approved=true (konkurs_ng/config.json), нужно «да» Наиля на текст.
+- 31.12 ~14:50: чек-лист из 4 шагов на /konkurs и раздел «Конкурс» в /admin (#konkurs, только владелец, только просмотр) выложены. Участников в админке отдаёт /auth/admKonkurs.
