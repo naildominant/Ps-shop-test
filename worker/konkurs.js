@@ -381,7 +381,7 @@ export async function handleKonkurs(req, env, h, { authCall, agentAuth, postToke
     // d.caption: пример поста; {N} = сколько участвует сейчас
     const caption = typeof d.caption === 'string' ? d.caption.slice(0, 3000).replace('{N}', String((await call({ a: 'public' })).total)) : PROMO;
     const r = await bot(env.BOT_TOKEN, 'sendPhoto', { chat_id: env.CHAT_ID, photo: `https://psshop.uz/static/img/${d.img === 'ng-itogi' ? 'ng-itogi' : 'ng-lichka'}.jpg?v=${String(d.v || 1).replace(/\W/g, '')}`, caption, parse_mode: 'HTML',
-      reply_markup: { inline_keyboard: [[{ text: '🎁 УЧАСТВОВАТЬ', url: 'https://t.me/psshop_zayavki_bot?start=konkurs' }]] } });
+      reply_markup: { inline_keyboard: [[{ text: '🎁 УЧАСТВОВАТЬ', url: 'https://t.me/psshop_zayavki_bot?start=konkurs', style: 'primary' }]] } });
     return out({ ok: !!r.ok, id: r.result?.message_id || 0, err: r.ok ? '' : String(r.description || '').slice(0, 120) });
   }
   const allowed = (env.ALLOWED || '').split(',').map((x) => x.trim()).filter(Boolean);
