@@ -822,3 +822,12 @@ UZ.update(dict(zip([x for p in PRIVACY for x in p], [
     'Cookie va brauzer xotirasi', 'Sayt savat, til, konsol va kirishingizni eslab qolishi uchun kerak. «Faqat zarurlari»ni bossangiz, tashrif haqidagi ma’lumotni yubormaymiz.',
     'Huquqlaringiz', 'Ma’lumotlaringizni ko‘rsatish, tuzatish yoki o‘chirishni so‘rashingiz mumkin: menejerga yozing. Ular do‘kondan foydalanguningizcha yoki o‘chirishni so‘raguningizcha saqlanadi.',
 ])))
+
+# баннер новогоднего конкурса на главной (№258)
+UZ.update({
+    'Новогодний конкурс': 'Yangi yil tanlovi',
+    'Новый год 2027': 'Yangi yil 2027',
+    'Сейчас идёт конкурс': 'Hozir tanlov ketmoqda',
+    'Разыгрываем 5 призов: фиолетовый DualSense, GTA 6 Ultimate, PS Plus Deluxe и другие. Колесо 5 января в 21:00.': '5 ta sovrin o‘ynalmoqda: binafsharang DualSense, GTA 6 Ultimate, PS Plus Deluxe va boshqalar. G‘ildirak 5-yanvar soat 21:00 da.',
+    'Участвовать': 'Ishtirok etish',
+})

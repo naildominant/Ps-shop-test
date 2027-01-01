@@ -724,7 +724,7 @@ def page_home(games):
     pre = [g for g in pre if g['id'] != 'grand-theft-auto-vi']
     prime_banner = prime_home_banner()
     sale = [g for g in games if g.get('promo_until')]
-    body = hero + f'<div class="wrap">{deal2_strip()}</div>' + perks + prime_banner + shelf('Акции', sale, '/promos/', eager=3) + shelf('Предзаказы', pre, '/catalog/?f=pre', eager=3) + shelf('Хиты', hits, '/catalog/?f=hit') \
+    body = konkurs_banner() + hero + f'<div class="wrap">{deal2_strip()}</div>' + perks + prime_banner + shelf('Акции', sale, '/promos/', eager=3) + shelf('Предзаказы', pre, '/catalog/?f=pre', eager=3) + shelf('Хиты', hits, '/catalog/?f=hit') \
         + shelf('Новинки', new, '/catalog/?f=new') + promo + shelf('Играть вместе', coop, '/catalog/?f=coop') \
         + shelf('До 200 000 сум', cheap, '/catalog/?sort=price') + reviews_block(load_reviews()) + shelf('Для VR', vr, '/catalog/?f=vr') + extra_services_block() + guarantees_block()
     # JSON-LD главной: только то, что уже есть на сайте (название, адрес, логотип, ссылки на Telegram, город Ташкент)
@@ -736,6 +736,23 @@ def page_home(games):
     return layout(title='PS SHOP — игры для PS4 и PS5 в Ташкенте', path='/', page='home', lcp='/static/covers/grand-theft-auto-vi.webp' if gta else None,
                   desc=f'{len(games)} цифровых игр для PlayStation 4 и 5, {'подписки PS Plus и аренда PS5' if RENT_ACTIVE else 'подписки PS Plus и EA Play'}. Подключим дистанционно, гарантия, на связи 24/7.',
                   body=body, extra_head=head)
+
+
+NG_END = '2027-01-05T21:30:00+05:00'
+
+
+def konkurs_banner():
+    """Баннер новогоднего конкурса на главной (Наиль 1.01, №258). После колеса пропадает сам: и при сборке, и в браузере."""
+    if dt.datetime.now(TZ) >= dt.datetime.fromisoformat(NG_END):
+        return ''
+    return f'''<section class="wrap ng-wrap" id="ng-banner" aria-label="Новогодний конкурс">
+  <div class="ng-banner">
+    <div><p class="ng-eyebrow">Новый год 2027</p><h2>Сейчас идёт конкурс</h2><p class="ng-sub">Разыгрываем 5 призов: фиолетовый DualSense, GTA 6 Ultimate, PS Plus Deluxe и другие. Колесо 5 января в 21:00.</p></div>
+    <a class="btn btn-main ng-btn" href="/konkurs/">Участвовать</a>
+  </div>
+</section>
+<script>if(Date.now()>=Date.parse('{NG_END}'))document.getElementById('ng-banner').remove()</script>
+'''
 
 
 def deal2_strip(href='/catalog/'):

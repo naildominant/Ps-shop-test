@@ -1131,3 +1131,12 @@ body:has(.chat:not([hidden])) .mgr { display: none; }
 .pw button .off { display: none; }
 .pw button[aria-pressed="true"] { color: var(--text); }
 .pw button[aria-pressed="true"] .off { display: inline; }
+
+/* баннер новогоднего конкурса на главной (№258), до 5 января 21:30 */
+.ng-banner { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-top: 18px; padding: clamp(18px, 2.6vw, 28px) clamp(18px, 3vw, 36px); border-radius: var(--r-lg); border: 1px solid rgba(255, 211, 107, .55); background: radial-gradient(120% 180% at 100% 0, rgba(255, 211, 107, .22), transparent 55%), linear-gradient(100deg, #3a1d8f, #6a2fc4); }
+.ng-eyebrow { margin: 0 0 4px; font-size: 14px; font-weight: 700; color: #ffd36b; }
+.ng-banner h2 { margin: 0; font: 800 clamp(24px, 3.4vw, 38px)/1.08 var(--f-display); letter-spacing: -.02em; color: #fff; text-wrap: balance; }
+.ng-sub { margin: 8px 0 0; max-width: 44em; color: rgba(255, 255, 255, .88); font-size: 16px; }
+.ng-btn, .ng-btn:hover { flex: none; min-height: 52px; padding: 0 30px; font-size: 17px; background: #ffd36b; border-color: #ffd36b; color: #1b1240; box-shadow: none; }
+.ng-btn:hover { background: #ffe09a; }
+@media (max-width: 720px) { .ng-banner { flex-direction: column; align-items: stretch; gap: 16px; } .ng-sub { font-size: 15px; } .ng-btn { width: 100%; } }
