@@ -108,7 +108,9 @@
     else if (joined && frozen && cur.people) verdict = cur.people.some((x) => x.no === my.no) ? 'Вы в списке колеса.' : 'Список зафиксирован, вы в него не попали. Вам скидка 10% на одну игру до 12 января.';
     else if (done === 4) verdict = 'Всё сделано. Вы на колесе.';
     const left = joined && inv < need ? ` Осталось пригласить: ${need - inv}.` : '';
-    box.innerHTML = `<div class="progress"><h2>Сделано ${done} из 4</h2><div class="bar"><i style="width:${done * 25}%"></i></div><p class="muted">${done === 4 ? 'Все шаги пройдены.' : 'Пройдите все шаги, чтобы попасть на колесо.'}${left}</p></div>
+    const todo = joined && !frozen && !TEST ? [!subOk && 'подписаться на канал', !instaOk && 'написать ник Instagram', my.grp === false && 'вступить в группу Prime', inv < need && `пригласить ещё ${need - inv}`].filter(Boolean) : [];
+    const follow = joined && !TEST ? `${todo.length ? `<p><b>Осталось:</b> ${esc(todo.join(', '))}.</p>` : ''}${link('https://t.me/psshop_zayavki_bot?start=konkurs', 'Следить за прогрессом в боте', false)}` : '';
+    box.innerHTML = `<div class="progress"><h2>Сделано ${done} из 4</h2><div class="bar"><i style="width:${done * 25}%"></i></div><p class="muted">${done === 4 ? 'Все шаги пройдены.' : 'Пройдите все шаги, чтобы попасть на колесо.'}${todo.length ? '' : left}</p>${follow}</div>
       ${verdict ? `<p class="verdict ${done === 4 || my.prize ? 'yes' : ''}">${esc(verdict)}</p>` : ''}${my?.error === 'net' ? `<p class="err">${errText('net')}</p>` : ''}${err}
       <ol class="todo">${step(1, joined ? 'Вы участвуете' : 'Войти через Telegram', joined, one)}${step(2, 'Канал @psshopgo', subOk, two)}${step(3, 'Instagram', instaOk, three, '…')}${step(4, `Пригласите ${need} участников в группу Prime`, grpOk, four)}</ol>`;
   }

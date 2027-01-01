@@ -154,3 +154,39 @@ test('тест владельца: только он, отдельно от уч
     assert.equal(s.total, 1); assert.ok(!s.freeze.text.includes('ТЕСТ'));
   } finally { out.restore(); }
 });
+
+test('бот: участие в одно нажатие, прогресс, сообщения без спама', async () => {
+  const out = fakeOutside({ users: { ...users, 21: 'Новый' }, members: ['11', '21'] });
+  const sent = []; const f0 = globalThis.fetch;
+  globalThis.fetch = (u, i) => { const m = String(u).split('/').pop(); if (/sendMessage|editMessageText|answerCallbackQuery/.test(m)) sent.push({ m, ...JSON.parse(i.body) }); return f0(u, i); };
+  try {
+    const { env, auth, call, sync } = await setup();
+    await env.STORE.put('orderbot:secret', 'sec');
+    const worker = await loadWorker();
+    const upd = async (x) => { sent.length = 0; const r = await worker.fetch(new Request('https://w.test/orderbot', { method: 'POST', headers: { 'X-Telegram-Bot-Api-Secret-Token': 'sec' }, body: JSON.stringify(x) }), env, ctx); assert.equal(r.status, 200); return [...sent]; };
+    const from = { id: 21, first_name: 'Новый', username: 'novyi_21' }, chat = { id: 21, type: 'private' };
+    const btn = (data) => upd({ callback_query: { id: 'q', from, data, message: { message_id: 5, chat } } });
+    const contact = (user_id) => upd({ message: { from, chat, contact: { user_id, phone_number: '998901234567' } } });
+    let s = await upd({ message: { from, chat, text: '/start konkurs' } });
+    assert.match(s[0].text, /5 призов/); assert.equal(s[0].reply_markup.inline_keyboard[0][0].callback_data, 'ng:join');
+    s = await btn('ng:join'); assert.ok(s[0].reply_markup.keyboard[0][0].request_contact);
+    s = await contact(99); assert.ok(!s.some((x) => /Вы участвуете/.test(x.text || '')), 'чужой номер не подходит');
+    s = await contact(21); assert.ok(s.some((x) => /Вы участвуете/.test(x.text) && /0 из 10/.test(x.text)));
+    s = await btn('ng:me'); assert.equal(s[0].m, 'editMessageText');
+    // сайт: новый участник получает подтверждение в бот, в ответ сайту лишнее не уходит
+    sent.length = 0;
+    const j = (await call('/konkurs/join', { token: await login(auth, 11, users[11]), insta: 'ali', consent: true })).data;
+    assert.equal(j.tg, undefined); assert.equal(sent.filter((x) => x.chat_id === 11 && /Вы участвуете/.test(x.text)).length, 1);
+    const tick = async (n) => { sent.length = 0; await sync({ links: { 11: 'https://t.me/+AbCdEf12345' }, counts: { 11: [n, 0, 0] }, group: { 11: true, 21: false } }); return sent.filter((x) => x.chat_id === 11).map((x) => x.text); };
+    let t = await tick(0); assert.match(t[0], /ссылка готова/); assert.equal((await tick(0)).length, 0);
+    assert.equal((await tick(3)).length, 0, 'не чаще раза в полчаса');
+    t = await tick(10); assert.match(t[0], /10 друзей засчитано/); assert.match(t[0], /Всё сделано/); assert.equal((await tick(10)).length, 0);
+    t = await tick(9); assert.match(t[0], /вышел/);
+    // рассылка участникам: только наш скрипт, каждому один раз
+    assert.equal((await call('/konkurs/cards', { key: 'test-1', send: true })).status, 403);
+    const cards = (b) => call('/konkurs/cards', b, { Authorization: `Bearer ${AGENT}` });
+    sent.length = 0; assert.equal((await cards({ key: 'test-1' })).data.rows.length, 2); assert.equal(sent.length, 0, 'без send только список');
+    assert.equal((await cards({ key: 'test-1', send: true })).data.rows.filter((r) => r.sent).length, 2);
+    assert.equal((await cards({ key: 'test-1', send: true })).data.rows.length, 0);
+  } finally { globalThis.fetch = f0; out.restore(); }
+});

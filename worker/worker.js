@@ -21,7 +21,7 @@
  */
 
 import { Auth } from './auth.js';
-import { handleKonkurs, conf as ngConf } from './konkurs.js';
+import { handleKonkurs, konkursBot, conf as ngConf } from './konkurs.js';
 export { Auth };
 
 const MAX_ORDERS_PER_10_MIN = 5;
@@ -713,6 +713,8 @@ async function handleOrderBot(req, env, ctx) {
   }
   const owner = String(env.CHAT_ID);
   const q = u.callback_query;
+  const ng = () => konkursBot(env, u, { authCall, postToken: botToken, saveClient, normPhone });
+  if (!env.WG && !u.message?.contact && await ng()) return new Response('ok'); // новогодний конкурс
   if (q) {
     const ans = (text, alert) => json({ method: 'answerCallbackQuery', callback_query_id: q.id, text, show_alert: !!alert }, 200);
     const ck = /^chk:([a-z0-9]{8,32})$/.exec(q.data || '');
@@ -768,7 +770,7 @@ async function handleOrderBot(req, env, ctx) {
   }
   if (msg && msg.chat?.type === 'private' && msg.contact) {
     const out = await authBot(env, 'botContact', { tgId: msg.from?.id, userId: msg.contact.user_id, phone: normPhone(`+${String(msg.contact.phone_number || '').replace(/\D/g, '')}`), first: msg.from?.first_name, nick: msg.from?.username });
-    if (out.handled) return new Response('ok');
+    if (out.handled || (!env.WG && await ng())) return new Response('ok');
   }
   if (msg && msg.chat?.type === 'private') {
     const st = /^\/start(?:\s+(\S+))?/.exec(msg.text || '');
