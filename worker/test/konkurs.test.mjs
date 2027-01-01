@@ -182,11 +182,23 @@ test('бот: участие в одно нажатие, прогресс, со�
     assert.equal((await tick(3)).length, 0, 'не чаще раза в полчаса');
     t = await tick(10); assert.match(t[0], /10 друзей засчитано/); assert.match(t[0], /Всё сделано/); assert.equal((await tick(10)).length, 0);
     t = await tick(9); assert.match(t[0], /вышел/);
+    // проба Наиля: всё как у участника, но в счёт и список не идёт
+    const before = (await call('/konkurs/state')).data.total;
+    from.id = 31; chat.id = 31;
+    s = await upd({ message: { from, chat, text: '/start konkurs_proba' } }); assert.match(s[0].text, /Проба/); assert.equal(s[0].reply_markup.inline_keyboard[0][0].callback_data, 'ng:proba');
+    await btn('ng:proba'); s = await upd({ message: { from, chat, contact: { user_id: 31, phone_number: '998907654321' } } });
+    assert.ok(s.some((x) => /Это проба/.test(x.text) && /9001/.test(x.text)));
+    sent.length = 0; await sync({ links: { 31: 'https://t.me/+ProbaLink123' }, counts: { 11: [9, 0, 0], 31: [12, 0, 0] } });
+    assert.ok(sent.some((x) => x.chat_id === 31 && /Приглашено: <b>12 из 10/.test(x.text)));
+    const pub = (await call('/konkurs/state')).data; assert.equal(pub.total, before); assert.ok(!pub.people.some((x) => x.no === 9001), 'проба не на колесе');
     // рассылка участникам: только наш скрипт, каждому один раз
     assert.equal((await call('/konkurs/cards', { key: 'test-1', send: true })).status, 403);
     const cards = (b) => call('/konkurs/cards', b, { Authorization: `Bearer ${AGENT}` });
-    sent.length = 0; assert.equal((await cards({ key: 'test-1' })).data.rows.length, 2); assert.equal(sent.length, 0, 'без send только список');
-    assert.equal((await cards({ key: 'test-1', send: true })).data.rows.filter((r) => r.sent).length, 2);
+    sent.length = 0; assert.equal((await cards({ key: 'test-1' })).data.rows.length, 3); assert.equal(sent.length, 0, 'без send только список');
+    assert.equal((await cards({ key: 'test-1', send: true })).data.rows.filter((r) => r.sent).length, 3);
     assert.equal((await cards({ key: 'test-1', send: true })).data.rows.length, 0);
+    env.NG_FREEZE = iso(-1000);
+    const fr = (await sync({ counts: { 11: [12, 0, 0], 31: [12, 0, 0] }, freeze: true })).data; assert.equal(fr.frozen, true);
+    assert.equal((await call('/konkurs/state')).data.freeze.text, listText([1002], []), 'в списке колеса пробы нет');
   } finally { globalThis.fetch = f0; out.restore(); }
 });

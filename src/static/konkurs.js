@@ -102,7 +102,8 @@
     }
 
     let verdict = '';
-    if (my?.staff) verdict = 'Команда PS SHOP в конкурсе не участвует.';
+    if (my?.trial) verdict = 'Это проба: в конкурс и на колесо вы не попадаете.';
+    else if (my?.staff) verdict = 'Команда PS SHOP в конкурсе не участвует.';
     else if (TEST) verdict = done === 4 ? 'Всё сделано. Тест пройден.' : '';
     else if (joined && cur?.phase === 'done' && !showRunning()) verdict = my.prize ? `Поздравляем! Ваш приз: ${my.prize}. Напишите нам в течение 48 часов.` : my.reserve ? 'Вы в запасных. Если победитель не ответит, приз перейдёт дальше.' : 'В этот раз без приза. Вам скидка 10% на одну игру до 12 января.';
     else if (joined && frozen && cur.people) verdict = cur.people.some((x) => x.no === my.no) ? 'Вы в списке колеса.' : 'Список зафиксирован, вы в него не попали. Вам скидка 10% на одну игру до 12 января.';

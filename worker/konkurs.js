@@ -56,19 +56,20 @@ async function ngTest(db, d, a, tgId, now) {
 /* ---------- часть внутри Durable Object ---------- */
 const people = async (db) => [...(await db.list({ prefix: 'ng:p:' })).values()].sort((a, b) => a.no - b.no);
 const meta = async (db) => (await db.get('ng:meta')) || { staff: [], syncAt: 0, freeze: null, result: null };
-const isStaff = (p, m, owner) => p.tgId === String(owner) || m.staff.includes(p.tgId);
+// trial: проба Наиля (ссылка konkurs_proba): видит всё как участник, но в счётчики, список и на колесо не попадает
+const isStaff = (p, m, owner) => p.trial === true || p.tgId === String(owner) || m.staff.includes(p.tgId);
 const eligible = (p) => p.sub === true && !!p.insta && p.inv >= NEED;
 const pub = (p) => ({ no: p.no, name: p.name, ph: !!p.photo });
 
 // что видит участник: одно и то же на сайте и в боте
 const view = (p, m, owner) => {
   const win = m.result?.winners.find((w) => w.no === p.no);
-  return { joined: true, no: p.no, name: p.name, ph: !!p.photo, insta: p.insta, sub: p.sub, grp: p.grp ?? null, inv: p.inv, noava: p.noava, check: p.check, link: p.link, need: NEED, staff: isStaff(p, m, owner), syncAt: m.syncAt, prize: win?.prize || '', reserve: !!m.result?.reserves.includes(p.no) };
+  return { joined: true, no: p.no, name: p.name, ph: !!p.photo, insta: p.insta, sub: p.sub, grp: p.grp ?? null, inv: p.inv, noava: p.noava, check: p.check, link: p.link, need: NEED, staff: !p.trial && isStaff(p, m, owner), trial: !!p.trial, syncAt: m.syncAt, prize: win?.prize || '', reserve: !!m.result?.reserves.includes(p.no) };
 };
-async function addPerson(db, tgId, d, fallback, insta, now) {
-  const no = (await db.get('ng:seq')) || FIRST_NO;
-  await db.put('ng:seq', no + 1);
-  const p = { no, tgId, name: cleanName(d.profile?.name) || cleanName(fallback) || `Участник ${no}`, photo: d.profile?.photo || '', insta, sub: null, subAt: 0, inv: 0, noava: 0, check: 0, link: '', joined: now, told: 0, toldAt: now };
+async function addPerson(db, tgId, d, fallback, insta, now, trial = false) {
+  const seq = trial ? 'ng:tseq' : 'ng:seq', no = (await db.get(seq)) || (trial ? 9001 : FIRST_NO);
+  await db.put(seq, no + 1);
+  const p = { no, tgId, name: cleanName(d.profile?.name) || cleanName(fallback) || `Участник ${no}`, photo: d.profile?.photo || '', insta, sub: null, subAt: 0, inv: 0, noava: 0, check: 0, link: '', joined: now, told: 0, toldAt: now, ...(trial ? { trial } : {}) };
   await db.put(`ng:p:${tgId}`, p);
   return p;
 }
@@ -82,19 +83,19 @@ async function ngBot(self, d, m, c, now, owner) {
     await db.put(`ng:p:${tgId}`, p);
     return { ...view(p, m, owner), open };
   }
-  if (isStaff({ tgId }, m, owner)) return { staff: true, joined: false };
+  const wait = await db.get(`ng:w:${tgId}`), trial = d.trial === true || (!!d.phone && !!wait?.trial);
+  if (!trial && isStaff({ tgId }, m, owner)) return { staff: true, joined: false };
   if (!d.join || !open) return { joined: false, open };
   let a = await self.byIndex('t', tgId), sync;
   if (!a?.verified) { // на сайте ещё не зарегистрирован: нужен свой номер, как при обычном входе
-    const wait = await db.get(`ng:w:${tgId}`);
-    if (!d.phone) { await db.put(`ng:w:${tgId}`, now + 86400000); return { joined: false, open, phone: true }; }
-    if (!wait || wait < now) return { joined: false, open, ignore: true };
+    if (!d.phone) { await db.put(`ng:w:${tgId}`, { until: now + 86400000, trial }); return { joined: false, open, phone: true }; }
+    if (!wait || (wait.until || wait) < now) return { joined: false, open, ignore: true };
     if (String(d.userId) !== tgId) return { joined: false, open, phone: true };
     a = await self.verifiedAccount(tgId, d.phone, d.first, d.nick ? `@${d.nick}` : '');
     await db.delete(`ng:w:${tgId}`);
     sync = self.syncOf(a, { lang: 'ru' }, { owner });
   }
-  p = await addPerson(db, tgId, d, a.name, '', now);
+  p = await addPerson(db, tgId, d, a.name, '', now, trial);
   if (typeof d.sub === 'boolean') { p.sub = d.sub; p.subAt = now; await db.put(`ng:p:${tgId}`, p); }
   return { ...view(p, m, owner), open, fresh: true, sync };
 }
@@ -148,7 +149,7 @@ export async function ngAct(self, d, req) {
       if (typeof g === 'boolean' && g !== p.grp) { p.grp = g; ch = true; }
       if (!m.freeze && counted) { const [ok, noava, check] = d.counts[p.tgId] || [0, 0, 0]; if (ok !== p.inv || noava !== p.noava || check !== p.check) { p.inv = ok; p.noava = noava; p.check = check; ch = true; } }
       // сообщение в бот: появилась ссылка, прибавились друзья (не чаще раза в полчаса) или набралось 10
-      if (counted && !m.freeze && now < c.freeze && !isStaff(p, m, owner)) {
+      if (counted && !m.freeze && now < c.freeze && (p.trial || !isStaff(p, m, owner))) {
         if (p.told === undefined) { p.told = p.inv; p.toldAt = 0; ch = true; }
         const up = p.inv > p.told, full = p.inv >= NEED, was = p.told >= NEED;
         const why = p.linkNew && p.link ? 'link' : full !== was ? (full ? 'full' : 'lost') : up && now - (p.toldAt || 0) > 30 * 60000 ? 'up' : '';
@@ -176,7 +177,7 @@ export async function ngAct(self, d, req) {
   if (d.a === 'cards') { // разовая рассылка участникам: каждому один раз на метку key
     const rows = [];
     for (const p of await people(db)) {
-      if (isStaff(p, m, owner) || p.cards?.includes(d.key)) continue;
+      if ((!p.trial && isStaff(p, m, owner)) || p.cards?.includes(d.key)) continue;
       if (d.no && p.no !== d.no) continue;
       if (rows.length >= TELL) break;
       if (d.mark) { p.cards = [...(p.cards || []), d.key]; p.told = p.inv; p.toldAt = now; delete p.linkNew; await db.put(`ng:p:${p.tgId}`, p); }
@@ -253,7 +254,7 @@ export function card(v, why = '') {
   if (left) todo.push(`пригласить в группу ещё ${left}`);
   const text = [
     HEAD[why] || '🎁 <b>Вы участвуете в конкурсе PS SHOP</b>',
-    `Ваш номер: <b>${v.no}</b>`, '',
+    ...(v.trial ? ['🧪 Это проба: в конкурс и на колесо вы не попадаете'] : []), `Ваш номер: <b>${v.no}</b>`, '',
     `${v.sub === true ? '✅' : v.sub === false ? '❌' : '⏳'} Канал @psshopgo`,
     v.insta ? `✅ Instagram: ник ${H(v.insta)}` : '❌ Instagram: нет вашего ника',
     `${v.grp === true ? '✅' : v.grp === false ? '❌' : '⏳'} Группа @psshopprime`,
@@ -289,21 +290,23 @@ const INVITE = `🎁 <b>Новогодний конкурс PS SHOP</b>
 📆 Колесо 5 января в 21:00.
 
 Нажимая «Участвовать», вы соглашаетесь с <a href="${PAGE}#rules">правилами</a>: имя, аватарка и номер будут видны на колесе.`;
-const botScreen = (r) => (r.joined ? card(r, r.fresh ? 'fresh' : '') : r.staff ? plain('Команда PS SHOP в конкурсе не участвует.')
+const botScreen = (r, trial) => (r.joined ? card(r, r.fresh ? 'fresh' : '') : r.staff ? plain('Команда PS SHOP в конкурсе не участвует.')
   : !r.open ? plain('Приём участников закончен. Колесо 5 января в 21:00.', [[{ text: '🎡 Страница конкурса', web_app: { url: PAGE } }]])
-    : plain(INVITE, [[{ text: '✅ Участвовать', callback_data: 'ng:join' }], [{ text: '🎡 Страница конкурса', web_app: { url: PAGE } }]]));
+    : plain((trial ? '🧪 Проба, в конкурсе не засчитывается\n\n' : '') + INVITE, [[{ text: '✅ Участвовать', callback_data: trial ? 'ng:proba' : 'ng:join' }], [{ text: '🎡 Страница конкурса', web_app: { url: PAGE } }]]));
 // обработчик бота: true, если сообщение или кнопка про конкурс
 export async function konkursBot(env, u, { authCall, postToken, saveClient, normPhone }) {
   const q = u.callback_query, msg = u.message, from = (q || msg)?.from;
   const chat = (q ? q.message : msg)?.chat;
   if (!from || chat?.type !== 'private') return false;
-  const op = q ? /^ng:(me|join)$/.exec(q.data || '')?.[1] : msg.contact ? 'phone' : /^(\/start\s+konkurs|\/konkurs(@\w+)?|конкурс)\s*$/i.test((msg.text || '').trim()) ? 'start' : '';
+  const op = q ? /^ng:(me|join|proba)$/.exec(q.data || '')?.[1] : msg.contact ? 'phone' : /^(\/start\s+konkurs(_proba)?|\/konkurs(@\w+)?|конкурс)\s*$/i.test((msg.text || '').trim()) ? 'start' : '';
   if (!op) return false;
   const call = (d) => authCall(env, 'ng', { conf: conf(env), a: 'bot', tgId: from.id, ...d });
   const send = (body) => bot(env.BOT_TOKEN, 'sendMessage', { chat_id: chat.id, ...body });
   const sub = await subscribed([await postToken(env), env.BOT_TOKEN].filter(Boolean), from.id);
   const d = sub === null ? {} : { sub };
-  if (op === 'join' || op === 'phone') Object.assign(d, { join: true, profile: await profile(env, from.id) });
+  const trial = op === 'proba' || (op === 'start' && /konkurs_proba/.test(msg.text));
+  if (trial) d.trial = true;
+  if (op === 'join' || op === 'proba' || op === 'phone') Object.assign(d, { join: true, profile: await profile(env, from.id) });
   if (op === 'phone') Object.assign(d, { userId: msg.contact.user_id, phone: normPhone(`+${String(msg.contact.phone_number || '').replace(/\D/g, '')}`), first: from.first_name, nick: from.username });
   const r = await call(d);
   if (r.error) { if (q) await bot(env.BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: q.id, text: 'Не получилось, попробуйте ещё раз', show_alert: true }); return op !== 'phone'; }
@@ -316,7 +319,7 @@ export async function konkursBot(env, u, { authCall, postToken, saveClient, norm
     await bot(env.BOT_TOKEN, 'editMessageText', { chat_id: chat.id, message_id: q.message.message_id, ...card(r) });
   } else {
     if (op === 'phone') await send({ text: 'Номер получен ✅', reply_markup: { remove_keyboard: true } });
-    await send(botScreen(r));
+    await send(botScreen(r, trial));
   }
   if (q) await bot(env.BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: q.id, text: op === 'me' ? 'Обновлено. Приглашённых считаю раз в 5 минут' : '' });
   return true;
