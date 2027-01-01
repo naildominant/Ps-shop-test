@@ -1123,6 +1123,7 @@ body:has(.chat:not([hidden])) .mgr { display: none; }
 .cookie p { margin: 0; font-size: 13px; line-height: 1.45; }
 .cookie div { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; }
 .cookie .btn { min-height: 44px; height: auto; padding-inline: 10px; font-size: 14px; }
+body:has(> .cookie) .chat-fab { visibility: hidden; } /* кнопка чата не перекрывает «Только необходимые» (01.01) */
 .pop-me h2 { padding-inline: 34px; font-size: 22px; }
 .pw { position: relative; display: grid; }
 .pw input { width: 100%; padding-right: 54px; }
