@@ -98,7 +98,7 @@
       if (my.noava) four += `<p class="muted">Без аватарки не считаются: ${my.noava}</p>`;
       if (my.check) four += `<p class="muted">На проверке: ${my.check}</p>`;
       if (!frozen) four += (my.link ? `<button class="btn main" data-a="copy">Скопировать ссылку</button>${link(`https://t.me/share/url?url=${encodeURIComponent(my.link)}&text=${encodeURIComponent('Вступай в группу PS SHOP Prime')}`, 'Поделиться')}`
-        : '<p class="st wait">Ссылка готовится, до 10 минут</p>') + '<p class="muted">Друзей, которых вы сами добавили в группу, тоже считаем. Нужна аватарка. Новый друг появляется в счёте через 5–10 минут.</p><button class="btn" data-a="check">Обновить счёт</button>';
+        : '<p class="st wait">Ссылка готовится, до 10 минут</p>') + '<p class="muted">Друзей, которых вы сами добавили в группу, тоже считаем. Новый друг появляется в счёте через 5–10 минут.</p><button class="btn" data-a="check">Обновить счёт</button>';
     }
 
     let verdict = '';
