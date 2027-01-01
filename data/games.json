@@ -1,5 +1,37 @@
 [
  {
+  "title": "LEGO HARRY POTTER COLLECTION",
+  "post": 1552,
+  "date": "2027-01-01",
+  "ps4": 279000,
+  "ps5": 319000,
+  "editions": null,
+  "preorder": false,
+  "release_post": null,
+  "lang": "en",
+  "edition": "Standard",
+  "players": "1-2",
+  "notes": [],
+  "gameplay": "https://www.youtube.com/watch?v=KwZjOe8bb_o",
+  "id": "lego-harry-potter-collection"
+ },
+ {
+  "title": "DEAD BY DAYLIGHT",
+  "post": 1551,
+  "date": "2027-01-01",
+  "ps4": 279000,
+  "ps5": 279000,
+  "editions": null,
+  "preorder": false,
+  "release_post": null,
+  "lang": "en",
+  "edition": "Standard",
+  "players": "1-5 (онлайн)",
+  "notes": [],
+  "gameplay": "https://youtu.be/yRCoQgUNTxk",
+  "id": "dead-by-daylight"
+ },
+ {
   "title": "TITANFALL 2",
   "post": 1544,
   "date": "2026-12-31",

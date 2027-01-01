@@ -477,6 +477,12 @@
   "score": 1.0,
   "source": "steam"
  },
+ "dead-by-daylight": {
+  "appid": 381210,
+  "match": "Dead by Daylight",
+  "score": 1.0,
+  "source": "steam"
+ },
  "dead-island-2": {
   "appid": 934700,
   "match": "Dead Island 2",
@@ -994,6 +1000,12 @@
   "score": 1.0,
   "source": "wikipedia",
   "url": "https://upload.wikimedia.org/wikipedia/en/8/83/Lego_Batman_Legacy_of_the_Dark_Knight_cover_art.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+ },
+ "lego-harry-potter-collection": {
+  "appid": 2950340,
+  "match": "LEGO® Harry Potter™ Collection",
+  "score": 1.0,
+  "source": "steam"
  },
  "lego-marvel-super-heroes-2": {
   "appid": 647830,
