@@ -1091,7 +1091,7 @@
   }
   function tgNav() { // системная «Назад»: закрывает корзину, а на внутренних страницах ведёт назад
     const BB = window.Telegram?.WebApp?.BackButton; if (!BB) return;
-    const home = location.pathname === `${P}/` || location.pathname === P || location.pathname === '/';
+    const home = /^\/(ru\/?)?(catalog\/?)?$/.test(location.pathname); // каталог = вход из бота: стрелка закрывает приложение, а не уводит на главную
     (drawer?.classList.contains('is-open') || !home) ? BB.show() : BB.hide();
   }
   function tgInit() {
