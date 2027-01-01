@@ -548,9 +548,11 @@
     render();
   }
   const yesNo = (v, t) => `<span class="tag ${v === true ? 'ok' : v === false ? 'bad' : 'warn'}">${t} ${v === true ? 'да' : v === false ? 'нет' : 'проверяется'}</span>`;
+  // команда не участвует → вниз; выполнил всё → наверх; дальше по приглашённым, потом по остальным шагам
+  const konRank = (x) => (x.staff ? -1e9 : 0) + (x.done ? 1e6 : 0) + (x.inv || 0) * 10 + (x.sub === true) + (x.grp === true) + (x.insta ? 1 : 0);
   function konRows() {
     const q = konQ.trim().toLowerCase().replace(/^[@№]/, '');
-    const list = kon.rows.filter((x) => !q || [String(x.no), x.name, x.tg, x.insta].some((v) => String(v || '').toLowerCase().replace(/^@/, '').includes(q))).reverse();
+    const list = kon.rows.filter((x) => !q || [String(x.no), x.name, x.tg, x.insta].some((v) => String(v || '').toLowerCase().replace(/^@/, '').includes(q))).reverse().sort((a, b) => konRank(b) - konRank(a)); // от лучшего к худшему, при равенстве новые выше
     return list.map((x) => {
       const nick = String(x.tg || '').replace(/^@/, '');
       return `<section class="card kon"><div class="kon-h"><b>№${x.no}</b><span>${esc(x.name)}</span><span class="tag ${x.done ? 'ok' : ''}">${x.staff ? 'команда' : x.done ? 'всё выполнил' : 'не всё'}</span></div>
