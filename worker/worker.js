@@ -630,7 +630,7 @@ async function clientStart(env, msg, code) {
   const n = code && /^[a-z0-9]{8,32}$/.test(code) ? await env.STORE.get(`ordc:${code}`) : null;
   const raw = n && await env.STORE.get(`order:${n}`);
   if (!raw) {
-    if (!code || !/^[a-z0-9]{8,32}$/.test(code)) return clientHelp(env, chat, { lang });
+    if (!code || !/^[a-z0-9]{8,32}$/.test(code)) return clientWelcome(env, chat, { lang });
     // заявка могла ещё не дойти до этого узла Cloudflare (до минуты): даём кнопку повторной проверки
     return ordTg(env, 'sendMessage', { chat_id: chat,
       text: lang === 'uz' ? '⏳ Buyurtmangiz yuklanmoqda. Bir daqiqadan so‘ng pastdagi tugmani bosing.' : '⏳ Заявка ещё загружается. Нажмите кнопку ниже через минуту.',
@@ -644,12 +644,31 @@ async function clientStart(env, msg, code) {
   await ordTg(env, 'sendMessage', { chat_id: chat, text: clientConfirm(o, n), reply_markup: { inline_keyboard: [[{ text: L(o, 'write'), url: `${mgrOf(o)}?text=${encodeURIComponent(managerText(o, n))}` }]] } });
   if (first) await ordRender(env, n, o);
 }
+// Каталог в мини-приложении: кнопка слева от поля ввода у всех клиентов и первая кнопка приветствия (Наиль 1.01).
+const CAT_URL = { uz: 'https://psshop.uz/catalog/', ru: 'https://psshop.uz/ru/catalog/' };
+const catBtn = (uz) => ({ text: uz ? '🎮 Katalog' : '🎮 Каталог', web_app: { url: CAT_URL[uz ? 'uz' : 'ru'] }, style: 'primary' });
+const clientMenu = (env) => ordTg(env, 'setChatMenuButton', { menu_button: { type: 'web_app', text: 'Каталог', web_app: { url: CAT_URL.uz } } }); // язык страницы сайт выбирает сам по Telegram
+const MENU_V = 'katalog-1'; // сменили кнопку выше → сменить и это: поставится сама при первом сообщении боту
+async function clientMenuOnce(env) {
+  if (await env.STORE.get('orderbot:menu') === MENU_V) return;
+  if ((await clientMenu(env)).ok) await env.STORE.put('orderbot:menu', MENU_V);
+}
+const em = (id, c) => `<tg-emoji emoji-id="${id}">${c}</tg-emoji>`;
+async function clientWelcome(env, chat, o) { // /start: картинка, пара строк и кнопки
+  const uz = o.lang === 'uz', c = ngConf(env), now = Date.now(), ng = now >= c.start && now < c.draw;
+  const game = em('5276401738708987106', '🎮'), ok = em('5274154130783384489', '✅');
+  const text = uz ? `${game} <b>PS SHOP: PS4 va PS5 uchun o‘yinlar va obunalar</b>\n\n«Katalog» tugmasini bosing: narxlar, qidiruv va savat shu yerda, Telegram ichida ochiladi.\n\n${ok} Buyurtma tasdig‘i va holati shu chatga keladi.`
+    : `${game} <b>PS SHOP: игры и подписки для PS4 и PS5</b>\n\nНажмите «Каталог»: цены, поиск и корзина откроются прямо в Telegram.\n\n${ok} Подтверждение и статус заявки придут в этот чат.`;
+  const reply_markup = { inline_keyboard: [[catBtn(uz)], ...(ng ? [[{ text: uz ? '🎁 Yangi yil tanlovi' : '🎁 Новогодний конкурс', callback_data: 'go:konkurs' }]] : []), [{ text: L(o, 'write'), url: MANAGER }]] };
+  const r = await ordTg(env, 'sendPhoto', { chat_id: chat, photo: 'https://psshop.uz/static/img/bot-privet.jpg?v=1', caption: text, parse_mode: 'HTML', reply_markup });
+  if (!r.ok) await ordTg(env, 'sendMessage', { chat_id: chat, text: text.replace(/<[^>]+>/g, ''), reply_markup }); // картинка или значки не прошли: клиент всё равно получит меню
+}
 async function clientHelp(env, chat, o) {
   const uz = o.lang === 'uz';
   await ordTg(env, 'sendMessage', { chat_id: chat,
     text: uz ? 'Bu PS SHOP buyurtmalar boti. Bu yerga saytdagi buyurtmangiz tasdig‘i va holati keladi. Savollar bo‘lsa, menejerga yozing.'
       : 'Это бот заказов PS SHOP. Сюда приходит подтверждение и статус вашей заявки с сайта. По любым вопросам напишите менеджеру.',
-    reply_markup: { inline_keyboard: [[{ text: uz ? '🎮 Do‘kon' : '🎮 Магазин', web_app: { url: uz ? 'https://psshop.uz/' : 'https://psshop.uz/ru/' } }], [{ text: L(o, 'write'), url: MANAGER }], [{ text: L(o, 'site'), url: uz ? 'https://psshop.uz/' : 'https://psshop.uz/ru/' }]] } });
+    reply_markup: { inline_keyboard: [[catBtn(uz)], [{ text: L(o, 'write'), url: MANAGER }], [{ text: L(o, 'site'), url: uz ? 'https://psshop.uz/' : 'https://psshop.uz/ru/' }]] } });
 }
 async function setOrderStatus(env, n, key, paid, meta = {}) {
   const raw = await env.STORE.get(`order:${n}`);
@@ -711,8 +730,13 @@ async function handleOrderBot(req, env, ctx) {
     const own = (x) => ({ ...x, chat: { ...x.chat, id: WG_OWNER } });   // заявки узнают Наиля по номеру чата
     u = u.message ? { ...u, message: own(u.message) } : { ...u, callback_query: { ...u.callback_query, message: own(u.callback_query.message) } };
   }
+  if (!env.WG) await clientMenuOnce(env).catch(() => {});
   const owner = String(env.CHAT_ID);
-  const q = u.callback_query;
+  let q = u.callback_query;
+  if (!env.WG && q?.data === 'go:konkurs' && q.message?.chat?.type === 'private') { // «Конкурс» в приветствии = то же, что ссылка ?start=konkurs
+    await ordTg(env, 'answerCallbackQuery', { callback_query_id: q.id });
+    u = { message: { chat: q.message.chat, from: q.from, text: '/start konkurs' } }; q = null;
+  }
   const ng = () => konkursBot(env, u, { authCall, postToken: botToken, saveClient, normPhone });
   if (!env.WG && !u.message?.contact && await ng()) return new Response('ok'); // новогодний конкурс
   if (q) {
@@ -888,8 +912,8 @@ async function handleMaxQueue(req, env) {
 // после смены статуса приложение показывает ответ сервера (overlay), а запись в списке сравнивается по времени u.
 const OA_IDX = 'oa:idx', OA_TTL = 6 * 3600 * 1000, OA_MAX = 300, DAY_MS = 86400000;
 async function ownerPanel(env, chat, origin) {
-  // кнопка слева от поля ввода: у покупателей «Магазин», у Наиля «Заявки» (ставится при каждом его /start, повтор безвреден)
-  await ordTg(env, 'setChatMenuButton', { menu_button: { type: 'web_app', text: '🎮 Магазин', web_app: { url: 'https://psshop.uz/' } } }).catch(() => {});
+  // кнопка слева от поля ввода: у покупателей «Каталог», у Наиля «Заявки» (ставится при каждом его /start, повтор безвреден)
+  await clientMenu(env).catch(() => {});
   await ordTg(env, 'setChatMenuButton', { chat_id: chat, menu_button: { type: 'web_app', text: '📋 Заявки', web_app: { url: `${origin}/orderapp` } } }).catch(() => {});
   await ordTg(env, 'sendMessage', { chat_id: chat, text: '📋 Заявки, цифры и задачи Сайтеру — в приложении ниже.',
     reply_markup: { inline_keyboard: [[{ text: '📋 Заявки', web_app: { url: `${origin}/orderapp` } }], [{ text: '🎧 Макс', callback_data: 'mx:show' }], [{ text: '🎮 Магазин', web_app: { url: 'https://psshop.uz/ru/' } }]] } });

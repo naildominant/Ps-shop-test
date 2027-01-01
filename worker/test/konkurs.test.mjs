@@ -169,6 +169,7 @@ test('бот: участие в одно нажатие, прогресс, со�
     const contact = (user_id) => upd({ message: { from, chat, contact: { user_id, phone_number: '998901234567' } } });
     let s = await upd({ message: { from, chat, text: '/start konkurs' } });
     assert.match(s[0].text, /5 призов/); assert.equal(s[0].reply_markup.inline_keyboard[0][0].callback_data, 'ng:join');
+    s = await btn('go:konkurs'); assert.ok(s.some((x) => x.m === 'answerCallbackQuery')); assert.ok(s.some((x) => x.m === 'sendMessage' && /5 призов/.test(x.text)), 'кнопка «Конкурс» из приветствия');
     s = await btn('ng:join'); assert.ok(s[0].reply_markup.keyboard[0][0].request_contact);
     s = await contact(99); assert.ok(!s.some((x) => /Вы участвуете/.test(x.text || '')), 'чужой номер не подходит');
     s = await contact(21); assert.ok(s.some((x) => /Вы участвуете/.test(x.text) && /0 из 10/.test(x.text)));

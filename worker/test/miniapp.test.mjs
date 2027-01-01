@@ -61,14 +61,43 @@ test('покупатель не писал боту (Telegram отказал): l
 });
 
 /* ---------- бот ---------- */
-test('/start без кода: у покупателя кнопка web_app «Магазин», у узбека «Do‘kon»', async () => {
+const SEC = { 'X-Telegram-Bot-Api-Secret-Token': 'sec' };
+const botMsg = (text, lc = 'ru') => post('/orderbot', { message: { chat: { id: BUYER, type: 'private' }, from: { id: BUYER, language_code: lc }, text } }, SEC);
+const rows = (b) => b.reply_markup.inline_keyboard.map((x) => x[0]);
+test('/start без кода: картинка, «Каталог» в мини-приложении, конкурс и менеджер; у узбека на узбекском', async () => {
+  const tg = mockTelegram(); const env = makeEnv({ NG_START: '2020-01-01T00:00:00Z', NG_DRAW: '2099-01-01T00:00:00Z' }); env.STORE.m.set('orderbot:secret', 'sec');
+  try {
+    for (const [lc, label, url] of [['ru', '🎮 Каталог', 'https://psshop.uz/ru/catalog/'], ['uz', '🎮 Katalog', 'https://psshop.uz/catalog/']]) {
+      tg.calls.length = 0;
+      await fx(botMsg('/start', lc), env);
+      const c = tg.calls.filter((x) => x.method === 'sendPhoto'); assert.equal(c.length, 1); assert.equal(tg.sent(BUYER).length, 0);
+      const b = rows(c[0].body); assert.equal(b[0].text, label); assert.equal(b[0].web_app.url, url);
+      assert.equal(b[1].callback_data, 'go:konkurs'); assert.match(b[2].url, /^https:\/\/t\.me\//); assert.ok(!c[0].body.caption.includes('—'));
+    }
+  } finally { tg.restore(); }
+});
+test('после колеса кнопки конкурса в приветствии нет', async () => {
+  const tg = mockTelegram(); const env = makeEnv({ NG_START: '2020-01-01T00:00:00Z', NG_DRAW: '2020-01-02T00:00:00Z' }); env.STORE.m.set('orderbot:secret', 'sec');
+  try {
+    await fx(botMsg('/start'), env);
+    assert.equal(JSON.stringify(tg.calls).includes('go:konkurs'), false);
+  } finally { tg.restore(); }
+});
+test('картинка не отправилась: клиент получает то же меню текстом', async () => {
+  const tg = mockTelegram(); const env = makeEnv(); env.STORE.m.set('orderbot:secret', 'sec');
+  const inner = globalThis.fetch;
+  globalThis.fetch = async (u, o) => (String(u).endsWith('/sendPhoto') ? new Response(JSON.stringify({ ok: false })) : inner(u, o));
+  try {
+    await fx(botMsg('/start'), env);
+    const m = tg.sent(BUYER); assert.equal(m.length, 1); assert.equal(rows(m[0].body)[0].text, '🎮 Каталог'); assert.ok(!/[<>]/.test(m[0].body.text));
+  } finally { tg.restore(); }
+});
+test('кнопка меню «Каталог» ставится всем один раз', async () => {
   const tg = mockTelegram(); const env = makeEnv(); env.STORE.m.set('orderbot:secret', 'sec');
   try {
-    for (const [lc, label, url] of [['ru', '🎮 Магазин', 'https://psshop.uz/ru/'], ['uz', '🎮 Do‘kon', 'https://psshop.uz/']]) {
-      tg.calls.length = 0;
-      await fx(post('/orderbot', { message: { chat: { id: BUYER, type: 'private' }, from: { id: BUYER, language_code: lc }, text: '/start' } }, { 'X-Telegram-Bot-Api-Secret-Token': 'sec' }), env);
-      const b = tg.sent(BUYER)[0].body.reply_markup.inline_keyboard[0][0]; assert.equal(b.text, label); assert.equal(b.web_app.url, url);
-    }
+    await fx(botMsg('/start'), env); await fx(botMsg('привет'), env);
+    const c = tg.calls.filter((x) => x.method === 'setChatMenuButton'); assert.equal(c.length, 1);
+    assert.equal(c[0].body.chat_id, undefined); assert.equal(c[0].body.menu_button.text, 'Каталог'); assert.equal(c[0].body.menu_button.web_app.url, 'https://psshop.uz/catalog/');
   } finally { tg.restore(); }
 });
 test('/start у Наиля: кнопка «Заявки» на /orderapp; со старым кодом всё по-старому', async () => {
