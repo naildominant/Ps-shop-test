@@ -326,18 +326,6 @@ export async function konkursBot(env, u, { authCall, postToken, saveClient, norm
 }
 
 const PROMO = '<b>Жми кнопку для участия</b> 👇';
-// пост с живыми цифрами (Наиль 1.01): сколько участвует и 5 призов на всех
-export const chancePost = (total) => `🎁 <b>НОВОГОДНИЙ КОНКУРС PS SHOP</b>
-
-🏆 Победителей: <b>${PRIZES.length}</b>
-👥 Сейчас участвует: <b>${total}</b>
-🎯 Шанс выиграть: <b>${String(Math.min(100, Math.round(PRIZES.length / Math.max(total, 1) * 1000) / 10)).replace('.', ',')}%</b>
-
-🔄 Выиграл игру, а она уже есть? Обменяем на другую такой же цены или дешевле.
-
-📆 Колесо 5 января в 21:00.
-
-<b>Участвуй</b> 👇`;
 export async function handleKonkurs(req, env, h, { authCall, agentAuth, postToken }) {
   const url = new URL(req.url), op = url.pathname.slice('/konkurs/'.length), c = conf(env);
   const out = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...h } });
@@ -390,7 +378,9 @@ export async function handleKonkurs(req, env, h, { authCall, agentAuth, postToke
   }
   if (op === 'promo') { // образец рассылки с кнопкой: бот присылает его только владельцу, дальше пересылает наш скрипт
     if (!(await agentAuth(req, env))) return out({ error: 'forbidden' }, 403);
-    const r = await bot(env.BOT_TOKEN, 'sendPhoto', { chat_id: env.CHAT_ID, photo: `https://psshop.uz/static/img/ng-lichka.jpg?v=${String(d.v || 1).replace(/\W/g, '')}`, caption: d.post === true ? chancePost((await call({ a: 'public' })).total) : PROMO, parse_mode: 'HTML',
+    // d.caption: пример поста; {N} = сколько участвует сейчас
+    const caption = typeof d.caption === 'string' ? d.caption.slice(0, 3000).replace('{N}', String((await call({ a: 'public' })).total)) : PROMO;
+    const r = await bot(env.BOT_TOKEN, 'sendPhoto', { chat_id: env.CHAT_ID, photo: `https://psshop.uz/static/img/${d.img === 'ng-itogi' ? 'ng-itogi' : 'ng-lichka'}.jpg?v=${String(d.v || 1).replace(/\W/g, '')}`, caption, parse_mode: 'HTML',
       reply_markup: { inline_keyboard: [[{ text: '🎁 УЧАСТВОВАТЬ', url: 'https://t.me/psshop_zayavki_bot?start=konkurs' }]] } });
     return out({ ok: !!r.ok, id: r.result?.message_id || 0, err: r.ok ? '' : String(r.description || '').slice(0, 120) });
   }
