@@ -325,6 +325,7 @@ export async function konkursBot(env, u, { authCall, postToken, saveClient, norm
   return true;
 }
 
+const PROMO = '<b>Жми кнопку для участия</b> 👇';
 export async function handleKonkurs(req, env, h, { authCall, agentAuth, postToken }) {
   const url = new URL(req.url), op = url.pathname.slice('/konkurs/'.length), c = conf(env);
   const out = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...h } });
@@ -374,6 +375,12 @@ export async function handleKonkurs(req, env, h, { authCall, agentAuth, postToke
       res.push({ no: v.no, inv: v.inv, sub: v.sub, insta: !!v.insta, grp: v.grp, link: !!v.link, sent: r ? !!r.ok : null, err: r && !r.ok ? String(r.description || '').slice(0, 80) : '' });
     }
     return out({ ok: true, rows: res });
+  }
+  if (op === 'promo') { // образец рассылки с кнопкой: бот присылает его только владельцу, дальше пересылает наш скрипт
+    if (!(await agentAuth(req, env))) return out({ error: 'forbidden' }, 403);
+    const r = await bot(env.BOT_TOKEN, 'sendPhoto', { chat_id: env.CHAT_ID, photo: `https://psshop.uz/static/img/ng-lichka.jpg?v=${String(d.v || 1).replace(/\W/g, '')}`, caption: PROMO, parse_mode: 'HTML',
+      reply_markup: { inline_keyboard: [[{ text: '🎁 УЧАСТВОВАТЬ', url: 'https://t.me/psshop_zayavki_bot?start=konkurs' }]] } });
+    return out({ ok: !!r.ok, id: r.result?.message_id || 0, err: r.ok ? '' : String(r.description || '').slice(0, 120) });
   }
   const allowed = (env.ALLOWED || '').split(',').map((x) => x.trim()).filter(Boolean);
   if (!allowed.includes(req.headers.get('Origin') || '') || !['me', 'join', 'reset'].includes(op)) return out({ error: 'forbidden' }, 403);
