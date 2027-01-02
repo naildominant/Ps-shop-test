@@ -751,6 +751,13 @@ def page_home(games):
 </section>'''
     # Главная 02.01.2027 по рисунку Наиля: баннер GTA 6, 4 раздела + Prime, отзывы, Акции / Хиты / Новинки, подписка.
     if gta:
+        # действует скидка на Ultimate: на баннере старая цена зачёркнута, новая и срок (Наиль 02.01)
+        uo = next((x for x in gta['opts'] if x['key'] == ult['name']), {})
+        hx_sale, hx_price = '', f'<span class="num">{money(gta["min"])}</span> <small>сум</small>'
+        if uo.get('old') and gta.get('promo_until'):
+            end = gta['promo_until']
+            hx_sale = f'      <p class="hx-sale"><b>Скидка −{money(uo["old"] - uo["price"])} сум</b> <span>на Ultimate до {end.day} {MONTHS[end.month - 1]}</span></p>\n'
+            hx_price = f'<s>{money(uo["old"])}</s> <span class="num">{money(uo["price"])}</span> <small>сум</small>'
         hero = f'''<section class="wrap hx-wrap">
   <div class="hx" id="gta">
     <div class="hx-art">
@@ -761,9 +768,9 @@ def page_home(games):
       <img class="hx-logo" src="/static/img/home/gta6-logo.webp" alt="GTA VI" width="200" height="155">
       <h1 class="hx-h">Установим любую игру на твой PlayStation</h1>
       <p class="hx-sub">GTA VI уже вышла. Подключим дистанционно, консоль никуда везти не нужно. Гарантия и поддержка 24/7.</p>
-      <div class="hx-buy">
+{hx_sale}      <div class="hx-buy">
         <button class="btn btn-main" type="button" data-order="{gta['id']}" data-opt="{ult['name']}">Оформить GTA VI</button>
-        <a class="btn btn-ghost" href="/game/{gta['id']}/"><span class="num">{money(gta['min'])}</span> <small>сум</small></a>
+        <a class="btn btn-ghost" href="/game/{gta['id']}/">{hx_price}</a>
       </div>
     </div>
   </div>
@@ -1607,6 +1614,10 @@ def to_uz(page):
         keep[f'@@K{len(keep)}@@'] = block
         return f'@@K{len(keep) - 1}@@'
     page = re.sub(r'<script.*?</script>|<article class="rev.*?</article>', hold, page, flags=re.S)
+    # скидка на баннере главной: сумма и срок по-узбекски
+    oy = dict(zip(MONTHS, 'yanvar fevral mart aprel may iyun iyul avgust sentabr oktabr noyabr dekabr'.split()))
+    page = re.sub(r'<b>Скидка −([\d\s\xa0\u202f]+) сум</b> <span>на Ultimate до (\d+) (\w+)</span>',
+                  lambda m: f'<b>−{m[1]} so‘m chegirma</b> <span>Ultimate uchun, {m[2]}-{oy.get(m[3], m[3])}gacha</span>', page)
     # «от 229 000 сум» -> «229 000 so‘m dan»: по-узбекски «от» ставится после числа
     page = re.sub(r'<span class="from">от</span>((?:<s>[^<]*</s>)?[^<]*)<small>сум</small>', r'\1<small>so‘m dan</small>', page)
     page = re.sub(r'<span class="num">от ([^<]+)</span> <small style="display:inline">сум</small>', r'<span class="num">\1</span> <small style="display:inline">so‘m dan</small>', page)

@@ -1410,3 +1410,8 @@ span.fx { font: 700 18px/1 system-ui, sans-serif; }
 /* подпись на баннере читается и поверх героев */
 .hx-sub { color: #e4e1ff; text-shadow: 0 1px 3px rgba(8, 6, 26, .95), 0 0 16px rgba(8, 6, 26, .9); }
 .hx-h { text-shadow: 0 4px 24px rgba(8, 6, 26, .6); }
+
+/* скидка на баннере: старая цена зачёркнута, срок акции */
+.hx-sale { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: -6px 0 14px; font-size: 14px; font-weight: 600; }
+.hx-sale b { padding: 6px 12px; border-radius: 999px; color: #fff; background: linear-gradient(135deg, #ff4d7d, #ff7a45); box-shadow: 0 6px 18px rgba(255, 85, 120, .4); white-space: nowrap; }
+.hx-buy .btn-ghost s { margin-right: 8px; color: var(--muted); font-size: 13px; text-decoration-color: #ff6b7d; text-decoration-thickness: 2px; }
