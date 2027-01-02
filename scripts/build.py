@@ -790,8 +790,10 @@ def page_catalog(games):
         chips = [c for c in chips if c[0] != 'pre']
     chip_html = ''.join(f'<button class="chip" data-f="{k}" aria-pressed="{"true" if not k else "false"}">{l}</button>' for k, l in chips)
     first = ''.join(card(g, lazy=i >= 6) for i, g in enumerate(games[:24]))
+    fan = ([g for g in games if g['id'] == 'grand-theft-auto-vi'] + [g for g in games if g.get('hit') and g['id'] != 'grand-theft-auto-vi'])[:3]
     body = f'''<div class="wrap">
-  <div class="page-head"><h1>Каталог игр</h1><p>Все игры из нашего канала с актуальными ценами для PS4 и PS5.</p></div>
+  <div class="page-head cat-hero"><div><h1>Каталог игр</h1><p>Все игры из нашего канала с актуальными ценами для PS4 и PS5.</p></div>
+    <div class="cat-fan" aria-hidden="true">{''.join(f'<img src="/static/covers/sm/{g["id"]}.webp" alt="" width="150" height="200">' for g in fan)}</div></div>
   {deal2_strip('#list')}
   <div class="toolbar" id="list">
     <div class="chips" id="chips" role="group" aria-label="Фильтры">{chip_html}</div>
@@ -874,7 +876,11 @@ def page_game(g, games):
     if g['vr']:
         notes.append('Для игры нужен шлем PS VR / PS VR2.')
     same = similar_games(g, games)
-    gameplay = f'<a class="link-quiet" href="{E(g["gameplay"])}" target="_blank" rel="noopener" data-track="gameplay">{icon("play")}Геймплей</a>' if g.get('gameplay') else ''
+    yt = re.search(r'(?:v=|youtu\.be/|shorts/)([\w-]{11})', g.get('gameplay') or '')
+    gameplay = f'<a class="link-quiet" href="{E(g["gameplay"])}" target="_blank" rel="noopener" data-track="gameplay">{icon("play")}Геймплей</a>' if g.get('gameplay') and not yt else ''
+    trailer = f'''<a class="game-trailer" href="{E(g["gameplay"])}" target="_blank" rel="noopener" data-track="gameplay">
+        <img src="https://i.ytimg.com/vi/{yt.group(1)}/hqdefault.jpg" alt="" width="480" height="360" loading="lazy">
+        <span class="gt-play">{icon("play")}</span><b>Смотреть геймплей</b></a>''' if yt else ''
     body = f'''<div class="game">
   <div class="game-bg" style="background-image:url('/static/covers/{g['id']}.webp')"></div>
   <div class="wrap game-in">
@@ -896,6 +902,7 @@ def page_game(g, games):
       </div>
       <div class="facts">{''.join(f'<div class="fact"><span>{k}</span><b>{E(v)}</b></div>' for k, v in facts)}</div>
       {''.join(f'<p class="note">{n}</p>' for n in notes)}
+      {trailer}
       <div class="game-links">{gameplay}<a class="link-quiet" href="{CONTACTS['channel']}/{g['post']}" target="_blank" rel="noopener">{icon('tg')}Пост в канале</a></div>
     </div>
   </div>

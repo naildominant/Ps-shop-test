@@ -287,6 +287,7 @@ UZ.update({
     'Сотни игр по подписке, онлайн с друзьями и облачные сохранения. Есть Extra, Deluxe и EA Play.': 'Obuna bo‘yicha yuzlab o‘yinlar, do‘stlar bilan onlayn va bulutli saqlash. Extra, Deluxe va EA Play ham bor.',
     'сум / месяц': 'so‘m / oy',
     'Выбрать подписку': 'Obunani tanlash',
+    'Смотреть геймплей': 'Geympleyni ko‘rish',
 })
 PATTERNS.insert(0, (r'^(\d+) игр для PS4 и PS5$', r'PS4 va PS5 uchun \1 ta o‘yin'))
 PATTERNS.insert(0, (r'^PS5 от \$(\d+), DualSense от \$(\d+)\. Оригинал, доставка по Ташкенту бесплатно\.$', r'PS5 $\1 dan, DualSense $\2 dan. Original, Toshkent bo‘ylab yetkazib berish bepul.'))
