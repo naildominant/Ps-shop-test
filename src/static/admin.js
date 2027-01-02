@@ -345,7 +345,7 @@
       <section class="card"><h2>История</h2>${log ? `<table><tr><th>Когда</th><th>Где</th><th>Что изменилось</th></tr>${log}</table>` : '<div class="empty">Изменений пока не было</div>'}</section>`}`;
   }
   // прошлая продажа из переписки: статус не меняется, показываем откуда цена и сколько стоила у поставщика
-  const histNote = (o) => `<p class="muted">Прошлая продажа, восстановлена из переписки. Цена: ${esc(o.src || 'не найдена')}.${o.costUsdt || o.costRub ? ` Себестоимость у поставщика: ${[o.costUsdt ? `${Number(o.costUsdt).toLocaleString('ru-RU')} USDT` : '', o.costRub ? `${num(o.costRub)} RUB` : ''].filter(Boolean).join(' ≈ ')}.` : ''}</p>`;
+  const histNote = (o) => `<p class="muted">Прошлая продажа, восстановлена из переписки.${o.guess ? ' Клиент определён по визиту в этот день, не по логину: проверьте.' : ''} Цена: ${esc(o.src || 'не найдена')}.${o.costUsdt || o.costRub ? ` Себестоимость у поставщика: ${[o.costUsdt ? `${Number(o.costUsdt).toLocaleString('ru-RU')} USDT` : '', o.costRub ? `${num(o.costRub)} RUB` : ''].filter(Boolean).join(' ≈ ')}.` : ''}</p>`;
 
   /* ---------- клиенты ---------- */
   // зарегистрировался — лид; есть хоть одна купленная заявка — клиент
