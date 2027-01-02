@@ -1391,14 +1391,10 @@ body { background-attachment: scroll; }
 
 /* Живые мелочи (Наиль 02.01): только transform и opacity, чтобы листалось плавно */
 @media (prefers-reduced-motion: no-preference) {
-  /* Джейсон и Люсия делают шаг из картинки и «дышат» */
-  .hx-art .hx-fg img { transform-origin: 66% 100%; will-change: transform; animation: hx-step 1.5s cubic-bezier(.2, .8, .2, 1) .2s both, hx-breathe 7s ease-in-out 1.7s infinite alternate; }
   /* герои на странице подписок парят */
   .subs-head img { animation: hero-float 6s ease-in-out infinite alternate; }
   .subs-head img ~ img { animation-delay: -3s; }
 }
-@keyframes hx-step { from { transform: scale(1); } to { transform: scale(1.028); } }
-@keyframes hx-breathe { from { transform: scale(1.028); } to { transform: scale(1.043); } }
 @keyframes hero-float { from { translate: 0 0; } to { translate: 0 -10px; } }
 /* карточка игры наклоняется за мышкой, по обложке скользит блик */
 .card-img { position: relative; }
