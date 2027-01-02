@@ -160,3 +160,7 @@
 - 31.12 ~14:50: чек-лист из 4 шагов на /konkurs и раздел «Конкурс» в /admin (#konkurs, только владелец, только просмотр) выложены. Участников в админке отдаёт /auth/admKonkurs.
 
 - 31.12 конкурс №258: тест для владельца выложен (кнопка 147). Вход: админка → «Конкурс» → «Проверить самому (тест)» (/konkurs/?test=1). Запись ng:test отдельно от участников, ссылка группы «ng test», пробное колесо только в браузере.
+
+## 02.01.2027 New homepage from owner's paper sketch (preview, NOT live)
+- Branch `sayt/home-redesign` (84e9928): page_home rebuilt — GTA 6 cinematic hero (PS official art in src/static/img/home/), 4 tiles (Каталог/Подписки/Акции/Конкурс) + Prime card, reviews wall, shelves Акции/Хиты/Новинки, PS Plus block, Предзаказы. CSS block «Главная 02.01.2027» at end of styles.css; uz strings in i18n_uz.py.
+- Owner: «наша стилистика», reviews from TG group. Live only after owner's separate «да» → merge to main.
