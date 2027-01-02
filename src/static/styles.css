@@ -1237,3 +1237,44 @@ body:has(> .cookie) .chat-fab { visibility: hidden; } /* кнопка чата �
 }
 .game { overflow-x: clip; }
 .game-in > div { min-width: 0; }
+
+/* ---------- Liquid glass 02.01.2027 (Наиль: «добавь liquid glass») ----------
+   Стекло: прозрачная заливка + сильное размытие фона + блик сверху слева + светлая кромка сверху и тёмная снизу. Только CSS, работает в Safari на iPhone. */
+:root {
+  --lg-fill: rgba(40, 32, 110, .28);
+  --lg-sheen: radial-gradient(140% 70% at 18% 0%, rgba(255, 255, 255, .16), rgba(255, 255, 255, 0) 55%), linear-gradient(160deg, rgba(255, 255, 255, .08), rgba(255, 255, 255, 0) 45%, rgba(255, 255, 255, .03));
+  --lg-edge: rgba(255, 255, 255, .16);
+  --lg-blur: blur(24px) saturate(185%) brightness(1.05);
+  --lg-shade: inset 0 1px 0 rgba(255, 255, 255, .32), inset 1px 0 0 rgba(255, 255, 255, .10), inset -1px 0 0 rgba(255, 255, 255, .05), inset 0 -1px 0 rgba(0, 0, 0, .25), 0 12px 32px rgba(3, 2, 14, .38);
+}
+.glass, .hub-tile, .buy, .opt, .chip, .icon-btn, .search input, .prime-pill, .btn:not(.btn-main, .btn-gold, .sub-list, .is-in, .main), .select, .deal2, .page-head.lg, .fact-card {
+  background: var(--lg-sheen), var(--lg-fill);
+  border: 1px solid var(--lg-edge);
+  backdrop-filter: var(--lg-blur); -webkit-backdrop-filter: var(--lg-blur);
+  box-shadow: var(--lg-shade);
+}
+.chip, .icon-btn, .btn:not(.btn-main, .btn-gold, .sub-list, .is-in, .main), .opt { transition: transform .18s var(--ease), background .2s, border-color .2s, box-shadow .2s; }
+.chip:hover, .icon-btn:hover, .btn:not(.btn-main, .btn-gold, .sub-list, .is-in, .main):hover, .opt:hover { border-color: rgba(255, 255, 255, .32); box-shadow: var(--lg-shade), 0 0 0 4px rgba(150, 120, 255, .10); }
+.chip:active, .icon-btn:active, .opt:active { transform: scale(.96); }
+/* выбранное — то же стекло, подсвеченное изнутри цветом бренда */
+.chip[aria-pressed="true"], .opt[aria-checked="true"] { background: var(--lg-sheen), linear-gradient(120deg, rgba(195, 92, 255, .55), rgba(106, 85, 255, .45) 50%, rgba(43, 200, 255, .45)); border: 1px solid rgba(255, 255, 255, .38); color: #fff; }
+/* цветные кнопки: стеклянный блик поверх градиента */
+.btn-main, .btn-gold { position: relative; overflow: hidden; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), inset 0 -10px 18px rgba(0, 0, 0, .14), 0 10px 30px rgba(110, 80, 255, .42); }
+.btn-gold { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), inset 0 -10px 18px rgba(120, 60, 0, .18), 0 10px 30px rgba(240, 180, 60, .35); }
+.btn-main::after, .btn-gold::after { content: ""; position: absolute; inset: 1px 1px 50% 1px; border-radius: 999px 999px 40% 40% / 999px 999px 18px 18px; background: linear-gradient(rgba(255, 255, 255, .32), rgba(255, 255, 255, 0)); pointer-events: none; }
+/* шапка и корзина: плавающее стекло */
+.top { background: linear-gradient(rgba(12, 10, 40, .45), rgba(12, 10, 40, .30)); backdrop-filter: var(--lg-blur); -webkit-backdrop-filter: var(--lg-blur); border-bottom: 1px solid rgba(255, 255, 255, .10); box-shadow: inset 0 -1px 0 rgba(255, 255, 255, .04), 0 8px 24px rgba(3, 2, 14, .25); }
+.nav a[aria-current="page"] { background: var(--lg-sheen), rgba(150, 130, 255, .20); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28); }
+.drawer { background: var(--lg-sheen), rgba(18, 14, 52, .72); backdrop-filter: blur(30px) saturate(180%); -webkit-backdrop-filter: blur(30px) saturate(180%); border-left: 1px solid rgba(255, 255, 255, .16); }
+.hub-prime, .subx, .cat-hero, .hx { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 18px 50px rgba(3, 2, 14, .45); }
+.card-add { background: var(--lg-sheen), rgba(20, 16, 60, .45); backdrop-filter: blur(14px) saturate(180%); -webkit-backdrop-filter: blur(14px) saturate(180%); border: 1px solid rgba(255, 255, 255, .28); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35); }
+
+/* шапки остальных страниц — как у каталога */
+.page-head.lg { position: relative; overflow: hidden; isolation: isolate; margin-top: 18px; margin-bottom: 18px; padding: clamp(22px, 3.4vw, 40px); border-radius: var(--r-lg); }
+.page-head.lg::before { content: ""; position: absolute; z-index: -1; right: -60px; top: -80px; width: 340px; height: 340px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, rgba(195, 92, 255, .55), rgba(106, 85, 255, .25) 45%, transparent 70%); filter: blur(10px); }
+.page-head.lg::after { content: ""; position: absolute; z-index: -1; right: 8%; bottom: -60px; width: 200px; height: 200px; border-radius: 50%; background: radial-gradient(circle, rgba(43, 200, 255, .35), transparent 70%); }
+.page-head.lg + .deal2 { margin-top: 0; }
+@media (prefers-reduced-transparency: reduce) {
+  .glass, .hub-tile, .buy, .opt, .chip, .icon-btn, .search input, .btn:not(.btn-main, .btn-gold, .sub-list, .is-in, .main), .top, .drawer { backdrop-filter: none; -webkit-backdrop-filter: none; background: #15113a; }
+}
