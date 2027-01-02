@@ -1,18 +1,14 @@
 {
- "date": "2027-01-01",
- "id": "ghost-of-tsushima",
- "title": "GHOST OF TSUSHIMA",
+ "date": "2027-01-02",
+ "id": "marvel-s-wolverine-deluxe",
+ "title": "MARVEL’S WOLVERINE DELUXE",
  "pct": 30,
- "until": "2027-01-02T03:00:00+05:00",
- "post": 1553,
+ "until": "2027-01-03T03:00:00+05:00",
+ "post": 1559,
  "prices": {
-  "PS4": [
-   249000,
-   174000
-  ],
   "PS5": [
-   249000,
-   174000
+   579000,
+   405000
   ]
  }
 }
