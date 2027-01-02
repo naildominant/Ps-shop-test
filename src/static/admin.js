@@ -73,7 +73,7 @@
     const ok = xs.filter(sold);
     const revenue = xs.reduce((s, o) => s + paid(o), 0);
     return { xs, revenue, orders: xs.length, bought: ok.length,
-      clients: new Set(xs.map((o) => phoneKey(o.contact))).size, avg: ok.length ? revenue / ok.length : 0,
+      clients: new Set(xs.map((o) => o.ck || phoneKey(o.contact))).size, avg: ok.length ? revenue / ok.length : 0,
       items: ok.reduce((s, o) => s + o.items.length, 0), refused: xs.filter((o) => o.st === 'no').length };
   }
   const PERIODS = { today: 'Сегодня', yest: 'Вчера', d7: '7 дней', d30: '30 дней' };
@@ -303,7 +303,7 @@
 
   /* ---------- заказы ---------- */
   const tag = (st) => `<span class="tag ${(ST[st] || ST[''])[1]}">${(ST[st] || ST[''])[0]}</span>`;
-  const sumOf = (o) => (o.prime ? (o.paidUsd ? `$${num(o.paidUsd)}` : o.usd ? `от $${num(o.usd)}` : 'Prime') : money(o.st === 'disc' ? o.paid : o.total));
+  const sumOf = (o) => (o.prime ? (o.paidUsd ? `$${num(o.paidUsd)}` : o.usd ? `от $${num(o.usd)}` : 'Prime') : o.hist && !o.total ? '—' : money(o.st === 'disc' ? o.paid : o.total));
   function orderTable(list, empty) {
     return `<table><tr><th>№</th><th>Время</th><th>Клиент</th><th>Тип</th><th>Сумма</th><th>Оплата</th><th>Статус</th></tr>
       ${list.map((o) => `<tr><td><a href="#orders/${o.n}">${esc(o.no)}</a></td><td>${when(o.t)}</td><td>${esc(o.name)}<br><span class="muted">${esc(o.contact)}</span></td><td>${o.prime ? 'Prime' : esc(o.console || 'PS')}</td><td>${sumOf(o)}</td><td>${esc(o.pay || '—')}</td><td>${tag(o.st)}</td></tr>`).join('') || `<tr><td colspan="7" class="muted">${empty}</td></tr>`}</table>`;
@@ -338,12 +338,14 @@
     return `<a href="#orders">← Заказы</a><h1>Заказ №${esc(o.no)} · ${tag(o.st)}</h1>
       <section class="card"><h2>${esc(o.name || 'Без имени')}</h2><p>${phone.length >= 7 ? `<a href="tel:${phone}">${esc(o.contact)}</a>` : esc(o.contact)}</p><p class="muted">${o.prime ? 'Prime' : esc(o.console)} · ${when(o.t)}</p>
         <table class="items"><tr><th>Товар</th><th>Цена</th></tr>${o.items.map(([t, v, p]) => `<tr><td>${esc(t)}${v ? `<br><span class="muted">${esc(v)}</span>` : ''}</td><td>${p ? money(p) : '—'}</td></tr>`).join('')}<tr><td><b>Итого</b></td><td><b>${sumOf(o)}</b></td></tr></table>
-        <label for="pay">Чем оплатил</label><select id="pay" data-pay="${o.n}"><option value="">Не отмечено</option>${PAYS.map((p) => `<option ${p === o.pay ? 'selected' : ''}>${p}</option>`).join('')}</select></section>
+        ${o.hist ? histNote(o) + '</section>' : `<label for="pay">Чем оплатил</label><select id="pay" data-pay="${o.n}"><option value="">Не отмечено</option>${PAYS.map((p) => `<option ${p === o.pay ? 'selected' : ''}>${p}</option>`).join('')}</select></section>
       <section class="card"><h2>Статус</h2><div class="filters">${['wait', 'buy', 'disc', 'no'].filter((k) => k !== 'disc' || !o.prime).map((k) => `<button type="button" class="${k === 'no' ? 'bad' : k === o.st ? '' : 'sec'}" data-st="${k}" data-n="${o.n}">${ST[k][0]}</button>`).join('')}</div>
         <p class="muted">${o.cl ? 'Клиент есть в боте: при смене статуса ему придёт сообщение, как из бота заявок.' : 'Клиента нет в боте: сообщение ему не придёт.'}</p></section>
       ${o.prime ? deliveryCard(o) : ''}
-      <section class="card"><h2>История</h2>${log ? `<table><tr><th>Когда</th><th>Где</th><th>Что изменилось</th></tr>${log}</table>` : '<div class="empty">Изменений пока не было</div>'}</section>`;
+      <section class="card"><h2>История</h2>${log ? `<table><tr><th>Когда</th><th>Где</th><th>Что изменилось</th></tr>${log}</table>` : '<div class="empty">Изменений пока не было</div>'}</section>`}`;
   }
+  // прошлая продажа из переписки: статус не меняется, показываем откуда цена и сколько стоила у поставщика
+  const histNote = (o) => `<p class="muted">Прошлая продажа, восстановлена из переписки. Цена: ${esc(o.src || 'не найдена')}.${o.costUsdt || o.costRub ? ` Себестоимость у поставщика: ${[o.costUsdt ? `${Number(o.costUsdt).toLocaleString('ru-RU')} USDT` : '', o.costRub ? `${num(o.costRub)} RUB` : ''].filter(Boolean).join(' ≈ ')}.` : ''}</p>`;
 
   /* ---------- клиенты ---------- */
   // зарегистрировался — лид; есть хоть одна купленная заявка — клиент
@@ -368,9 +370,9 @@
     if (id) {
       const [list, i] = id.split('-'); const c = list === cab && data.lists[list]?.[Number(i)];
       if (c) {
-        const skip = ['Имя', 'Номера посетителя', 'reg'];
+        const skip = ['Имя', 'Номера посетителя', 'reg', 'Ключ'];
         return `<a href="#clients">← Клиенты</a><h1>${esc(c['Имя'] || 'Без имени')} ${stageTag(c)}${regTag(c)}</h1><section class="card"><table>${Object.entries(c).filter(([k, v]) => !skip.includes(k) && v !== '' && v != null).map(([k, v]) => `<tr><th>${esc(k)}</th><td>${/^(Дата регистрации|Последний визит)$/.test(k) ? when(parseDate(v)) : esc(v)}</td></tr>`).join('')}</table></section>
-          <h2>Заказы клиента</h2>${orderTable(orders().filter((o) => phoneKey(o.contact) === phoneKey(c['Телефон'])), 'Заказов нет')}`;
+          <h2>Заказы клиента</h2>${orderTable(orders().filter((o) => (c['Ключ'] && o.ck === c['Ключ']) || (c['Телефон'] && phoneKey(o.contact) === phoneKey(c['Телефон']))), 'Заказов нет')}`;
       }
     }
     clFilter.list = cab;

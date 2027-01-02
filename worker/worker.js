@@ -274,9 +274,29 @@ async function clientsData(env) {
       const hidden = new Set(JSON.parse((await env.STORE.get('oa:hidden')) || '[]'));
       const shown = list.filter((e) => !hidden.has(e.n));
       d.orders = shown.slice().reverse().slice(0, 200); d.stats = oaStats(shown, now);
+      // прошлые продажи, восстановленные из переписки: отдельный ключ без срока, в таблицу не пишутся
+      let hist = null; try { hist = JSON.parse((await env.STORE.get('oa:hist')) || 'null'); } catch { /* битая запись */ }
+      if (hist && Array.isArray(hist.orders)) {
+        d.orders = [...d.orders, ...hist.orders].sort((a, b) => b.t - a.t);
+        d.stats = oaStats([...shown, ...hist.orders].sort((a, b) => a.t - b.t), now);
+        mergeHistClients(d, hist.clients || []);
+      }
     }
   }
   return d;
+}
+
+// Клиент из истории с тем же телефоном, что и в таблице, не дублируется: числа складываются.
+function mergeHistClients(d, clients) {
+  const key = (s) => String(s || '').replace(/\D/g, '').slice(-9);
+  const lists = d.lists || (d.lists = {}); lists.ps = lists.ps || []; lists.prime = lists.prime || [];
+  const byPhone = new Map(lists.ps.filter((c) => key(c['Телефон'])).map((c) => [key(c['Телефон']), c]));
+  for (const h of clients) {
+    const c = key(h['Телефон']) && byPhone.get(key(h['Телефон']));
+    if (!c) { lists.ps.push({ ...h }); continue; }
+    for (const f of ['Заявок', 'Куплено заявок', 'Сумма покупок, uzs']) c[f] = (Number(c[f]) || 0) + (Number(h[f]) || 0);
+    c['Ключ'] = h['Ключ'];
+  }
 }
 
 /* ---------- аккаунты покупателей (worker/auth.js) ---------- */

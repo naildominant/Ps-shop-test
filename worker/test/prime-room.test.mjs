@@ -60,3 +60,17 @@ test('убранные заявки не показываются в кабин�
   assert.deepEqual((await call('admin', { token: owner })).orders.map((o) => o.n), [21]);
   assert.ok(await env.STORE.get('order:20'));
 });
+
+test('история из переписки видна владельцу, Руслану нет; статус у неё не меняется', async () => {
+  const { env, call, owner, rus } = await setup();
+  await env.STORE.put('oa:hist', JSON.stringify({ v: 1,
+    orders: [{ n: -1, no: 'А1', t: Date.now() - 1000, name: 'Тест', contact: '+998900000007', items: [['Игра', 'PS5', 100000, '']], total: 100000, st: 'buy', paid: 0, prime: 0, hist: 1, ck: 'tg1' }],
+    clients: [{ 'Имя': 'Тест', 'Телефон': '+998900000007', 'Заявок': 1, 'Куплено заявок': 1, 'Сумма покупок, uzs': 100000, 'Ключ': 'tg1' }] }));
+  const d = await call('admin', { token: owner });
+  assert.ok(d.orders.some((o) => o.n === -1));
+  assert.ok(d.lists.ps.some((c) => c['Ключ'] === 'tg1' && c['Куплено заявок'] === 1));
+  await call('staffGrant', { token: owner, phone: '+998900000008' });
+  const r = await call('admin', { token: rus });
+  assert.ok(!r.orders.some((o) => o.n === -1)); assert.equal(r.lists.ps.length, 0);
+  assert.equal((await call('admStatus', { token: owner, n: -1, st: 'no', reason: 'проверка' })).error, 'no_order');
+});
