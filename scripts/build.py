@@ -243,7 +243,7 @@ def icon(name, cls=''):
 
 
 # ---------- разметка ----------
-NAV = [('catalog', '/#katalog', 'Каталог'), ('subs', '/subscriptions/', 'Подписки'), ('rent', '/rent/', 'Аренда PS5'), ('install', '/install/', 'Установка'), ('reviews', '/reviews/', 'Отзывы'), ('prime', '/prime/', 'Консоли и аксессуары'), ('promos', '/promos/', 'Акции'), ('about', '/about/', 'О нас')]
+NAV = [('catalog', '/#katalog', 'Каталог'), ('promos', '/promos/', 'Акции'), ('subs', '/subscriptions/', 'Подписки'), ('rent', '/rent/', 'Аренда PS5'), ('install', '/install/', 'Установка'), ('reviews', '/reviews/', 'Отзывы'), ('prime', '/prime/', 'Консоли и аксессуары'), ('about', '/about/', 'О нас')]
 
 
 RENT_ACTIVE = json.load(open(os.path.join(ROOT, 'data', 'services.json'), encoding='utf-8'))['rent'].get('active', True)  # выключатель аренды PS5: data/services.json -> rent.active
@@ -620,8 +620,10 @@ def page_about():
     <p>Мы работаем уже более 3 лет. За это время через нас прошли сотни игр и подписок, и за каждой стоит конкретный человек: кто-то собирал друзей на вечер FC, кто-то покупал первую игру ребёнку, кто-то наконец добрался до игры, о которой давно мечтал. Для нас нет «маленьких» заказов — мы ценим каждого клиента и помним, что вы выбрали нас.</p>
     <p>Мы на связи 24/7 и не пропадаем после оплаты: поможем с установкой, подскажем, решим любой вопрос. А если у вас есть идея, как сделать PS SHOP лучше, — пишите, мы всегда открыты к предложениям.</p>
     <p>Спасибо, что вы с нами. Увидимся в игре!</p>
-    <p class="about-sign">Основатель и CEO — Наиль Гайнуллин</p>
   </div>
+  <section class="sec team"><div class="sec-head"><h2>Наша команда</h2></div><div class="team-grid">{''.join(
+        f'<article class="team-card glass"><span class="team-ava">{n[:1]}</span><b>{n}</b><small>{r}</small></article>'
+        for n, r in (('Наиль', 'Основатель'), ('Руслан', 'Направление Prime'), ('Макс', 'Техподдержка')))}</div></section>
   <div class="rent-cta"><a class="btn btn-main" href="{CONTACTS['manager']}" target="_blank" rel="noopener">{icon('tg')}Написать нам</a>
     <a class="link-quiet" href="{CONTACTS['community']}" target="_blank" rel="noopener">Сообщество игроков в Telegram</a></div>
 </div>'''
@@ -707,7 +709,7 @@ def home_catalog(games):
   <div class="cat-fan" aria-hidden="true">{''.join(f'<img src="/static/covers/sm/{g["id"]}.webp" alt="" width="150" height="200" loading="lazy">' for g in key_games(games))}</div></div>
 {deal2_strip('#katalog-list')}
 <div class="grid" id="katalog-list">{''.join(card(g) for g in games[:30])}</div>
-<div class="kat-more"><a class="btn btn-main" href="/catalog/">Весь каталог: {len(games)} игр</a></div></section>'''
+<div class="kat-more"><a class="btn btn-main" href="/catalog/"><span>Весь каталог</span>&nbsp;· {len(games)}</a></div></section>'''
 
 
 def page_home(games):
@@ -772,7 +774,7 @@ def page_home(games):
     tiles = [('/#katalog', 'grid', 'Каталог игр', f'{len(games)} игр для PS4 и PS5'), ('/subscriptions/', 'plus', 'Подписки', 'PS Plus и EA Play'),
              ('/promos/' if PROMO_ACTIVE else '/catalog/', 'sale', 'Акции', 'Скидки на игры'), ('/konkurs/', 'gift', 'Конкурс', 'Розыгрыши призов')]
     hub = f'''<section class="wrap hub">
-  <nav class="hub-links" aria-label="Разделы">{''.join(f'<a class="hub-tile glass hub-{i}" href="{h}"><span class="hub-ic">{icon(i)}</span><b>{t}</b><small>{d}</small></a>' for h, i, t, d in tiles)}</nav>
+  <nav class="hub-links" aria-label="Разделы">{''.join(f'<a class="hub-tile glass hub-{i}" href="{h}">{'<em class="hub-off">%</em>' if i == "sale" else ""}<span class="hub-ic">{icon(i)}</span><b>{t}</b><small>{d}</small></a>' for h, i, t, d in tiles)}</nav>
   <a class="hub-prime" href="/prime/">
     <div class="hub-prime-txt"><span class="prime-kicker">{icon('crown')}PS SHOP PRIME</span>
       <h2>Игровые консоли и всё к ним</h2>
@@ -783,7 +785,7 @@ def page_home(games):
 </section>'''
     revs = load_reviews()
     rev_sec = f'''<section class="sec wrap"><div class="sec-head"><h2>Отзывы</h2><a href="/reviews/">Все отзывы</a></div>
-<div class="shelf revs revs-wall">{''.join(review_card(r) for r in revs[:8])}</div></section>''' if revs else ''
+<div class="shelf revs revs-wall">{''.join(review_card(r) for r in revs)}</div></section>''' if revs else ''
     fan = ''.join(f'<img src="/static/covers/sm/{g["id"]}.webp" width="300" height="400" alt="" loading="lazy" decoding="async">' for g in (hits + new)[:7])  # веер обложек вместо джойстика
     plus = f'''<section class="sec wrap">
   <a class="subx" href="/subscriptions/">
@@ -832,12 +834,27 @@ def deal2_strip(href='/catalog/'):
     return f'''<div class="deal2"><span class="deal2-ic">{icon('pad')}</span><b class="deal2-tx">От 2 игр делаем скидку</b><a class="btn btn-main deal2-btn" href="{href}">Оформить заказ</a></div>'''
 
 
+CAT_GENRES = [('action', 'Экшен'), ('adventure', 'Приключения'), ('shooter', 'Шутеры'), ('rpg', 'RPG'), ('horror', 'Хорроры'), ('sport', 'Спорт'),
+          ('race', 'Гонки'), ('fight', 'Файтинги'), ('kids', 'Детские и семейные'), ('sim', 'Стратегии и симуляторы')]  # состав: data/genres.json
+
+
+def game_genres():
+    path = os.path.join(ROOT, 'data', 'genres.json')
+    out = {}
+    for genre, ids in (json.load(open(path, encoding='utf-8')) if os.path.exists(path) else {}).items():
+        for i in ids:
+            out.setdefault(i, []).append('g-' + genre)
+    return out
+
+
 def page_catalog(games):
     chips = [('', 'Все'), ('ps5', 'PS5'), ('ps4', 'PS4'), ('pre', 'Предзаказ'), ('hit', 'Хиты'), ('voice', 'Русская озвучка'),
              ('ru', 'На русском'), ('coop', 'Для компании'), ('vr', 'VR'), ('new', 'Новинки')]
     if not any(g['pre'] for g in games):  # предзаказов нет — фильтр не показываем
         chips = [c for c in chips if c[0] != 'pre']
-    chip_html = ''.join(f'<button class="chip" data-f="{k}" aria-pressed="{"true" if not k else "false"}">{l}</button>' for k, l in chips)
+    chip = lambda k, l: f'<button class="chip" data-f="{k}" aria-pressed="{"true" if not k else "false"}">{l}</button>'
+    chip_html = (f'<details class="fltr"><summary class="chip">{icon("grid")}<span>Фильтр</span></summary><div class="fltr-pop glass">{"".join(chip(k, l) for k, l in chips if k)}</div></details>'
+                 + chip('', 'Все') + ''.join(chip('g-' + k, l) for k, l in CAT_GENRES))
     first = ''.join(card(g, lazy=i >= 6) for i, g in enumerate(games[:24]))
     fan = key_games(games)
     body = f'''<div class="wrap">
@@ -1061,7 +1078,8 @@ def page_subs(sv):
 </article>'''
     ea = sv['eaplay']
     body = f'''<div class="wrap">
-  <div class="page-head lg"><h1>Подписки</h1><p>PS Plus для PS4 и PS5 и EA Play. Подписка на 12 месяцев выходит выгоднее всего: один раз оформили и играете весь год.</p></div>
+  <div class="page-head lg subs-head"><h1>Подписки</h1><p>PS Plus для PS4 и PS5 и EA Play. Подписка на 12 месяцев выходит выгоднее всего: один раз оформили и играете весь год.</p>
+    <img class="hero-a" src="/static/img/home/hero-kratos.avif" width="474" height="560" alt="" loading="lazy"><img class="hero-b" src="/static/img/home/hero-spider.avif" width="560" height="470" alt="" loading="lazy"></div>
   <section class="sec"><div class="sec-head"><h2 class="with-plus">PS Plus{PLUS_ICON}</h2></div><div class="subs">{''.join(plan(p, 'PS Plus') for p in sv['psplus'])}</div></section>
   {plus_compare(sv)}
   <section class="sec"><div class="sec-head"><h2>EA Play</h2></div>
@@ -1534,11 +1552,12 @@ from search_aliases import search_words  # noqa: E402  (русские назв�
 
 def catalog_json(games):
     rows = []
+    genres = game_genres()
     for g in games:
         rows.append({'id': g['id'], 't': g['title'], 's': search_words(g['title']), 'o': [[o['key'], o['price']] for o in g['opts']],
                      'pl': g['plats'], 'm': g['min'], 'p': g['post'],
                      'f': [k for k in ('pre', 'hit', 'new', 'vr', 'coop') if g.get(k)] + (['sale'] if g.get('promo_until') else []) + (['voice'] if g.get('lang') == 'voice' else [])
-                     + (['ru'] if g.get('lang') in ('voice', 'subs') else []),
+                     + (['ru'] if g.get('lang') in ('voice', 'subs') else []) + genres.get(g['id'], []),
                      'r': g['rel'].isoformat() if g['rel'] else None,
                      'od': {o['key']: o['old'] for o in g['opts'] if o.get('old')}}
                     | ({'d': default_opt(g)['key']} if g['id'] in DEFAULT_ED else {})

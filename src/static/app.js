@@ -974,12 +974,14 @@
       }
       more.hidden = list.length <= limit;
       $$('[data-f]').forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.f === f)));
+      { const d = $('#chips details'); if (d) { const on = d.querySelector('[data-f][aria-pressed="true"]'); d.querySelector('summary span').textContent = on ? on.textContent : T('Фильтр', 'Filtr'); d.classList.toggle('is-on', !!on); } }
       $$('[data-add]', grid).forEach(syncBtn);
       const p = new URLSearchParams(); if (q) p.set('q', q); if (f) p.set('f', f); if (sort !== 'new') p.set('sort', sort);
       history.replaceState(null, '', `${P}/catalog/${p.toString() ? `?${p}` : ''}`);
     }
     loadCatalog().then(render);
-    $('#chips').addEventListener('click', (e) => { const c = e.target.closest('[data-f]'); if (!c) return; f = c.dataset.f; limit = 48; render(); track('filter', { f: c.textContent.trim() }); });
+    document.addEventListener('click', (e) => { const d = $('#chips details'); if (d && d.open && !d.contains(e.target)) d.open = false; });
+    $('#chips').addEventListener('click', (e) => { const c = e.target.closest('[data-f]'); if (!c) return; if (c.closest('details')) c.closest('details').open = false; f = c.dataset.f; limit = 48; render(); track('filter', { f: c.textContent.trim() }); });
     sortSel.addEventListener('change', () => { sort = sortSel.value; render(); track('sort', { s: sortSel.selectedOptions[0]?.textContent.trim() }); });
     more.addEventListener('click', () => { limit += 48; render(); });
     let st;

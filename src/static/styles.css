@@ -1353,3 +1353,39 @@ body { background-attachment: scroll; }
 .glass, .hub-tile, .buy, .opt, .chip, .icon-btn, .search input, .prime-pill, .btn:not(.btn-main, .btn-gold, .sub-list, .is-in, .main), .btn-ghost, .select, .deal2, .page-head.lg, .fact-card, .card-add, .card-tags .tag { backdrop-filter: none; -webkit-backdrop-filter: none; }
 .card-add { background-color: rgba(20, 16, 60, .82); }
 .top { --lg-blur: blur(14px) saturate(160%); background: linear-gradient(rgba(12, 10, 40, .82), rgba(12, 10, 40, .70)); }
+
+/* Фильтр каталога: маленькое окошко + кнопки жанров (Наиль 02.01, голосом) */
+.fltr { position: relative; flex: none; }
+.fltr summary { display: inline-flex; align-items: center; gap: 8px; list-style: none; cursor: pointer; border-color: rgba(180, 160, 255, .55); }
+.fltr summary::-webkit-details-marker { display: none; }
+.fltr summary svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; }
+.fltr.is-on summary { background: linear-gradient(120deg, rgba(195, 92, 255, .55), rgba(106, 85, 255, .45) 50%, rgba(43, 200, 255, .45)); color: #fff; }
+.fltr-pop { position: absolute; left: 0; top: calc(100% + 8px); z-index: 30; display: flex; flex-wrap: wrap; gap: 8px; width: min(320px, 86vw); padding: 14px; border-radius: 18px; }
+.fltr-pop.glass { background: #17133c; }
+#chips { flex-wrap: wrap; overflow: visible; }
+
+/* «Акции» на главной: яркая плитка */
+.hub-tile.hub-sale { position: relative; border-color: rgba(255, 170, 190, .8); background: linear-gradient(135deg, #e62e6b, #ff7a3d); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 16px 40px -6px rgba(255, 70, 110, .6); }
+.hub-tile.hub-sale small { color: #fff; }
+.hub-tile.hub-sale .hub-ic { background: rgba(255, 255, 255, .22); }
+.hub-tile.hub-sale .hub-ic svg { stroke: #fff; }
+.hub-off { position: absolute; right: 12px; top: 4px; font: 800 44px/1 var(--f-display); font-style: normal; color: rgba(255, 255, 255, .32); transform: rotate(12deg); }
+
+/* «О нас»: наша команда (Наиль 02.01, голосом) */
+.team-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+.team-card { display: grid; justify-items: center; gap: 6px; padding: 26px 18px; border-radius: var(--r-lg); border: 1px solid var(--edge); text-align: center; }
+.team-ava { width: 66px; height: 66px; border-radius: 50%; display: grid; place-items: center; background: var(--grad); font: 800 26px/1 var(--f-display); color: #fff; }
+.team-card b { font: 800 20px/1.2 var(--f-display); }
+.team-card small { color: var(--muted); font-size: 14px; }
+
+/* Подписки: герои игр на фоне шапки (Наиль 02.01, голосом) */
+.page-head.subs-head { min-height: 250px; padding-right: min(46%, 520px); overflow: visible; margin-top: 46px; }
+.subs-head h1 { margin-bottom: 10px; }
+.subs-head img { position: absolute; bottom: 0; height: auto; pointer-events: none; filter: drop-shadow(0 18px 30px rgba(0, 0, 0, .6)); }
+.subs-head .hero-a { right: 250px; width: auto; height: 118%; }
+.subs-head .hero-b { right: -6px; width: auto; height: 108%; }
+@media (max-width: 860px) {
+  .page-head.subs-head { padding-right: 22px; padding-bottom: 170px; min-height: 0; margin-top: 24px; }
+  .subs-head .hero-a { right: auto; left: 8px; height: 165px; }
+  .subs-head .hero-b { right: 4px; height: 150px; }
+}
