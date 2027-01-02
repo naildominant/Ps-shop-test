@@ -1406,3 +1406,7 @@ body { background-attachment: scroll; }
 .fx { position: fixed; left: 0; top: 0; z-index: 200; pointer-events: none; }
 img.fx { border-radius: 12px; object-fit: cover; box-shadow: 0 16px 40px rgba(3, 2, 14, .6); }
 span.fx { font: 700 18px/1 system-ui, sans-serif; }
+
+/* подпись на баннере читается и поверх героев */
+.hx-sub { color: #e4e1ff; text-shadow: 0 1px 3px rgba(8, 6, 26, .95), 0 0 16px rgba(8, 6, 26, .9); }
+.hx-h { text-shadow: 0 4px 24px rgba(8, 6, 26, .6); }
