@@ -72,8 +72,9 @@
     const xs = list.filter((o) => o.t >= from && o.t < to);
     const ok = xs.filter(sold);
     const revenue = xs.reduce((s, o) => s + paid(o), 0);
+    const priced = ok.filter((o) => paid(o) > 0).length; // у прошлых продаж цена известна не всегда
     return { xs, revenue, orders: xs.length, bought: ok.length,
-      clients: new Set(xs.map((o) => o.ck || phoneKey(o.contact))).size, avg: ok.length ? revenue / ok.length : 0,
+      clients: new Set(xs.map((o) => o.ck || phoneKey(o.contact))).size, avg: priced ? revenue / priced : 0, priced,
       items: ok.reduce((s, o) => s + o.items.length, 0), refused: xs.filter((o) => o.st === 'no').length };
   }
   const PERIODS = { today: 'Сегодня', yest: 'Вчера', d7: '7 дней', d30: '30 дней' };
@@ -235,7 +236,7 @@
       ['receipt', 'Заявки', 'orders', 'Все заявки с сайта'],
       ['check', 'Куплено', 'bought', 'Отмечены «Купил»', false, true],
       ['users', 'Клиенты', 'clients', 'Кто оставил заявку'],
-      ['wallet', 'Средний чек', 'avg', 'По купленным', true],
+      ['wallet', 'Средний чек', 'avg', 'По купленным с известной ценой', true],
       ['star', 'Новые клиенты', 'fresh', 'Первый раз в базе'],
       ['box', 'Продано товаров', 'items', 'В купленных заявках'],
       ['x', 'Отмены', 'refused', 'Отмечены «Отказался»'],
@@ -274,6 +275,7 @@
       <section class="rev"><div class="ttl"><span class="c">${icon('wallet')}</span>Выручка</div>
         <div class="big">${isP ? money(cur.revenue) : `${num(cur.revenue)} <small>сум</small>`}</div>
         <div class="note">Только по отмеченным «Купил», по дате заявки</div>
+        ${cur.bought > cur.priced ? `<div class="note">Цена известна у ${cur.priced} из ${cur.bought} купленных, остальные в выручку отдельно не посчитаны</div>` : ''}
         ${cmps.map(([label, m]) => `<div class="cmp"><span>${label}</span><b>${money(m.revenue)}</b>${delta(cur.revenue, m.revenue)}</div>`).join('')}
         <div class="gp"><div class="ttl">Валовая прибыль</div>${costed ? `<div class="v">${money(profit)}</div><div class="note">По ${costed} из ${soldItems} проданных позиций</div>` : `<div class="note">Нет данных: ${isP ? 'укажите себестоимость в «Позиции и склад»' : 'закупочные цены ещё не внесены'}.</div>`}</div>
         <div class="minibars" title="Выручка за последние 14 дней">${days.map(([a, m]) => `<i style="height:${(m.revenue * 100) / Math.max(1, ...days.map(([, x]) => x.revenue))}%" title="${date(a)}: ${money(m.revenue)}"></i>`).join('')}</div>
