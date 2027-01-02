@@ -1148,9 +1148,9 @@ body:has(> .cookie) .chat-fab { visibility: hidden; } /* кнопка чата �
 .hx-bg, .hx-bg img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 62% 30%; z-index: -2; }
 .hx::after { content: ""; position: absolute; inset: 0; z-index: -1;
   background: linear-gradient(90deg, rgba(7, 6, 26, .92) 0%, rgba(7, 6, 26, .62) 38%, rgba(7, 6, 26, 0) 68%), linear-gradient(0deg, rgba(7, 6, 26, .85) 0%, rgba(7, 6, 26, 0) 45%); }
-.hx-in { padding: clamp(22px, 4vw, 52px); max-width: 560px; }
+.hx-in { padding: clamp(22px, 4vw, 52px); max-width: 720px; }
 .hx-logo { width: clamp(120px, 14vw, 190px); height: auto; margin-bottom: 14px; filter: drop-shadow(0 10px 30px rgba(0, 0, 0, .5)); }
-.hx-h { font: 800 clamp(28px, 4.2vw, 52px)/1.04 var(--f-display); letter-spacing: -.02em; margin: 0 0 12px; text-wrap: balance; }
+.hx-h { font: 800 clamp(min(35px, 9vw), 5.6vw, 70px)/1.04 var(--f-display); letter-spacing: -.02em; margin: 0 0 12px; text-wrap: balance; }
 .hx-sub { color: var(--muted); font-size: clamp(15px, 1.3vw, 17px); line-height: 1.5; margin: 0 0 22px; max-width: 44ch; }
 .hx-buy { display: flex; flex-wrap: wrap; gap: 10px; }
 .btn-ghost { background: rgba(255, 255, 255, .06); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
@@ -1278,3 +1278,78 @@ body:has(> .cookie) .chat-fab { visibility: hidden; } /* кнопка чата �
 @media (prefers-reduced-transparency: reduce) {
   .glass, .hub-tile, .buy, .opt, .chip, .icon-btn, .search input, .btn:not(.btn-main, .btn-gold, .sub-list, .is-in, .main), .top, .drawer { backdrop-filter: none; -webkit-backdrop-filter: none; background: #15113a; }
 }
+
+/* Акции выделены (Наиль 02.01): пункт в меню и плитка на главной */
+.nav a.nav-sale { display: inline-flex; align-items: center; gap: 6px; margin-left: 4px; color: #fff; background: linear-gradient(135deg, #ff4d7d, #ff7a45); box-shadow: 0 4px 16px rgba(255, 85, 120, .45), inset 0 1px 0 rgba(255, 255, 255, .35); }
+.nav a.nav-sale svg { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.nav a.nav-sale:hover, .nav a.nav-sale[aria-current="page"] { color: #fff; background: linear-gradient(135deg, #ff6390, #ff8c5c); }
+.hub-tile.hub-sale { border-color: rgba(255, 107, 149, .5); background: linear-gradient(135deg, rgba(255, 77, 125, .16), rgba(255, 122, 69, .07)); }
+
+/* Плитки разделов: значки приглушены, подписи крупнее, у подписок жёлтый плюс (Наиль 02.01, голосом) */
+.hub-tile .hub-ic { background: rgba(130, 110, 255, .16); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14); }
+.hub-tile .hub-ic svg { stroke: #b9b0ff; }
+.hub-tile.hub-plus .hub-ic { background: rgba(255, 204, 51, .14); }
+.hub-tile.hub-plus .hub-ic svg { stroke: #ffcc33; stroke-width: 3.5; }
+.hub-tile.hub-sale .hub-ic { background: rgba(255, 107, 149, .18); }
+.hub-tile.hub-sale .hub-ic svg { stroke: #ff9db8; }
+.hub-tile b { font-size: 21px; }
+@media (max-width: 640px) { .hub-tile b { font-size: 18px; } }
+@media (max-width: 360px) { .hub-tile b { font-size: 15.5px; } }
+
+/* Джейсон и Люсия вылезают за карточку GTA VI: фон обрезан по карточке, вырезанные герои лежат точно поверх и выше неё */
+.hx { --pop: clamp(40px, 11vw, 140px); --fade: linear-gradient(#000 82%, transparent); overflow: visible; }
+.hx-wrap { margin-top: calc(var(--pop, 0px) + 18px); }
+.hx-wrap:has(> .hx) { padding-top: clamp(40px, 11vw, 140px); margin-top: 0; }
+.hx-art { position: absolute; left: 0; right: 0; bottom: 0; top: calc(-1 * var(--pop)); pointer-events: none; }
+.hx-art .hx-bg, .hx-art .hx-bg img, .hx-art .hx-fg, .hx-art .hx-fg img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 62% 0; }
+.hx-art .hx-bg { z-index: -2; clip-path: inset(var(--pop) 0 0 0 round var(--r-lg)); }
+.hx-art .hx-fg { z-index: 0; clip-path: inset(0 0 0 0 round 0 0 var(--r-lg) var(--r-lg)); }
+.hx-in { position: relative; z-index: 1; }
+@media (max-width: 719px) {
+  .hx-art { position: relative; top: auto; height: 56vw; max-height: 340px; margin-top: calc(-1 * var(--pop)); flex: none; }
+  .hx-art .hx-fg img { -webkit-mask-image: var(--fade); mask-image: var(--fade); }
+}
+
+/* Prime: только джойстик, крупный, чуть вылезает из карточки (Наиль 02.01, голосом) */
+.hub-prime { overflow: visible; }
+.hub-prime img.hub-pad { width: 140%; max-width: none; justify-self: center; margin: -56px -14% -8px -26%; transform: rotate(-10deg); filter: drop-shadow(0 24px 34px rgba(0, 0, 0, .6)); }
+.hub-prime:hover img.hub-pad { transform: translateY(-6px) rotate(-13deg); }
+@media (max-width: 860px) { .hub-prime img.hub-pad { width: 165%; margin: -48px -30% 0 -34%; } }
+
+/* Подписки: вместо джойстика большой веер обложек — «каталог игр» (Наиль 02.01, голосом) */
+.subx-art.fan { transform: none; filter: none; position: relative; align-self: stretch; min-height: 300px; }
+.subx-art.fan img { position: absolute; left: 50%; top: 50%; width: 30%; max-width: 170px; height: auto; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .3); box-shadow: -10px 16px 34px rgba(0, 0, 0, .6); transform-origin: 50% 190%; transform: translate(-50%, -50%) rotate(calc((var(--n) - 3) * 9deg)); transition: transform .45s var(--ease); }
+.subx-art.fan img:nth-child(1) { --n: 0; } .subx-art.fan img:nth-child(2) { --n: 1; } .subx-art.fan img:nth-child(3) { --n: 2; } .subx-art.fan img:nth-child(4) { --n: 3; }
+.subx-art.fan img:nth-child(5) { --n: 4; } .subx-art.fan img:nth-child(6) { --n: 5; } .subx-art.fan img:nth-child(7) { --n: 6; }
+.subx:hover .subx-art.fan img { transform: translate(-50%, -50%) rotate(calc((var(--n) - 3) * 11deg)); }
+@media (max-width: 860px) { .subx-art.fan { min-height: 190px; } .subx-art.fan img { width: 58%; transform: translate(-50%, -50%) rotate(calc((var(--n) - 3) * 7deg)); } }
+#katalog { scroll-margin-top: 90px; }
+.kat-more { display: flex; justify-content: center; margin-top: 28px; }
+
+/* Обложки в шапке каталога оживают при наведении; «от 2 игр» крупнее и кнопка рядом (Наиль 02.01, голосом) */
+.cat-hero h2 { font: 800 clamp(30px, 4vw, 46px)/1.1 var(--f-display); margin: 0 0 10px; }
+.cat-hero + .deal2 { margin-bottom: 20px; }
+.cat-fan img { transition: transform .35s var(--ease), box-shadow .35s; }
+.cat-fan img:hover { z-index: 5; box-shadow: 0 26px 50px rgba(110, 80, 255, .6); animation: fan-sway 1.4s ease-in-out infinite; }
+.cat-fan img:nth-child(1):hover { transform: translateY(-14px) scale(1.08); }
+.cat-fan img:nth-child(2):hover { transform: rotate(-16deg) translateY(0) scale(1.08); }
+.cat-fan img:nth-child(3):hover { transform: rotate(16deg) translateY(0) scale(1.08); }
+@keyframes fan-sway { 50% { translate: 0 -7px; rotate: 2deg; } }
+@media (prefers-reduced-motion: reduce) { .cat-fan img:hover { animation: none; } }
+.deal2 { justify-content: center; column-gap: 24px; padding: 18px 22px; }
+.deal2-tx { flex: 0 1 auto; font: 800 clamp(20px, 2.6vw, 30px)/1.2 var(--f-display); }
+@media (max-width: 480px) { .deal2-tx { flex-basis: 100%; font-size: 20px; } }
+
+/* «+» на игре: она есть в подписке PS Plus, при наведении или касании видно тариф (Наиль 02.01, голосом) */
+.card-plus { position: absolute; left: 8px; bottom: 8px; z-index: 3; width: 30px; height: 30px; border-radius: 10px; background: #ffcc33; box-shadow: 0 6px 16px rgba(0, 0, 0, .5); cursor: help; }
+.card-plus::before { content: ""; position: absolute; inset: 7px; background: #241a00; clip-path: polygon(35% 0, 65% 0, 65% 35%, 100% 35%, 100% 65%, 65% 65%, 65% 100%, 35% 100%, 35% 65%, 0 65%, 0 35%, 35% 35%); }
+.card-plus::after { content: attr(data-tip); position: absolute; left: 0; bottom: calc(100% + 8px); width: max-content; max-width: 150px; padding: 7px 10px; border-radius: 10px; background: #12102e; border: 1px solid rgba(255, 204, 51, .6); color: #fff; font: 600 12px/1.35 var(--f-body); opacity: 0; transform: translateY(4px); pointer-events: none; transition: opacity .18s, transform .18s; }
+.card-plus:hover::after, .card-plus:focus::after { opacity: 1; transform: none; }
+
+/* Плавная прокрутка (Наиль 02.01, голосом: «подтормаживает, когда листаю вниз»).
+   Живое размытие на сотнях элементов заново считалось на каждом кадре: оставлено только у шапки и корзины,
+   стекло на остальном держится заливкой и бликами; фон больше не «прибит» к окну. */
+body { background-attachment: scroll; }
+.glass, .hub-tile, .buy, .opt, .chip, .icon-btn, .search input, .prime-pill, .btn:not(.btn-main, .btn-gold, .sub-list, .is-in, .main), .btn-ghost, .select, .deal2, .page-head.lg, .fact-card, .card-add, .card-tags .tag { backdrop-filter: none; -webkit-backdrop-filter: none; }
+.card-add { background-color: rgba(20, 16, 60, .82); }
+.top { --lg-blur: blur(14px) saturate(160%); background: linear-gradient(rgba(12, 10, 40, .82), rgba(12, 10, 40, .70)); }

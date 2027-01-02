@@ -953,7 +953,7 @@
       const multi = new Set(g.o.map((x) => x[1])).size > 1;
       const from = multi && !UZ ? '<span class="from">от</span>' : '';
       return `<article class="card"><div class="card-media"><a class="card-img" href="${P}/game/${g.id}/"><img src="${B}/static/covers/sm/${g.id}.webp" alt="${esc(g.t)}" width="300" height="400" loading="lazy" decoding="async"></a>
-        <div class="card-tags">${tags}</div><button class="card-add" data-add="${g.id}" data-opt="${esc(o[0])}" aria-label="${T('В корзину', 'Savatga')}: ${esc(g.t)}"></button></div>
+        <div class="card-tags">${tags}</div>${g.ps ? `<span class="card-plus" tabindex="0" data-tip="PS Plus: ${g.ps}" aria-label="PS Plus: ${g.ps}"></span>` : ''}<button class="card-add" data-add="${g.id}" data-opt="${esc(o[0])}" aria-label="${T('В корзину', 'Savatga')}: ${esc(g.t)}"></button></div>
         <div class="card-body"><span class="card-meta">${g.pl.join(' / ')}</span><a class="card-title" href="${P}/game/${g.id}/">${esc(g.t)}</a>
         <div class="price">${from}${g.od && g.od[o[0]] ? `<s>${money(g.od[o[0]])}</s>` : ''}${money(g.m)}<small>${CUR}${multi && UZ ? ' dan' : ''}</small></div></div></article>`;
     };

@@ -113,6 +113,35 @@ def load_promos():
     return promos
 
 
+PLUS_SKIP = {'RESIDENT EVIL 2', 'RATCHET & CLANK'}  # в «классике» лежат старые версии, а у нас новые
+
+
+def plus_key(title):
+    t = re.sub(r'\([^)]*\)|\[[^\]]*\]', '', title.lower().replace('™', '').replace('®', '').replace('’', "'")).strip()
+    t = re.sub(r'\b(standard|standart|deluxe|ultimate|gold|complete|definitive|premium|cross[- ]gen)( edition| bundle)?\s*$', '', t)
+    return re.sub(r'[^a-zа-я0-9]+', '', t)
+
+
+def plus_marks(games, path=None):
+    """Пометка «+» на карточке: в каких тарифах PS Plus есть игра (официальные списки PlayStation, data/sub_games.json)."""
+    data = json.load(open(path or os.path.join(ROOT, 'data', 'sub_games.json'), encoding='utf-8'))
+    tiers = {'monthly': 'Essential, Extra, Deluxe', 'catalog': 'Extra, Deluxe', 'classics': 'Deluxe'}
+    index = {}
+    for k in ('classics', 'catalog', 'monthly'):  # месячные перекрывают каталог: тарифов больше
+        for x in data.get(k, {}).get('games', []):
+            index[plus_key(x['t'])] = (k, set(x['p']))
+    for g in games:
+        k, plats = index.get(plus_key(g['title']), (None, set()))
+        if k and plats & set(g['plats']) and not g.get('pre') and g['title'].upper() not in PLUS_SKIP:
+            g['plus'] = tiers[k]
+
+
+def plus_badge(g):
+    if not g.get('plus'):
+        return ''
+    return f'<span class="card-plus" tabindex="0" data-tip="PS Plus: {g["plus"]}" aria-label="PS Plus: {g["plus"]}"></span>'
+
+
 def load():
     games = json.load(open(os.path.join(ROOT, 'data', 'games.json'), encoding='utf-8'))
     for g in games:
@@ -166,6 +195,7 @@ def load():
         g['players'] = pl if re.match(r'^\d', pl) else None  # «УТОЧНЯЕТСЯ», случайный текст из поста -> по умолчанию
         g['coop'] = bool(g.get('players') and re.search(r'[–-]\s*\d', g['players']))
         out.append(g)
+    plus_marks(out)
     return out
 
 
@@ -213,7 +243,7 @@ def icon(name, cls=''):
 
 
 # ---------- разметка ----------
-NAV = [('catalog', '/catalog/', 'Каталог'), ('subs', '/subscriptions/', 'Подписки'), ('rent', '/rent/', 'Аренда PS5'), ('prime', '/prime/', 'Консоли и аксессуары'), ('install', '/install/', 'Установка'), ('reviews', '/reviews/', 'Отзывы'), ('promos', '/promos/', 'Акции'), ('about', '/about/', 'О нас')]
+NAV = [('catalog', '/#katalog', 'Каталог'), ('subs', '/subscriptions/', 'Подписки'), ('rent', '/rent/', 'Аренда PS5'), ('install', '/install/', 'Установка'), ('reviews', '/reviews/', 'Отзывы'), ('prime', '/prime/', 'Консоли и аксессуары'), ('promos', '/promos/', 'Акции'), ('about', '/about/', 'О нас')]
 
 
 RENT_ACTIVE = json.load(open(os.path.join(ROOT, 'data', 'services.json'), encoding='utf-8'))['rent'].get('active', True)  # выключатель аренды PS5: data/services.json -> rent.active
@@ -234,7 +264,7 @@ TG_BOOT = ("<script>(function(){try{var h=location.hash,k='ps.tg',d=null,s=sessi
 
 def layout(*, title, desc, body, path, page='', og_image=None, og_type='website', extra_head='', lcp=None):
     og = og_image or f'{SITE_URL}/static/img/og-default.jpg'
-    nav = ''.join(f'<a href="{href}"{" aria-current=\"page\"" if key == page else ""}{" class=\"nav-prime\"" if key == "prime" else ""}>{icon("crown") if key == "prime" else ""}{label}</a>' for key, href, label in NAV if (key != 'promos' or PROMO_ACTIVE or page == 'promos') and (key != 'rent' or RENT_ACTIVE))
+    nav = ''.join(f'<a href="{href}"{" aria-current=\"page\"" if key == page else ""}{" class=\"nav-prime\"" if key == "prime" else " class=\"nav-sale\"" if key == "promos" else ""}>{icon("crown") if key == "prime" else icon("sale") if key == "promos" else ""}{label}</a>' for key, href, label in NAV if (key != 'promos' or PROMO_ACTIVE or page == 'promos') and (key != 'rent' or RENT_ACTIVE))
     return f'''<!doctype html>
 <html lang="ru" translate="no">
 <head>
@@ -402,7 +432,7 @@ def card(g, lazy=True):
     return f'''<article class="card">
   <div class="card-media">
     <a class="card-img" href="/game/{g['id']}/"><img src="/static/covers/sm/{g['id']}.webp" alt="{E(g['title'])}" width="300" height="400"{' loading="lazy"' if lazy else ''} decoding="async"></a>
-    <div class="card-tags">{tags(g)}</div>
+    <div class="card-tags">{tags(g)}</div>{plus_badge(g)}
     <button class="card-add" data-add="{g['id']}" data-opt="{E(o['key'])}" aria-label="В корзину: {E(g['title'])}">{icon('plus')}</button>
   </div>
   <div class="card-body">
@@ -666,6 +696,20 @@ def page_promos(games, sv):
 
 
 # ---------- страницы ----------
+def key_games(games):
+    """Три обложки в шапке каталога."""
+    return ([g for g in games if g['id'] == 'grand-theft-auto-vi'] + [g for g in games if g.get('hit') and g['id'] != 'grand-theft-auto-vi'])[:3]
+
+
+def home_catalog(games):
+    """Общий каталог внизу главной (Наиль 02.01, голосом): кнопка «Каталог» ведёт сюда."""
+    return f'''<section class="sec wrap" id="katalog"><div class="page-head cat-hero"><div><h2>Каталог игр</h2><p>Все игры из нашего канала с актуальными ценами для PS4 и PS5.</p></div>
+  <div class="cat-fan" aria-hidden="true">{''.join(f'<img src="/static/covers/sm/{g["id"]}.webp" alt="" width="150" height="200" loading="lazy">' for g in key_games(games))}</div></div>
+{deal2_strip('#katalog-list')}
+<div class="grid" id="katalog-list">{''.join(card(g) for g in games[:30])}</div>
+<div class="kat-more"><a class="btn btn-main" href="/catalog/">Весь каталог: {len(games)} игр</a></div></section>'''
+
+
 def page_home(games):
     rent_day = next(x['price'] for x in load_services()['rent']['rental'] if x['days'] == 1)
     gta = next((g for g in games if g['id'] == 'grand-theft-auto-vi'), None)
@@ -707,7 +751,10 @@ def page_home(games):
     if gta:
         hero = f'''<section class="wrap hx-wrap">
   <div class="hx" id="gta">
-    <picture class="hx-bg"><source media="(min-width:720px)" srcset="/static/img/home/gta6-1600.webp"><img src="/static/img/home/gta6-900.webp" alt="" width="1600" height="900" fetchpriority="high"></picture>
+    <div class="hx-art">
+      <picture class="hx-bg"><source media="(min-width:720px)" srcset="/static/img/home/gta6-1600.webp"><img src="/static/img/home/gta6-900.webp" alt="" width="1600" height="900" fetchpriority="high"></picture>
+      <picture class="hx-fg"><source media="(min-width:720px)" srcset="/static/img/home/gta6-cut-1600.avif"><img src="/static/img/home/gta6-cut-900.avif" alt="" width="1600" height="900"></picture>
+    </div>
     <div class="hx-in">
       <img class="hx-logo" src="/static/img/home/gta6-logo.webp" alt="GTA VI" width="200" height="155">
       <h1 class="hx-h">Установим любую игру на твой PlayStation</h1>
@@ -722,34 +769,36 @@ def page_home(games):
     pr = load_prime()
     by = {i['id']: i for i in pr['items']}
     ps5 = min(by[k]['from'] for k in ('ps5-slim-digital', 'ps5-slim-disc'))
-    tiles = [('/catalog/', 'grid', 'Каталог игр', f'{len(games)} игр для PS4 и PS5'), ('/subscriptions/', 'plus', 'Подписки', 'PS Plus и EA Play'),
+    tiles = [('/#katalog', 'grid', 'Каталог игр', f'{len(games)} игр для PS4 и PS5'), ('/subscriptions/', 'plus', 'Подписки', 'PS Plus и EA Play'),
              ('/promos/' if PROMO_ACTIVE else '/catalog/', 'sale', 'Акции', 'Скидки на игры'), ('/konkurs/', 'gift', 'Конкурс', 'Розыгрыши призов')]
     hub = f'''<section class="wrap hub">
-  <nav class="hub-links" aria-label="Разделы">{''.join(f'<a class="hub-tile glass" href="{h}"><span class="hub-ic">{icon(i)}</span><b>{t}</b><small>{d}</small></a>' for h, i, t, d in tiles)}</nav>
+  <nav class="hub-links" aria-label="Разделы">{''.join(f'<a class="hub-tile glass hub-{i}" href="{h}"><span class="hub-ic">{icon(i)}</span><b>{t}</b><small>{d}</small></a>' for h, i, t, d in tiles)}</nav>
   <a class="hub-prime" href="/prime/">
     <div class="hub-prime-txt"><span class="prime-kicker">{icon('crown')}PS SHOP PRIME</span>
       <h2>Игровые консоли и всё к ним</h2>
       <p>PS5 от ${ps5}, DualSense от ${by['dualsense']['from']}. Оригинал, доставка по Ташкенту бесплатно.</p>
       <span class="btn btn-gold">Смотреть</span></div>
-    <img src="/static/prime/ps5-slim-disc.webp?v={VERSION}" width="347" height="260" alt="PS5 Slim" loading="lazy">
+    <img class="hub-pad" src="/static/prime/dualsense-white.webp?v={VERSION}" width="960" height="720" alt="DualSense" loading="lazy">
   </a>
 </section>'''
     revs = load_reviews()
     rev_sec = f'''<section class="sec wrap"><div class="sec-head"><h2>Отзывы</h2><a href="/reviews/">Все отзывы</a></div>
 <div class="shelf revs revs-wall">{''.join(review_card(r) for r in revs[:8])}</div></section>''' if revs else ''
+    fan = ''.join(f'<img src="/static/covers/sm/{g["id"]}.webp" width="300" height="400" alt="" loading="lazy" decoding="async">' for g in (hits + new)[:7])  # веер обложек вместо джойстика
     plus = f'''<section class="sec wrap">
   <a class="subx" href="/subscriptions/">
     <div class="subx-txt"><span class="subx-ic">{PLUS_ICON}</span>
-      <h2>Подписка PS Plus</h2>
+      <h2>Подписки PS Plus</h2>
       <p>Сотни игр по подписке, онлайн с друзьями и облачные сохранения. Есть Extra, Deluxe и EA Play.</p>
       <div class="subx-price"><span class="num">269&nbsp;000</span> <small>сум / месяц</small></div>
       <span class="btn btn-main">Выбрать подписку</span></div>
-    <img class="subx-art" src="/static/prime/dualsense-cobalt-blue.webp?v={VERSION}" width="320" height="240" alt="" loading="lazy">
+    <div class="subx-art fan" aria-hidden="true">{fan}</div>
   </a>
 </section>'''
     sale = [g for g in games if g.get('promo_until')]
     body = hero + hub + rev_sec + shelf('Акции', sale, '/promos/' if PROMO_ACTIVE else '/catalog/', eager=3) + shelf('Хиты', hits, '/catalog/?f=hit') \
-        + shelf('Новинки', new, '/catalog/?f=new') + plus + shelf('Предзаказы', [g for g in pre if g['id'] != 'grand-theft-auto-vi'], '/catalog/?f=pre')
+        + shelf('Новинки', new, '/catalog/?f=new') + plus + shelf('Предзаказы', [g for g in pre if g['id'] != 'grand-theft-auto-vi'], '/catalog/?f=pre') \
+        + home_catalog(games)
     # JSON-LD главной: только то, что уже есть на сайте (название, адрес, логотип, ссылки на Telegram, город Ташкент)
     ld = [{'@context': 'https://schema.org', '@type': 'Organization', 'name': 'PS SHOP', 'url': f'{SITE_URL}/', 'logo': f'{SITE_URL}/static/img/icon-512.png',
            'description': 'Цифровые игры и подписки для PS4 и PS5, аренда PS5 в Ташкенте' if RENT_ACTIVE else 'Цифровые игры и подписки для PS4 и PS5 в Ташкенте',
@@ -790,7 +839,7 @@ def page_catalog(games):
         chips = [c for c in chips if c[0] != 'pre']
     chip_html = ''.join(f'<button class="chip" data-f="{k}" aria-pressed="{"true" if not k else "false"}">{l}</button>' for k, l in chips)
     first = ''.join(card(g, lazy=i >= 6) for i, g in enumerate(games[:24]))
-    fan = ([g for g in games if g['id'] == 'grand-theft-auto-vi'] + [g for g in games if g.get('hit') and g['id'] != 'grand-theft-auto-vi'])[:3]
+    fan = key_games(games)
     body = f'''<div class="wrap">
   <div class="page-head cat-hero"><div><h1>Каталог игр</h1><p>Все игры из нашего канала с актуальными ценами для PS4 и PS5.</p></div>
     <div class="cat-fan" aria-hidden="true">{''.join(f'<img src="/static/covers/sm/{g["id"]}.webp" alt="" width="150" height="200">' for g in fan)}</div></div>
@@ -1492,7 +1541,8 @@ def catalog_json(games):
                      + (['ru'] if g.get('lang') in ('voice', 'subs') else []),
                      'r': g['rel'].isoformat() if g['rel'] else None,
                      'od': {o['key']: o['old'] for o in g['opts'] if o.get('old')}}
-                    | ({'d': default_opt(g)['key']} if g['id'] in DEFAULT_ED else {}))
+                    | ({'d': default_opt(g)['key']} if g['id'] in DEFAULT_ED else {})
+                    | ({'ps': g['plus']} if g.get('plus') else {}))
     return rows
 
 
