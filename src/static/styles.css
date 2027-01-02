@@ -1305,7 +1305,7 @@ body:has(> .cookie) .chat-fab { visibility: hidden; } /* кнопка чата �
 .hx-art .hx-bg { z-index: -2; clip-path: inset(var(--pop) 0 0 0 round var(--r-lg)); }
 .hx-art .hx-fg { z-index: 0; clip-path: inset(0 0 0 0 round 0 0 var(--r-lg) var(--r-lg)); }
 .hx-in { position: relative; z-index: 1; }
-@media (max-width: 719px) {
+@media (max-width: 860px) {
   .hx-art { position: relative; top: auto; height: 56vw; max-height: 340px; margin-top: calc(-1 * var(--pop)); flex: none; }
   .hx-art .hx-fg img { -webkit-mask-image: var(--fade); mask-image: var(--fade); }
 }
