@@ -472,7 +472,7 @@ def reviews_block(reviews):
 
 def page_reviews(reviews):
     body = f'''<div class="wrap">
-  <div class="page-head"><h1>Отзывы</h1><p>Что пишут наши клиенты. Ещё сотни отзывов — в нашей группе в Telegram.</p></div>
+  <div class="page-head lg"><h1>Отзывы</h1><p>Что пишут наши клиенты. Ещё сотни отзывов — в нашей группе в Telegram.</p></div>
   <div class="rev-grid">{''.join(review_card(r, clamp=False) for r in reviews)}</div>
   <div class="rent-cta"><a class="btn btn-main" href="{CONTACTS['reviews']}" target="_blank" rel="noopener">{icon('tg')}Все отзывы в Telegram</a></div>
 </div>'''
@@ -569,7 +569,7 @@ def page_konkurs():
 
 def page_privacy():
     paras = [p for p in i18n_uz.PRIVACY]
-    body = '<div class="wrap about"><div class="page-head"><h1>Персональные данные и cookie</h1></div><div class="about-text glass">' + ''.join(f'<h2>{E(h)}</h2><p>{E(t)}</p>' for h, t in paras) + '</div></div>'
+    body = '<div class="wrap about"><div class="page-head lg"><h1>Персональные данные и cookie</h1></div><div class="about-text glass">' + ''.join(f'<h2>{E(h)}</h2><p>{E(t)}</p>' for h, t in paras) + '</div></div>'
     return layout(title='Персональные данные и cookie | PS SHOP', desc='Какие данные сохраняет psshop.uz и зачем.', body=body, path='/privacy/', page='privacy')
 
 
@@ -584,7 +584,7 @@ def page_admin():
 
 def page_about():
     body = f'''<div class="wrap about">
-  <div class="page-head"><h1>О нас</h1></div>
+  <div class="page-head lg"><h1>О нас</h1></div>
   <div class="about-text glass">
     <p>Привет! Мы — PS SHOP, и мы такое же сообщество игроков, как и вы. Всё началось с простой мысли: в Ташкенте купить игру для PlayStation должно быть так же легко, как включить консоль. Без поездок по городу, переплат и сомнений, заработает ли.</p>
     <p>Мы работаем уже более 3 лет. За это время через нас прошли сотни игр и подписок, и за каждой стоит конкретный человек: кто-то собирал друзей на вечер FC, кто-то покупал первую игру ребёнку, кто-то наконец добрался до игры, о которой давно мечтал. Для нас нет «маленьких» заказов — мы ценим каждого клиента и помним, что вы выбрали нас.</p>
@@ -658,7 +658,7 @@ def page_promos(games, sv):
     if not blocks and not big:
         blocks = '<div class="empty glass"><h3>Сейчас акций нет</h3><p>Следите за каналом: скидки появляются там первыми.</p></div>'
     body = f'''<div class="wrap">
-  {big}<div class="page-head">{'<h2>Другие акции</h2>' if big else '<h1>Акции</h1>'}<p>Скидки из нашего Telegram-канала. Когда акция заканчивается, снова действует обычная цена.</p></div>
+  {big}<div class="page-head lg">{'<h2>Другие акции</h2>' if big else '<h1>Акции</h1>'}<p>Скидки из нашего Telegram-канала. Когда акция заканчивается, снова действует обычная цена.</p></div>
   <div class="promo-posts">{blocks}</div>
 </div>'''
     return layout(title='Акции и скидки на игры PS4 и PS5 — PS SHOP', path='/promos/', page='promos',
@@ -1012,7 +1012,7 @@ def page_subs(sv):
 </article>'''
     ea = sv['eaplay']
     body = f'''<div class="wrap">
-  <div class="page-head"><h1>Подписки</h1><p>PS Plus для PS4 и PS5 и EA Play. Подписка на 12 месяцев выходит выгоднее всего: один раз оформили и играете весь год.</p></div>
+  <div class="page-head lg"><h1>Подписки</h1><p>PS Plus для PS4 и PS5 и EA Play. Подписка на 12 месяцев выходит выгоднее всего: один раз оформили и играете весь год.</p></div>
   <section class="sec"><div class="sec-head"><h2 class="with-plus">PS Plus{PLUS_ICON}</h2></div><div class="subs">{''.join(plan(p, 'PS Plus') for p in sv['psplus'])}</div></section>
   {plus_compare(sv)}
   <section class="sec"><div class="sec-head"><h2>EA Play</h2></div>
@@ -1054,7 +1054,7 @@ def page_rent(sv):
         return f'<section class="sec"><div class="sec-head"><h2>{title}</h2></div><div class="rent-list">{out}</div></section>'
     tg = f'{CONTACTS["manager"]}?text=' + urllib.parse.quote('Здравствуйте! Хочу арендовать PS5.')
     body = f'''<div class="wrap">
-  <div class="page-head"><h1>Аренда PS5</h1><p>Привезём PlayStation 5, установим и настроим у вас дома. Отлично для вечера с друзьями или турнира в FC.</p></div>
+  <div class="page-head lg"><h1>Аренда PS5</h1><p>Привезём PlayStation 5, установим и настроим у вас дома. Отлично для вечера с друзьями или турнира в FC.</p></div>
   <div class="rent-cta"><a class="btn btn-main" href="{tg}" target="_blank" rel="noopener">{icon('tg')}Забронировать в Telegram</a>
     <a class="link-quiet" href="{CONTACTS['rent']}" target="_blank" rel="noopener">Группа аренды @psshop_arenda</a></div>
   <ul class="incl">{''.join(f'<li class="glass">{icon("check")}<span>{E(x)}</span></li>' for x in r['includes'])}</ul>
@@ -1458,7 +1458,7 @@ def page_install():
     ]
     items = ''.join(f'''<li class="istep glass"><b class="grad-text">{i + 1}</b><div><h3>{E(t)}</h3><p>{E(d)}</p></div></li>''' for i, (t, d) in enumerate(steps))
     body = f'''<div class="wrap">
-  <div class="page-head"><h1>Как происходит установка</h1><p>Пять простых шагов, и игра на вашей консоли. Приезжать никуда не нужно, а если запутаетесь, проведём за руку.</p></div>
+  <div class="page-head lg"><h1>Как происходит установка</h1><p>Пять простых шагов, и игра на вашей консоли. Приезжать никуда не нужно, а если запутаетесь, проведём за руку.</p></div>
   <ol class="isteps">{items}</ol>
   <div class="rent-cta"><a class="btn btn-main" href="/catalog/">Выбрать игру</a><a class="link-quiet" href="{CONTACTS['manager']}" target="_blank" rel="noopener">{icon('tg')}Задать вопрос в Telegram</a></div>
 </div>
@@ -1468,7 +1468,7 @@ def page_install():
 
 
 def page_stub(path, page, title, h1, text):
-    body = f'''<div class="wrap"><div class="page-head"><h1>{h1}</h1><p>{text}</p></div>
+    body = f'''<div class="wrap"><div class="page-head lg"><h1>{h1}</h1><p>{text}</p></div>
 <p style="margin-top:24px"><a class="btn btn-main" href="{CONTACTS['manager']}" target="_blank" rel="noopener">{icon('tg')}Написать в Telegram</a></p></div>'''
     return layout(title=title, desc=text, path=path, page=page, body=body)
 
