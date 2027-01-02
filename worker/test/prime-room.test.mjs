@@ -53,3 +53,10 @@ test('склад: приход, продажа списывает, отмена 
   const pub = await (await W.fetch(new Request('https://w.example/prime/prices'), env, {})).json();
   assert.deepEqual(pub.items, { [id]: { from: 999 } }); // ни остатков, ни себестоимости наружу
 });
+
+test('убранные заявки не показываются в кабинете, сами записи остаются', async () => {
+  const { env, call, owner } = await setup();
+  await env.STORE.put('oa:hidden', '[20]');
+  assert.deepEqual((await call('admin', { token: owner })).orders.map((o) => o.n), [21]);
+  assert.ok(await env.STORE.get('order:20'));
+});

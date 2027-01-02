@@ -269,7 +269,12 @@ async function clientsData(env) {
   if (!d || !d.ok) return null;
   if (env.STORE) { // заявки и цифры — те же, что в мини-приложении /orderapp
     const now = Date.now(), list = await oaLoad(env, false, now).catch(() => null);
-    if (list) { d.orders = list.slice().reverse().slice(0, 200); d.stats = oaStats(list, now); }
+    if (list) {
+      // убранные из кабинета (по просьбе владельца): сами заявки и строки в таблице не удаляются
+      const hidden = new Set(JSON.parse((await env.STORE.get('oa:hidden')) || '[]'));
+      const shown = list.filter((e) => !hidden.has(e.n));
+      d.orders = shown.slice().reverse().slice(0, 200); d.stats = oaStats(shown, now);
+    }
   }
   return d;
 }
