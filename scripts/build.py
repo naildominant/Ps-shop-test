@@ -754,8 +754,8 @@ def page_home(games):
         hero = f'''<section class="wrap hx-wrap">
   <div class="hx" id="gta">
     <div class="hx-art">
-      <picture class="hx-bg"><source media="(min-width:720px)" srcset="/static/img/home/gta6-1600.webp"><img src="/static/img/home/gta6-900.webp" alt="" width="1600" height="900" fetchpriority="high"></picture>
-      <picture class="hx-fg"><source media="(min-width:720px)" srcset="/static/img/home/gta6-cut-1600.avif"><img src="/static/img/home/gta6-cut-900.avif" alt="" width="1600" height="900"></picture>
+      <picture class="hx-bg"><source media="(min-width:720px)" srcset="/static/img/home/gta6-2560.avif"><img src="/static/img/home/gta6-1200.avif" alt="" width="1600" height="900" fetchpriority="high"></picture>
+      <picture class="hx-fg"><source media="(min-width:720px)" srcset="/static/img/home/gta6-cut-2560.avif"><img src="/static/img/home/gta6-cut-1200.avif" alt="" width="1600" height="900"></picture>
     </div>
     <div class="hx-in">
       <img class="hx-logo" src="/static/img/home/gta6-logo.webp" alt="GTA VI" width="200" height="155">
@@ -807,7 +807,7 @@ def page_home(games):
            'areaServed': {'@type': 'City', 'name': 'Ташкент'}, 'sameAs': [CONTACTS['channel'], CONTACTS['community'], CONTACTS['instagram']]},
           {'@context': 'https://schema.org', '@type': 'WebSite', 'name': 'PS SHOP', 'url': f'{SITE_URL}/', 'inLanguage': ['uz', 'ru']}]
     head = ''.join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>\n' for x in ld)
-    return layout(title='PS SHOP — игры для PS4 и PS5 в Ташкенте', path='/', page='home', lcp='/static/img/home/gta6-900.webp' if gta else None,
+    return layout(title='PS SHOP — игры для PS4 и PS5 в Ташкенте', path='/', page='home', lcp='/static/img/home/gta6-1200.avif' if gta else None,
                   desc=f'{len(games)} цифровых игр для PlayStation 4 и 5, {'подписки PS Plus и аренда PS5' if RENT_ACTIVE else 'подписки PS Plus и EA Play'}. Подключим дистанционно, гарантия, на связи 24/7.',
                   body=body, extra_head=head)
 
