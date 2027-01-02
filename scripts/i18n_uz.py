@@ -65,7 +65,6 @@ UZ = {
     'Для PS4 и PS5': 'PS4 va PS5 uchun',
     'Хиты': 'Xitlar', 'Хит': 'Xit', 'Хит продаж': 'Savdo xiti', 'Хиты продаж': 'Savdo xitlari',
     'Смотреть все': 'Hammasini ko‘rish',
-    'от': 'dan',
     'Новинки': 'Yangiliklar', 'Новинка': 'Yangi',
     'Акция': 'Aksiya',
     'Новогодние': 'Yangi yil', 'скидки': 'chegirmalari', 'Другие акции': 'Boshqa aksiyalar', 'Разделы акции': 'Aksiya bo‘limlari',
@@ -270,6 +269,27 @@ PATTERNS = [
     (r'^(\d+) игр для PlayStation 4 и 5 с ценами в сумах\. Поиск, фильтры, предзаказы и хиты\.$',
      r'PlayStation 4 va 5 uchun \1 ta o‘yin, narxlar so‘mda. Qidiruv, filtrlar, oldindan buyurtmalar va xitlar.'),
 ]
+
+
+# ---- Главная 02.01.2027 ----
+UZ.update({
+    'Установим любую игру на твой PlayStation': 'Istalgan o‘yinni PlayStation’ingga o‘rnatib beramiz',
+    'GTA VI уже вышла. Подключим дистанционно, консоль никуда везти не нужно. Гарантия и поддержка 24/7.': 'GTA VI chiqdi. Masofadan ulab beramiz, konsolni hech qayerga olib borish shart emas. Kafolat va 24/7 yordam.',
+    'Оформить GTA VI': 'GTA VI’ni buyurtma qilish',
+    'Каталог игр': 'O‘yinlar katalogi',
+    'PS Plus и EA Play': 'PS Plus va EA Play',
+    'Скидки на игры': 'O‘yinlarga chegirmalar',
+    'Конкурс': 'Tanlov',
+    'Розыгрыши призов': 'Sovrinli o‘yinlar',
+    'Игровые консоли и всё к ним': 'O‘yin konsollari va ularga hamma narsa',
+    'Смотреть': 'Ko‘rish',
+    'Подписка PS Plus': 'PS Plus obunasi',
+    'Сотни игр по подписке, онлайн с друзьями и облачные сохранения. Есть Extra, Deluxe и EA Play.': 'Obuna bo‘yicha yuzlab o‘yinlar, do‘stlar bilan onlayn va bulutli saqlash. Extra, Deluxe va EA Play ham bor.',
+    'сум / месяц': 'so‘m / oy',
+    'Выбрать подписку': 'Obunani tanlash',
+})
+PATTERNS.insert(0, (r'^(\d+) игр для PS4 и PS5$', r'PS4 va PS5 uchun \1 ta o‘yin'))
+PATTERNS.insert(0, (r'^PS5 от \$(\d+), DualSense от \$(\d+)\. Оригинал, доставка по Ташкенту бесплатно\.$', r'PS5 $\1 dan, DualSense $\2 dan. Original, Toshkent bo‘ylab yetkazib berish bepul.'))
 
 
 # Названия игр, записанные в канале по-русски: на узбекской версии — оригинальное название.
