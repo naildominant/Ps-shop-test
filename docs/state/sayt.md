@@ -164,3 +164,4 @@
 ## 02.01.2027 New homepage from owner's paper sketch (preview, NOT live)
 - Branch `sayt/home-redesign` (84e9928): page_home rebuilt — GTA 6 cinematic hero (PS official art in src/static/img/home/), 4 tiles (Каталог/Подписки/Акции/Конкурс) + Prime card, reviews wall, shelves Акции/Хиты/Новинки, PS Plus block, Предзаказы. CSS block «Главная 02.01.2027» at end of styles.css; uz strings in i18n_uz.py.
 - Owner: «наша стилистика», reviews from TG group. LIVE 02.01 after owner «Да ставь на сайт» (merge 1c12e5f). Next: catalog + game page restyle when owner asks.
+- 02.01 catalog (cat-hero + cat-fan) and game page (cinematic bg, .game-trailer from YouTube thumb i.ytimg.com) restyled, LIVE after owner «Да ставь на сайт» (5400529). CSS block «Каталог и страница игры 02.01.2027» in styles.css.
