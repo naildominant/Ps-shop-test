@@ -202,6 +202,9 @@ IC = {
     'phone': '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
     'crown': '<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 10H5z"/><path d="M5 21h14"/>',
     'arrow': '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    'gift': '<rect x="3.5" y="8.5" width="17" height="4" rx="1"/><path d="M5 12.5V20h14v-7.5M12 8.5V20M12 8.5c-1.5-3.5-6-4-6-1.2 0 1.2 1.6 1.2 6 1.2zm0 0c1.5-3.5 6-4 6-1.2 0 1.2-1.6 1.2-6 1.2z"/>',
+    'sale': '<path d="M3.5 12.6V4.5a1 1 0 0 1 1-1h8.1l8 8a1.4 1.4 0 0 1 0 2l-7.1 7.1a1.4 1.4 0 0 1-2 0z"/><circle cx="8.5" cy="8.5" r="1.6"/>',
+    'grid': '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
 }
 
 
@@ -700,40 +703,60 @@ def page_home(games):
     </div>
   </div>
 </section>'''
-    perks = f'''<section class="wrap perks" aria-label="Почему PS SHOP">
-  <div class="perk glass"><div class="perk-ic">{icon('remote')}</div><div><b>Подключим дистанционно</b><span>Консоль никуда везти не нужно</span></div></div>
-  <div class="perk glass"><div class="perk-ic">{icon('shield')}</div><div><b>Гарантия</b><span>Работоспособность, замена или возврат</span></div></div>
-  <div class="perk glass"><div class="perk-ic">{icon('chat')}</div><div><b>На связи 24/7</b><span>Поможем и после покупки</span></div></div>
-  <div class="perk glass"><div class="perk-ic">{icon('pad')}</div><div><b>{len(games)} игр</b><span>Для PS4 и PS5</span></div></div>
+    # Главная 02.01.2027 по рисунку Наиля: баннер GTA 6, 4 раздела + Prime, отзывы, Акции / Хиты / Новинки, подписка.
+    if gta:
+        hero = f'''<section class="wrap hx-wrap">
+  <div class="hx" id="gta">
+    <picture class="hx-bg"><source media="(min-width:720px)" srcset="/static/img/home/gta6-1600.webp"><img src="/static/img/home/gta6-900.webp" alt="" width="1600" height="900" fetchpriority="high"></picture>
+    <div class="hx-in">
+      <img class="hx-logo" src="/static/img/home/gta6-logo.webp" alt="GTA VI" width="200" height="155">
+      <h1 class="hx-h">Установим любую игру на твой PlayStation</h1>
+      <p class="hx-sub">GTA VI уже вышла. Подключим дистанционно, консоль никуда везти не нужно. Гарантия и поддержка 24/7.</p>
+      <div class="hx-buy">
+        <button class="btn btn-main" type="button" data-order="{gta['id']}" data-opt="{ult['name']}">Оформить GTA VI</button>
+        <a class="btn btn-ghost" href="/game/{gta['id']}/"><span class="num">{money(gta['min'])}</span> <small>сум</small></a>
+      </div>
+    </div>
+  </div>
 </section>'''
-    rent_card = f'''
-  <a class="promo-card glass is-blue" href="/rent/">
-    <h3>Аренда PS5</h3>
-    <p>Привезём консоль с двумя джойстиками, установим и настроим у вас дома в Ташкенте.</p>
-    <div class="big-num grad-text">{money(rent_day).replace(" ", "&nbsp;")}<small>сум / сутки</small></div>
-    <span class="btn btn-sm">Смотреть цены</span>
-  </a>''' if RENT_ACTIVE else ''
-    promo = f'''<section class="sec wrap promo{'' if RENT_ACTIVE else ' is-single'}">
-  <a class="promo-card glass" href="/subscriptions/">
-    <h3 class="with-plus">PS Plus Essential{PLUS_ICON}</h3>
-    <p>Сотни игр по подписке, онлайн с друзьями и облачные сохранения. Есть EA Play.</p>
-    <div class="big-num grad-text">269&nbsp;000<small>сум / месяц</small></div>
-    <span class="btn btn-sm">Выбрать подписку</span>
-  </a>{rent_card}
+    pr = load_prime()
+    by = {i['id']: i for i in pr['items']}
+    ps5 = min(by[k]['from'] for k in ('ps5-slim-digital', 'ps5-slim-disc'))
+    tiles = [('/catalog/', 'grid', 'Каталог игр', f'{len(games)} игр для PS4 и PS5'), ('/subscriptions/', 'plus', 'Подписки', 'PS Plus и EA Play'),
+             ('/promos/' if PROMO_ACTIVE else '/catalog/', 'sale', 'Акции', 'Скидки на игры'), ('/konkurs/', 'gift', 'Конкурс', 'Розыгрыши призов')]
+    hub = f'''<section class="wrap hub">
+  <nav class="hub-links" aria-label="Разделы">{''.join(f'<a class="hub-tile glass" href="{h}"><span class="hub-ic">{icon(i)}</span><b>{t}</b><small>{d}</small></a>' for h, i, t, d in tiles)}</nav>
+  <a class="hub-prime" href="/prime/">
+    <div class="hub-prime-txt"><span class="prime-kicker">{icon('crown')}PS SHOP PRIME</span>
+      <h2>Игровые консоли и всё к ним</h2>
+      <p>PS5 от ${ps5}, DualSense от ${by['dualsense']['from']}. Оригинал, доставка по Ташкенту бесплатно.</p>
+      <span class="btn btn-gold">Смотреть</span></div>
+    <img src="/static/prime/ps5-slim-disc.webp?v={VERSION}" width="347" height="260" alt="PS5 Slim" loading="lazy">
+  </a>
 </section>'''
-    pre = [g for g in pre if g['id'] != 'grand-theft-auto-vi']
-    prime_banner = prime_home_banner()
+    revs = load_reviews()
+    rev_sec = f'''<section class="sec wrap"><div class="sec-head"><h2>Отзывы</h2><a href="/reviews/">Все отзывы</a></div>
+<div class="shelf revs revs-wall">{''.join(review_card(r) for r in revs[:8])}</div></section>''' if revs else ''
+    plus = f'''<section class="sec wrap">
+  <a class="subx" href="/subscriptions/">
+    <div class="subx-txt"><span class="subx-ic">{PLUS_ICON}</span>
+      <h2>Подписка PS Plus</h2>
+      <p>Сотни игр по подписке, онлайн с друзьями и облачные сохранения. Есть Extra, Deluxe и EA Play.</p>
+      <div class="subx-price"><span class="num">269&nbsp;000</span> <small>сум / месяц</small></div>
+      <span class="btn btn-main">Выбрать подписку</span></div>
+    <img class="subx-art" src="/static/prime/dualsense-cobalt-blue.webp?v={VERSION}" width="320" height="240" alt="" loading="lazy">
+  </a>
+</section>'''
     sale = [g for g in games if g.get('promo_until')]
-    body = konkurs_banner() + hero + f'<div class="wrap">{deal2_strip()}</div>' + perks + prime_banner + shelf('Акции', sale, '/promos/', eager=3) + shelf('Предзаказы', pre, '/catalog/?f=pre', eager=3) + shelf('Хиты', hits, '/catalog/?f=hit') \
-        + shelf('Новинки', new, '/catalog/?f=new') + promo + shelf('Играть вместе', coop, '/catalog/?f=coop') \
-        + shelf('До 200 000 сум', cheap, '/catalog/?sort=price') + reviews_block(load_reviews()) + shelf('Для VR', vr, '/catalog/?f=vr') + extra_services_block() + guarantees_block()
+    body = hero + hub + rev_sec + shelf('Акции', sale, '/promos/' if PROMO_ACTIVE else '/catalog/', eager=3) + shelf('Хиты', hits, '/catalog/?f=hit') \
+        + shelf('Новинки', new, '/catalog/?f=new') + plus + shelf('Предзаказы', [g for g in pre if g['id'] != 'grand-theft-auto-vi'], '/catalog/?f=pre')
     # JSON-LD главной: только то, что уже есть на сайте (название, адрес, логотип, ссылки на Telegram, город Ташкент)
     ld = [{'@context': 'https://schema.org', '@type': 'Organization', 'name': 'PS SHOP', 'url': f'{SITE_URL}/', 'logo': f'{SITE_URL}/static/img/icon-512.png',
            'description': 'Цифровые игры и подписки для PS4 и PS5, аренда PS5 в Ташкенте' if RENT_ACTIVE else 'Цифровые игры и подписки для PS4 и PS5 в Ташкенте',
            'areaServed': {'@type': 'City', 'name': 'Ташкент'}, 'sameAs': [CONTACTS['channel'], CONTACTS['community'], CONTACTS['instagram']]},
           {'@context': 'https://schema.org', '@type': 'WebSite', 'name': 'PS SHOP', 'url': f'{SITE_URL}/', 'inLanguage': ['uz', 'ru']}]
     head = ''.join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>\n' for x in ld)
-    return layout(title='PS SHOP — игры для PS4 и PS5 в Ташкенте', path='/', page='home', lcp='/static/covers/grand-theft-auto-vi.webp' if gta else None,
+    return layout(title='PS SHOP — игры для PS4 и PS5 в Ташкенте', path='/', page='home', lcp='/static/img/home/gta6-900.webp' if gta else None,
                   desc=f'{len(games)} цифровых игр для PlayStation 4 и 5, {'подписки PS Plus и аренда PS5' if RENT_ACTIVE else 'подписки PS Plus и EA Play'}. Подключим дистанционно, гарантия, на связи 24/7.',
                   body=body, extra_head=head)
 
