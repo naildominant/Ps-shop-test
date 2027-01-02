@@ -262,3 +262,4 @@ input.grow{flex:1;min-width:220px}
 .kon .tag{margin:0 4px 4px 0}
 .kon-h{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .kon-h span:nth-child(2){flex:1;font-weight:700;min-width:0;overflow-wrap:anywhere}
+.tag.reg{background:#ece9ff;color:#3b2bb5;white-space:nowrap}

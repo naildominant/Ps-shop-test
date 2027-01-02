@@ -290,6 +290,17 @@ async function saveClient(env, c) {
   await rememberClient(env, c.vid, c.list, c.phone);
   await clientSync(env, c);
 }
+// Отмечает в списках клиентов тех, у кого есть аккаунт на сайте. Владельцу добавляет и тех, кто зарегистрировался,
+// а в таблицу не попал (сбой записи), чтобы список зарегистрированных был полным.
+function markRegistered(data, accounts, addMissing) {
+  const key = (s) => String(s || '').replace(/\D/g, '').slice(-9);
+  const lists = data.lists || (data.lists = {}); lists.ps = lists.ps || []; lists.prime = lists.prime || [];
+  const left = new Map(accounts.filter((a) => key(a.phone)).map((a) => [key(a.phone), a]));
+  const found = new Set();
+  for (const c of [...lists.ps, ...lists.prime]) if (left.has(key(c['Телефон']))) { c.reg = true; found.add(key(c['Телефон'])); }
+  if (!addMissing) return;
+  for (const [k, a] of left) if (!found.has(k)) lists.ps.push({ 'Дата регистрации': a.created, 'Имя': a.name, 'Телефон': a.phone, 'Telegram': a.tg, 'PlayStation': a.console, 'Заявок': 0, 'Куплено заявок': 0, 'Сумма покупок, uzs': 0, reg: true });
+}
 const AUTH_OPS = new Set(['prime', 'staffList', 'staffGrant', 'staffRevoke', 'register', 'login', 'me', 'update', 'password', 'logout', 'admin', 'tgApp', 'tgStart', 'tgPoll', 'pkRegStart', 'pkRegFinish', 'pkLoginStart', 'pkLoginFinish']);
 const AUTH_STATUS = { auth: 401, too_many: 429, server: 502 };
 async function handleAuth(req, env, h, ctx, op) {
@@ -319,6 +330,7 @@ async function handleAuth(req, env, h, ctx, op) {
   if (op === 'admin') {
     const data = await clientsData(env);
     if (!data) return json({ error: 'server' }, 502, head);
+    markRegistered(data, (await authCall(env, 'registered', {}).catch(() => ({}))).accounts || [], res.role === 'owner');
     if (res.role !== 'owner') { // Руслану отдаём только Prime: фильтр на сервере, а не в меню
       return json({ ok: true, role: 'prime', name: res.name, lists: { ps: [], prime: data.lists?.prime || [] }, orders: (data.orders || []).filter((o) => o.prime) }, 200, head);
     }

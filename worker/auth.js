@@ -235,6 +235,11 @@ export class Auth {
     // новогодний конкурс: снаружи доступен только через /konkurs/* (worker/konkurs.js)
     async ng(d, m) { return ngAct(this, d, m); },
     // цены для сборки сайта и списание со склада: зовёт только сам воркер, из браузера этих действий нет
+    // кто создал аккаунт на сайте (для админки): зовёт только сам воркер, из браузера этого действия нет
+    async registered(d, m) {
+      const list = await this.db.list({ prefix: 'a:' });
+      return { accounts: [...list.values()].filter((a) => !m.owner || String(a.tgId || '') !== String(m.owner)).map((a) => ({ phone: a.phone, name: a.name, tg: a.tg || '', console: a.console || '', created: a.created || 0 })) };
+    },
     async primePrices() { return { items: await primePrices(this.db) }; },
     async primeSale(d) { return { changed: await primeSale(this.db, d, d.by || 'owner') }; },
     async staffList(d, m) { await this.owner(d, m); return { ok: true, staff: await this.staff() }; },

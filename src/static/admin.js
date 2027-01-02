@@ -97,7 +97,7 @@
   const orders = () => data.orders.filter((o) => (cab === 'prime' ? o.prime : !o.prime));
   const isOwner = () => data.role === 'owner';
   const filters = { q: '', st: 'all', pay: 'all', from: '', to: '' };
-  const clFilter = { list: 'ps', q: '', stage: '' };
+  const clFilter = { list: 'ps', q: '', stage: '', reg: '' };
   let flash = '';
 
   /* ---------- вход ---------- */
@@ -350,9 +350,11 @@
   const stage = (c) => (Number(c['Куплено заявок']) > 0 ? 'client' : 'lead');
   const STAGE = { lead: 'Лид', client: 'Клиент' };
   const stageTag = (c) => `<span class="tag ${stage(c)}">${STAGE[stage(c)]}</span>`;
+  const regTag = (c) => (c.reg ? ' <span class="tag reg">Зарегистрирован</span>' : '');
+  const byReg = (c, k) => !k || (k === 'yes') === !!c.reg;
   function clientRows() {
     const q = clFilter.q.trim().toLowerCase(); const digits = q.replace(/\D/g, '');
-    return data.lists[clFilter.list].map((c, i) => [c, i]).filter(([c]) => !clFilter.stage || stage(c) === clFilter.stage).filter(([c]) => !q || String(c['Имя']).toLowerCase().includes(q) || String(c['Telegram']).toLowerCase().includes(q) || (digits.length >= 3 && String(c['Телефон']).replace(/\D/g, '').includes(digits)))
+    return data.lists[clFilter.list].map((c, i) => [c, i]).filter(([c]) => !clFilter.stage || stage(c) === clFilter.stage).filter(([c]) => byReg(c, clFilter.reg)).filter(([c]) => !q || String(c['Имя']).toLowerCase().includes(q) || String(c['Telegram']).toLowerCase().includes(q) || (digits.length >= 3 && String(c['Телефон']).replace(/\D/g, '').includes(digits)))
       .sort((a, b) => parseDate(b[0]['Дата регистрации']) - parseDate(a[0]['Дата регистрации']));
   }
   const bought = (c) => (clFilter.list === 'prime' ? `$${num(c['Сумма покупок, $'])}` : money(c['Сумма покупок, uzs']));
@@ -360,20 +362,21 @@
     clFilter.list = cab;
     const rows = clientRows();
     return `<table><tr><th>Имя</th><th>Статус</th><th>Телефон</th><th>Telegram</th>${clFilter.list === 'ps' ? '<th>Консоль</th>' : ''}<th>Заявок</th><th>Куплено</th><th>Сумма</th><th>Регистрация</th><th>Был на сайте</th></tr>
-      ${rows.slice(0, 500).map(([c, i]) => `<tr><td><a href="#clients/${clFilter.list}-${i}">${esc(c['Имя'] || 'Без имени')}</a></td><td>${stageTag(c)}</td><td>${esc(c['Телефон'])}</td><td>${esc(c['Telegram'])}</td>${clFilter.list === 'ps' ? `<td>${esc(c['PlayStation'])}</td>` : ''}<td>${num(c['Заявок'])}</td><td>${num(c['Куплено заявок'])}</td><td>${bought(c)}</td><td>${when(parseDate(c['Дата регистрации']))}</td><td>${when(parseDate(c['Последний визит']))}</td></tr>`).join('') || '<tr><td colspan="10" class="muted">Никого не найдено</td></tr>'}</table>`;
+      ${rows.slice(0, 500).map(([c, i]) => `<tr><td><a href="#clients/${clFilter.list}-${i}">${esc(c['Имя'] || 'Без имени')}</a></td><td>${stageTag(c)}${regTag(c)}</td><td>${esc(c['Телефон'])}</td><td>${esc(c['Telegram'])}</td>${clFilter.list === 'ps' ? `<td>${esc(c['PlayStation'])}</td>` : ''}<td>${num(c['Заявок'])}</td><td>${num(c['Куплено заявок'])}</td><td>${bought(c)}</td><td>${when(parseDate(c['Дата регистрации']))}</td><td>${when(parseDate(c['Последний визит']))}</td></tr>`).join('') || '<tr><td colspan="10" class="muted">Никого не найдено</td></tr>'}</table>`;
   }
   function clientsView(id) {
     if (id) {
       const [list, i] = id.split('-'); const c = list === cab && data.lists[list]?.[Number(i)];
       if (c) {
-        const skip = ['Имя', 'Номера посетителя'];
-        return `<a href="#clients">← Клиенты</a><h1>${esc(c['Имя'] || 'Без имени')} ${stageTag(c)}</h1><section class="card"><table>${Object.entries(c).filter(([k, v]) => !skip.includes(k) && v !== '' && v != null).map(([k, v]) => `<tr><th>${esc(k)}</th><td>${/^(Дата регистрации|Последний визит)$/.test(k) ? when(parseDate(v)) : esc(v)}</td></tr>`).join('')}</table></section>
+        const skip = ['Имя', 'Номера посетителя', 'reg'];
+        return `<a href="#clients">← Клиенты</a><h1>${esc(c['Имя'] || 'Без имени')} ${stageTag(c)}${regTag(c)}</h1><section class="card"><table>${Object.entries(c).filter(([k, v]) => !skip.includes(k) && v !== '' && v != null).map(([k, v]) => `<tr><th>${esc(k)}</th><td>${/^(Дата регистрации|Последний визит)$/.test(k) ? when(parseDate(v)) : esc(v)}</td></tr>`).join('')}</table></section>
           <h2>Заказы клиента</h2>${orderTable(orders().filter((o) => phoneKey(o.contact) === phoneKey(c['Телефон'])), 'Заказов нет')}`;
       }
     }
     clFilter.list = cab;
     return `<h1>Клиенты <span class="muted">(${data.lists[cab].length})</span></h1>${cab === 'prime' && room ? addedClients() : ''}<div class="filters">
       <div class="seg">${[['', 'Все'], ['lead', 'Лиды'], ['client', 'Клиенты']].map(([k, t]) => `<button type="button" data-stage="${k}" class="${k === clFilter.stage ? 'on' : ''}">${t} · ${data.lists[cab].filter((c) => !k || stage(c) === k).length}</button>`).join('')}</div>
+      <div class="seg">${[['', 'Все'], ['yes', 'Зарегистрированы'], ['no', 'Без регистрации']].map(([k, t]) => `<button type="button" data-reg="${k}" class="${k === clFilter.reg ? 'on' : ''}">${t} · ${data.lists[cab].filter((c) => byReg(c, k)).length}</button>`).join('')}</div>
       <input type="search" data-c="q" placeholder="Имя, телефон, Telegram" value="${esc(clFilter.q)}" aria-label="Поиск клиента"></div><div id="rows">${clientTable()}</div>`;
   }
 
@@ -416,6 +419,7 @@
     else if (b.dataset.revoke) {
       if (await ask('Закрыть доступ?', 'Человек сразу выйдет из кабинета Prime.', [], 'Закрыть', true)) act('staffRevoke', { phone: b.dataset.revoke });
     }
+    else if (b.dataset.reg !== undefined) { clFilter.reg = b.dataset.reg; render(); }
     else if (b.dataset.stage !== undefined) { clFilter.stage = b.dataset.stage; render(); }
     else if (b.dataset.period) { period = b.dataset.period; render(); }
     else if (b.dataset.st) setStatus(Number(b.dataset.n), b.dataset.st);
