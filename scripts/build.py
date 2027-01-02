@@ -756,7 +756,7 @@ def page_home(games):
         hx_sale, hx_price = '', f'<span class="num">{money(gta["min"])}</span> <small>сум</small>'
         if uo.get('old') and gta.get('promo_until'):
             end = gta['promo_until']
-            hx_sale = f'      <p class="hx-sale"><b>Скидка −{money(uo["old"] - uo["price"])} сум</b> <span>на Ultimate до {end.day} {MONTHS[end.month - 1]}</span></p>\n'
+            hx_sale = f'      <p class="hx-sale"><b>Скидка −{round((1 - uo["price"] / uo["old"]) * 100)}%</b> <span>на Ultimate до {end.day} {MONTHS[end.month - 1]}</span></p>\n'
             hx_price = f'<s>{money(uo["old"])}</s> <span class="num">{money(uo["price"])}</span> <small>сум</small>'
         hero = f'''<section class="wrap hx-wrap">
   <div class="hx" id="gta">
@@ -1616,8 +1616,8 @@ def to_uz(page):
     page = re.sub(r'<script.*?</script>|<article class="rev.*?</article>', hold, page, flags=re.S)
     # скидка на баннере главной: сумма и срок по-узбекски
     oy = dict(zip(MONTHS, 'yanvar fevral mart aprel may iyun iyul avgust sentabr oktabr noyabr dekabr'.split()))
-    page = re.sub(r'<b>Скидка −([\d\s\xa0\u202f]+) сум</b> <span>на Ultimate до (\d+) (\w+)</span>',
-                  lambda m: f'<b>−{m[1]} so‘m chegirma</b> <span>Ultimate uchun, {m[2]}-{oy.get(m[3], m[3])}gacha</span>', page)
+    page = re.sub(r'<b>Скидка −(\d+)%</b> <span>на Ultimate до (\d+) (\w+)</span>',
+                  lambda m: f'<b>−{m[1]}% chegirma</b> <span>Ultimate uchun, {m[2]}-{oy.get(m[3], m[3])}gacha</span>', page)
     # «от 229 000 сум» -> «229 000 so‘m dan»: по-узбекски «от» ставится после числа
     page = re.sub(r'<span class="from">от</span>((?:<s>[^<]*</s>)?[^<]*)<small>сум</small>', r'\1<small>so‘m dan</small>', page)
     page = re.sub(r'<span class="num">от ([^<]+)</span> <small style="display:inline">сум</small>', r'<span class="num">\1</span> <small style="display:inline">so‘m dan</small>', page)
