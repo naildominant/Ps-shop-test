@@ -1204,4 +1204,71 @@
     });
   }
   reveal();
+
+  /* ---------- живые мелочи: наклон карточек, полёт в корзину ---------- */
+  if (MOTION) {
+    if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      let cur = null; let raf = 0; let ev = null;
+      const drop = () => { if (cur) { cur.classList.remove('is-tilt'); cur = null; } };
+      document.addEventListener('pointermove', (e) => {
+        ev = e;
+        if (raf) return;
+        raf = requestAnimationFrame(() => {
+          raf = 0;
+          const media = ev.target.closest && ev.target.closest('.card-media');
+          const box = media && media.querySelector('.card-img');
+          if (box !== cur) drop();
+          if (!box) return;
+          cur = box;
+          const r = media.getBoundingClientRect();
+          const x = (ev.clientX - r.left) / r.width; const y = (ev.clientY - r.top) / r.height;
+          box.style.setProperty('--rx', `${(0.5 - y) * 12}deg`);
+          box.style.setProperty('--ry', `${(x - 0.5) * 14}deg`);
+          box.style.setProperty('--gx', `${x * 100}%`);
+          box.style.setProperty('--gy', `${y * 100}%`);
+          box.classList.add('is-tilt');
+        });
+      }, { passive: true });
+      document.documentElement.addEventListener('pointerleave', drop);
+    }
+    const SIGNS = [['△', '#4fe3b0'], ['○', '#ff6b7d'], ['✕', '#7cb0ff'], ['□', '#ff93d6']];
+    const burst = (x, y) => {
+      for (let i = 0; i < 8; i++) {
+        const [ch, color] = SIGNS[i % 4];
+        const s = document.createElement('span');
+        s.className = 'fx'; s.textContent = ch; s.style.color = color; s.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(s);
+        const a = (i / 8) * Math.PI * 2; const d = 38 + Math.random() * 26;
+        s.animate([
+          { transform: `translate(${x - 7}px, ${y - 9}px) scale(.4)`, opacity: 1 },
+          { transform: `translate(${x - 7 + Math.cos(a) * d}px, ${y - 9 + Math.sin(a) * d}px) scale(1.1) rotate(${i % 2 ? 160 : -160}deg)`, opacity: 0 },
+        ], { duration: 650, easing: 'cubic-bezier(.2,.7,.3,1)' }).onfinish = () => s.remove();
+      }
+    };
+    const fly = (img) => {
+      const cart = $('#cart-open');
+      if (!img || !cart) return;
+      const a = img.getBoundingClientRect(); const b = cart.getBoundingClientRect();
+      if (!a.width || !b.width) return;
+      const c = document.createElement('img');
+      c.src = img.currentSrc || img.src; c.alt = ''; c.className = 'fx';
+      c.style.width = `${a.width}px`; c.style.height = `${a.height}px`;
+      document.body.appendChild(c);
+      const dx = b.left + b.width / 2 - a.width / 2; const dy = b.top + b.height / 2 - a.height / 2;
+      c.animate([
+        { transform: `translate(${a.left}px, ${a.top}px) scale(1)`, opacity: 0.95 },
+        { transform: `translate(${(a.left + dx) / 2}px, ${Math.min(a.top, dy) - 60}px) scale(.55) rotate(-10deg)`, opacity: 0.95, offset: 0.5 },
+        { transform: `translate(${dx}px, ${dy}px) scale(.08) rotate(14deg)`, opacity: 0.3 },
+      ], { duration: 750, easing: 'cubic-bezier(.45,.05,.35,1)' }).onfinish = () => c.remove();
+    };
+    // до обработчика корзины: видно, добавляют игру или она уже там
+    document.addEventListener('click', (e) => {
+      const b = e.target.closest && e.target.closest('[data-add]');
+      if (!b || b.classList.contains('is-in')) return;
+      const r = b.getBoundingClientRect();
+      burst(r.left + r.width / 2, r.top + r.height / 2);
+      const card = b.closest('.card');
+      if (card) fly(card.querySelector('.card-img img'));
+    }, true);
+  }
 })();

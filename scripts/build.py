@@ -1569,14 +1569,14 @@ VERSION = dt.datetime.now(TZ).strftime('%Y%m%d%H%M')
 
 
 def make_thumbs():
-    """Лёгкие обложки 264x352 для карточек (полные 600x800 — для страницы игры)."""
+    """Обложки 420x560 для карточек (чёткие на телефоне) (полные 600x800 — для страницы игры)."""
     from PIL import Image
     src = os.path.join(ROOT, 'src', 'static', 'covers')
     dst = os.path.join(DIST, 'static', 'covers', 'sm')
     os.makedirs(dst, exist_ok=True)
     for f in os.listdir(src):
         if f.endswith('.webp'):
-            Image.open(os.path.join(src, f)).resize((264, 352), Image.LANCZOS).save(os.path.join(dst, f), 'WEBP', quality=70, method=6)
+            Image.open(os.path.join(src, f)).resize((420, 560), Image.LANCZOS).save(os.path.join(dst, f), 'WEBP', quality=80, method=6)
 
 
 def with_base(text):
